@@ -1,0 +1,283 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model University {
+  id            Int                   @id @default(autoincrement())
+  name          String
+  slug          String                @unique
+  shortName     String?
+  city          String
+  voivodeship   String?
+  type          UniversityType        @default(PUBLIC)
+  website       String?
+  logo          String?
+  description   String?
+  address       String?
+  phone         String?
+  email         String?
+  researchCount Int                   @default(0)
+  patentCount   Int                   @default(0)
+  foundedYear   Int?
+  isActive      Boolean               @default(true)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  dormitories   Dormitory[]
+  events        Event[]
+  news          News[]
+  savedByUsers  SavedUniversity[]
+  studentOrgs   StudentOrganization[]
+  programs      UniversityProgram[]
+}
+
+model FieldOfStudy {
+  id           Int                 @id @default(autoincrement())
+  name         String
+  slug         String              @unique
+  level        StudyLevel
+  isced        String?
+  description  String?
+  isActive     Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  savedByUsers SavedField[]
+  programs     UniversityProgram[]
+}
+
+model UniversityProgram {
+  id                   Int                   @id @default(autoincrement())
+  universityId         Int
+  fieldId              Int
+  mode                 StudyMode             @default(STATIONARY)
+  ects                 Int?
+  durationSemesters    Int?
+  startDate            DateTime?
+  maturaSubjects       String[]
+  specializations      String[]
+  programUrl           String?
+  isActive             Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  employmentStats      EmploymentStats[]
+  yearlyStats          ProgramYearlyStats[]
+  recruitmentDeadlines RecruitmentDeadline[]
+  fieldOfStudy         FieldOfStudy          @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  university           University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@unique([universityId, fieldId, mode])
+  @@index([universityId])
+  @@index([fieldId])
+}
+
+model ProgramYearlyStats {
+  id              Int               @id @default(autoincrement())
+  programId       Int
+  year            Int
+  pointThreshold  Float?
+  acceptanceLimit Int?
+  applicantsCount Int?
+  enrolledCount   Int?
+  graduatesCount  Int?
+  dropoutsCount   Int?
+  acceptanceRate  Float?
+  completionRate  Float?
+  dropoutRate     Float?
+  program         UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, year])
+  @@index([programId])
+}
+
+model EmploymentStats {
+  id                        Int               @id @default(autoincrement())
+  programId                 Int
+  year                      Int
+  unemploymentRisk          Float?
+  relativeUnemploymentIndex Float?
+  unemploymentDynamics      Float?
+  avgJobSearchTimeMonths    Float?
+  avgJobSearchTimeDynamics  Float?
+  workingInFirstYearPct     Float?
+  workTimePercent           Float?
+  medianSalary              Float?
+  relativeWageIndex         Float?
+  salaryDynamics            Float?
+  p25Salary                 Float?
+  p75Salary                 Float?
+  p90Salary                 Float?
+  hadStudyExperiencePct     Float?
+  program                   UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, year])
+  @@index([programId])
+}
+
+model MaturaStats {
+  id        Int         @id @default(autoincrement())
+  year      Int
+  subject   String
+  level     MaturaLevel
+  avgScore  Float?
+  p10Score  Float?
+  p25Score  Float?
+  p50Score  Float?
+  p75Score  Float?
+  p90Score  Float?
+  graduates Int?
+
+  @@unique([year, subject, level])
+  @@index([year])
+}
+
+model RecruitmentDeadline {
+  id          Int               @id @default(autoincrement())
+  programId   Int
+  year        Int
+  phase       Int               @default(1)
+  startDate   DateTime?
+  endDate     DateTime?
+  resultsDate DateTime?
+  program     UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+
+  @@index([programId])
+}
+
+model Dormitory {
+  id           Int        @id @default(autoincrement())
+  universityId Int
+  name         String
+  address      String?
+  monthlyPrice Float?
+  capacity     Int?
+  website      String?
+  description  String?
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
+  @@index([universityId])
+}
+
+model StudentOrganization {
+  id           Int         @id @default(autoincrement())
+  universityId Int?
+  name         String
+  description  String?
+  website      String?
+  category     String?
+  university   University? @relation(fields: [universityId], references: [id])
+
+  @@index([universityId])
+}
+
+model News {
+  id           Int         @id @default(autoincrement())
+  universityId Int?
+  title        String
+  content      String
+  source       String?
+  sourceUrl    String?
+  imageUrl     String?
+  publishedAt  DateTime    @default(now())
+  isActive     Boolean     @default(true)
+  university   University? @relation(fields: [universityId], references: [id])
+
+  @@index([universityId])
+  @@index([publishedAt])
+}
+
+model Event {
+  id              Int         @id @default(autoincrement())
+  universityId    Int?
+  title           String
+  description     String?
+  location        String?
+  startDate       DateTime
+  endDate         DateTime?
+  isOnline        Boolean     @default(false)
+  registrationUrl String?
+  university      University? @relation(fields: [universityId], references: [id])
+
+  @@index([universityId])
+  @@index([startDate])
+}
+
+model User {
+  id                Int               @id @default(autoincrement())
+  email             String            @unique
+  passwordHash      String
+  name              String?
+  role              UserRole          @default(USER)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  savedFields       SavedField[]
+  savedUniversities SavedUniversity[]
+  maturaScores      UserMaturaScore[]
+}
+
+model SavedUniversity {
+  userId       Int
+  universityId Int
+  savedAt      DateTime   @default(now())
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, universityId])
+}
+
+model SavedField {
+  userId  Int
+  fieldId Int
+  savedAt DateTime     @default(now())
+  field   FieldOfStudy @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, fieldId])
+}
+
+model UserMaturaScore {
+  id      Int         @id @default(autoincrement())
+  userId  Int
+  subject String
+  level   MaturaLevel
+  score   Float
+  year    Int
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, subject, level])
+}
+
+enum UniversityType {
+  PUBLIC
+  PRIVATE
+  CHURCH
+  MILITARY
+}
+
+enum StudyLevel {
+  BACHELOR
+  MASTER
+  PHD
+  UNIFIED
+  POSTGRADUATE
+}
+
+enum StudyMode {
+  STATIONARY
+  ONLINE
+  EVENING
+  EXTRAMURAL
+}
+
+enum MaturaLevel {
+  BASIC
+  EXTENDED
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}

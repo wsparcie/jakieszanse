@@ -1,0 +1,49 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Param,
+  Body,
+  UseGuards,
+  Request,
+  ParseIntPipe,
+} from '@nestjs/common'
+import { UsersService } from './users.service'
+import { JwtAuthGuard } from '../auth/jwt-auth.guard'
+
+@Controller('users')
+@UseGuards(JwtAuthGuard)
+export class UsersController {
+  constructor(private readonly usersService: UsersService) {}
+
+  @Get('me')
+  getProfile(@Request() req: any) {
+    return this.usersService.findById(req.user.userId)
+  }
+
+  @Post('me/universities/:id')
+  saveUniversity(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+    return this.usersService.saveUniversity(req.user.userId, id)
+  }
+
+  @Delete('me/universities/:id')
+  unsaveUniversity(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+    return this.usersService.unsaveUniversity(req.user.userId, id)
+  }
+
+  @Post('me/fields/:id')
+  saveField(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+    return this.usersService.saveField(req.user.userId, id)
+  }
+
+  @Delete('me/fields/:id')
+  unsaveField(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+    return this.usersService.unsaveField(req.user.userId, id)
+  }
+
+  @Post('me/matura-scores')
+  upsertMaturaScore(@Request() req: any, @Body() body: any) {
+    return this.usersService.upsertMaturaScore(req.user.userId, body)
+  }
+}
