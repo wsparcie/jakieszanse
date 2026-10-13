@@ -1,0 +1,39 @@
+import { Module } from '@nestjs/common'
+import { ConfigModule } from '@nestjs/config'
+import { ThrottlerModule } from '@nestjs/throttler'
+import { ScheduleModule } from '@nestjs/schedule'
+import { TerminusModule } from '@nestjs/terminus'
+import { PrismaModule } from './prisma/prisma.module'
+import { AuthModule } from './auth/auth.module'
+import { UsersModule } from './users/users.module'
+import { UniversitiesModule } from './universities/universities.module'
+import { FieldsOfStudyModule } from './fields-of-study/fields-of-study.module'
+import { MaturaModule } from './matura/matura.module'
+import { StatisticsModule } from './statistics/statistics.module'
+import { ScraperModule } from './scraper/scraper.module'
+import { AiModule } from './ai/ai.module'
+import { MetricsModule } from './metrics/metrics.module'
+import { AppController } from './app.controller'
+import { AppService } from './app.service'
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
+    ScheduleModule.forRoot(),
+    TerminusModule,
+    PrismaModule,
+    AuthModule,
+    UsersModule,
+    UniversitiesModule,
+    FieldsOfStudyModule,
+    MaturaModule,
+    StatisticsModule,
+    ScraperModule,
+    AiModule,
+    MetricsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
