@@ -74,7 +74,7 @@ export default function Home() {
           />
           <StatCard
             label="Kierunki studiów"
-            value={overview.fields}
+            value={overview.fieldsOfStudy}
             sub="różne dziedziny"
             icon={<BookOpen className="w-5 h-5" />}
           />
