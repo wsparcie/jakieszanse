@@ -1,15 +1,13 @@
 import { Link } from 'react-router-dom'
-import { GraduationCap } from 'lucide-react'
+import { StripeMark } from '../components/brand/Logo'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-surface-900 flex flex-col items-center justify-center px-4 text-center">
-      <GraduationCap className="w-16 h-16 text-brand-400/30 mb-6" />
-      <h1 className="text-6xl font-bold text-brand-400 mb-2">404</h1>
-      <p className="text-gray-300 text-lg mb-2">Nie znaleziono strony</p>
-      <p className="text-gray-500 text-sm mb-8">
-        Strona, której szukasz, nie istnieje lub została przeniesiona.
-      </p>
+    <div className="flex flex-col items-center justify-center py-16 text-center">
+      <StripeMark className="mb-6 h-28 w-28 text-cream-100" />
+      <h1 className="text-7xl font-black text-tomato-600">404</h1>
+      <p className="mt-2 text-lg font-semibold text-navy-800">Nie znaleziono strony</p>
+      <p className="mb-8 mt-1 text-sm text-steel-600">Strona, której szukasz, nie istnieje lub została przeniesiona.</p>
       <Link to="/" className="btn-primary">
         Wróć na stronę główną
       </Link>
