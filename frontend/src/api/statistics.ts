@@ -1,37 +1,45 @@
 import client from './client'
-import { StatisticsOverview } from '../types'
+import {
+  PaginatedResponse,
+  ProgramRow,
+  StatisticsOverview,
+  UniversityProgram,
+  UniversityRow,
+} from '../types'
+
+export interface ProgramQuery {
+  search?: string
+  level?: string
+  mode?: string
+  voivodeship?: string
+  minGraduates?: number
+  sort?: string
+  order?: 'asc' | 'desc'
+  page?: number
+  limit?: number
+}
 
 export const statisticsApi = {
-  getOverview: () =>
-    client.get<StatisticsOverview>('/statistics/overview').then((r) => r.data),
+  getOverview: () => client.get<StatisticsOverview>('/statistics/overview').then((r) => r.data),
 
-  getTopByResearch: (limit = 10) =>
-    client
-      .get('/statistics/universities/research', { params: { limit } })
-      .then((r) => r.data),
+  getPrograms: (params: ProgramQuery) =>
+    client.get<PaginatedResponse<ProgramRow>>('/statistics/programs', { params }).then((r) => r.data),
 
-  getTopByEmployment: (limit = 10) =>
-    client
-      .get('/statistics/universities/employment', { params: { limit } })
-      .then((r) => r.data),
+  getUniversities: (limit = 50) =>
+    client.get<UniversityRow[]>('/statistics/universities', { params: { limit } }).then((r) => r.data),
 
   getSalaryRanking: (limit = 20) =>
-    client
-      .get('/statistics/rankings/salary', { params: { limit } })
-      .then((r) => r.data),
+    client.get<ProgramRow[]>('/statistics/rankings/salary', { params: { limit } }).then((r) => r.data),
 
   getEmploymentRanking: (limit = 20) =>
-    client
-      .get('/statistics/rankings/employment', { params: { limit } })
-      .then((r) => r.data),
+    client.get<ProgramRow[]>('/statistics/rankings/employment', { params: { limit } }).then((r) => r.data),
 
   getCompletionRanking: (limit = 20) =>
-    client
-      .get('/statistics/rankings/completion', { params: { limit } })
-      .then((r) => r.data),
+    client.get<ProgramRow[]>('/statistics/rankings/completion', { params: { limit } }).then((r) => r.data),
 
+  /** Full history of up to four programmes. */
   comparePrograms: (programIds: number[]) =>
     client
-      .get('/statistics/compare', { params: { ids: programIds.join(',') } })
+      .get<UniversityProgram[]>('/statistics/compare', { params: { ids: programIds.join(',') } })
       .then((r) => r.data),
 }

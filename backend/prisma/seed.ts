@@ -32,9 +32,15 @@ async function main() {
     console.log('No admin account: SEED_ADMIN_PASSWORD is not set or shorter than 12 characters')
   }
 
+  if (process.env.SEED_DEMO_DATA === 'false') {
+    console.log('SEED_DEMO_DATA=false: no demo or sample data')
+    return
+  }
+
   // Demo data goes into an empty database only, so the container can run the seed on every start.
   if ((await prisma.university.count()) > 0) {
     console.log('Universities already present, skipping demo data')
+    await seedSamples()
     return
   }
 
@@ -231,16 +237,8 @@ async function main() {
   ] = fields
 
   const programs = await Promise.all([
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: pw.id,
-          fieldId: informatykaInz.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: pw.id,
         fieldId: informatykaInz.id,
         mode: StudyMode.STATIONARY,
@@ -255,16 +253,8 @@ async function main() {
         programUrl: 'https://www.elka.pw.edu.pl',
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: pwr.id,
-          fieldId: informatykaInz.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: pwr.id,
         fieldId: informatykaInz.id,
         mode: StudyMode.STATIONARY,
@@ -279,16 +269,8 @@ async function main() {
         programUrl: 'https://wit.pwr.edu.pl',
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: agh.id,
-          fieldId: informatykaInz.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: agh.id,
         fieldId: informatykaInz.id,
         mode: StudyMode.STATIONARY,
@@ -302,16 +284,8 @@ async function main() {
         ],
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: uw.id,
-          fieldId: prawo.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: uw.id,
         fieldId: prawo.id,
         mode: StudyMode.STATIONARY,
@@ -326,16 +300,8 @@ async function main() {
         ],
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: uj.id,
-          fieldId: prawo.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: uj.id,
         fieldId: prawo.id,
         mode: StudyMode.STATIONARY,
@@ -349,16 +315,8 @@ async function main() {
         ],
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: uw.id,
-          fieldId: ekonomia.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: uw.id,
         fieldId: ekonomia.id,
         mode: StudyMode.STATIONARY,
@@ -368,16 +326,8 @@ async function main() {
         specializations: ['Ekonomia menedżerska', 'Finanse', 'Ekonometria'],
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: uj.id,
-          fieldId: psychologia.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: uj.id,
         fieldId: psychologia.id,
         mode: StudyMode.STATIONARY,
@@ -391,16 +341,8 @@ async function main() {
         ],
       },
     }),
-    prisma.universityProgram.upsert({
-      where: {
-        universityId_fieldId_mode: {
-          universityId: pw.id,
-          fieldId: budownictwo.id,
-          mode: StudyMode.STATIONARY,
-        },
-      },
-      update: {},
-      create: {
+    prisma.universityProgram.create({
+      data: {
         universityId: pw.id,
         fieldId: budownictwo.id,
         mode: StudyMode.STATIONARY,
@@ -702,7 +644,202 @@ async function main() {
     ],
   })
 
+  await seedSamples()
   console.log('✅ Seeding complete!')
+}
+
+/**
+ * Sample content ELA does not publish: events, student organisations, recruitment and
+ * dormitory deadlines, more news, recent matura results. Each part is added once (when its
+ * table is empty or the row is missing), also to a database that already holds ELA data.
+ */
+async function seedSamples() {
+  const unis = await prisma.university.findMany({
+    where: { slug: { in: ['uw', 'uj', 'pw', 'pwr', 'agh'] } },
+  })
+  const uni: Record<string, number> = Object.fromEntries(unis.map((u) => [u.slug, u.id]))
+  const allFive = ['uw', 'uj', 'pw', 'pwr', 'agh'].every((s) => uni[s])
+
+  if ((await prisma.event.count()) === 0 && allFive) {
+    await prisma.event.createMany({
+      data: [
+        {
+          universityId: uni.pw,
+          title: 'Drzwi Otwarte Politechniki Warszawskiej',
+          location: 'Gmach Główny PW, pl. Politechniki 1, Warszawa',
+          startDate: new Date('2027-03-13T10:00:00+01:00'),
+          endDate: new Date('2027-03-13T16:00:00+01:00'),
+          registrationUrl: 'https://www.pw.edu.pl',
+        },
+        {
+          universityId: uni.uw,
+          title: 'Dzień Otwarty Uniwersytetu Warszawskiego',
+          location: 'Kampus Centralny UW, Warszawa',
+          startDate: new Date('2027-03-20T10:00:00+01:00'),
+          registrationUrl: 'https://www.uw.edu.pl',
+        },
+        {
+          universityId: uni.uj,
+          title: 'Dni Otwarte UJ: wydziały i kierunki',
+          description: 'Spotkania z wykładowcami i studentami, oprowadzanie po kampusie 600-lecia.',
+          location: 'Kraków',
+          startDate: new Date('2027-04-10T09:00:00+02:00'),
+          endDate: new Date('2027-04-11T15:00:00+02:00'),
+        },
+        {
+          universityId: uni.agh,
+          title: 'AGH dla maturzystów: webinar o rekrutacji',
+          description: 'Jak liczymy punkty rekrutacyjne i jak wybrać kierunek.',
+          startDate: new Date('2027-01-21T18:00:00+01:00'),
+          isOnline: true,
+          registrationUrl: 'https://www.agh.edu.pl',
+        },
+        {
+          universityId: uni.pwr,
+          title: 'Dzień Otwarty Politechniki Wrocławskiej',
+          location: 'Kampus PWr, Wrocław',
+          startDate: new Date('2027-03-06T10:00:00+01:00'),
+        },
+        {
+          title: 'Salon Maturzystów 2027',
+          description: 'Uczelnie z całej Polski w jednym miejscu, konsultacje o maturze.',
+          location: 'Warszawa',
+          startDate: new Date('2027-09-14T10:00:00+02:00'),
+        },
+      ],
+    })
+  }
+
+  if ((await prisma.studentOrganization.count()) === 0 && allFive) {
+    await prisma.studentOrganization.createMany({
+      data: [
+        { universityId: uni.pw, name: 'Koło Naukowe Robotyków', category: 'koło naukowe', description: 'Roboty mobilne, zawody i projekty z przemysłem.' },
+        { universityId: uni.pw, name: 'Samorząd Studentów PW', category: 'samorząd' },
+        { universityId: uni.uw, name: 'Koło Naukowe Prawa Nowych Technologii', category: 'koło naukowe' },
+        { universityId: uni.uw, name: 'Akademickie Radio Kampus', category: 'media', website: 'https://radiokampus.fm' },
+        { universityId: uni.uj, name: 'Koło Naukowe Psychologii Poznawczej', category: 'koło naukowe' },
+        { universityId: uni.agh, name: 'AGH Space Systems', category: 'koło naukowe', description: 'Rakiety, łaziki marsjańskie i satelity.' },
+        { universityId: uni.pwr, name: 'PWr Racing Team', category: 'koło naukowe', description: 'Bolidy na zawody Formula Student.' },
+      ],
+    })
+  }
+
+  // The next admission round of the programmes that have sample thresholds.
+  if ((await prisma.recruitmentDeadline.count()) === 0) {
+    const programs = await prisma.universityProgram.findMany({
+      where: { maturaSubjects: { isEmpty: false } },
+      select: { id: true },
+    })
+    await prisma.recruitmentDeadline.createMany({
+      data: programs.flatMap((p) => [
+        { programId: p.id, year: 2027, phase: 1, startDate: new Date('2027-06-01'), endDate: new Date('2027-07-10'), resultsDate: new Date('2027-07-17') },
+        { programId: p.id, year: 2027, phase: 2, startDate: new Date('2027-08-20'), endDate: new Date('2027-09-10'), resultsDate: new Date('2027-09-17') },
+      ]),
+    })
+  }
+
+  // Sample thresholds, limits and applicants of the last two rounds (ELA has none of these).
+  const thresholds: Record<string, [number, number, number]> = {
+    // field: threshold (points %), places, applicants
+    Informatyka: [76, 200, 1610],
+    Prawo: [79, 420, 2950],
+    Lekarski: [92, 300, 4100],
+    Ekonomia: [65, 350, 1480],
+    Psychologia: [83, 160, 1890],
+    Budownictwo: [58, 300, 760],
+  }
+  const scored = await prisma.universityProgram.findMany({
+    where: { maturaSubjects: { isEmpty: false } },
+    include: { fieldOfStudy: { select: { name: true } }, yearlyStats: true },
+  })
+  for (const program of scored) {
+    const sample = thresholds[program.fieldOfStudy.name]
+    if (!sample) continue
+    const [threshold, places, applicants] = sample
+    for (const [year, shift] of [[2024, -1.5], [2025, 0]]) {
+      const row = program.yearlyStats.find((y) => y.year === year)
+      if (row?.pointThreshold != null) continue
+      const values = {
+        pointThreshold: threshold + shift,
+        acceptanceLimit: places,
+        applicantsCount: Math.round(applicants * (year === 2024 ? 0.94 : 1)),
+        acceptanceRate: Math.round((places / applicants) * 1000) / 1000,
+      }
+      await prisma.programYearlyStats.upsert({
+        where: { programId_year: { programId: program.id, year } },
+        update: values,
+        create: { programId: program.id, year, ...values },
+      })
+    }
+  }
+
+  await prisma.dormitory.updateMany({
+    where: { applicationDeadline: null },
+    data: { applicationDeadline: new Date('2027-08-15') },
+  })
+
+  const news = [
+    {
+      slug: 'pw',
+      title: 'Rekrutacja 2027/2028: nowe zasady liczenia punktów na kierunkach technicznych',
+      content: 'Od rekrutacji 2027 matematyka na poziomie rozszerzonym będzie miała wagę 1,0, a fizyka lub informatyka 0,8.',
+      publishedAt: '2026-10-02',
+    },
+    {
+      slug: 'uw',
+      title: 'UW otwiera nowe miejsca w akademikach',
+      content: 'Po remoncie Domu Studenckiego nr 1 przybędzie 240 miejsc; wnioski przez USOSweb do 15 sierpnia.',
+      publishedAt: '2026-09-18',
+    },
+    {
+      slug: 'agh',
+      title: 'Absolwenci kierunków inżynierskich AGH szybko znajdują pracę',
+      content: 'Według danych ELA absolwenci informatyki i automatyki AGH szukają pierwszej pracy średnio krócej niż miesiąc.',
+      publishedAt: '2026-09-05',
+    },
+  ]
+  for (const n of news) {
+    if (!uni[n.slug] || (await prisma.news.findFirst({ where: { title: n.title } }))) continue
+    await prisma.news.create({
+      data: { universityId: uni[n.slug], title: n.title, content: n.content, publishedAt: new Date(n.publishedAt) },
+    })
+  }
+
+  // Recent matura results; existing years stay as they are.
+  const matura: [string, MaturaLevel, number, number, number, number, number, number, number][] = [
+    // subject, level, year, avg, p25, p50, p75, p90, takers
+    ['Matematyka', MaturaLevel.BASIC, 2024, 60, 44, 62, 78, 90, 262000],
+    ['Matematyka', MaturaLevel.BASIC, 2025, 67, 52, 70, 84, 94, 259000],
+    ['Matematyka', MaturaLevel.EXTENDED, 2024, 39, 22, 36, 54, 72, 98000],
+    ['Matematyka', MaturaLevel.EXTENDED, 2025, 42, 24, 40, 58, 76, 101000],
+    ['Język polski', MaturaLevel.BASIC, 2024, 61, 50, 62, 72, 80, 263000],
+    ['Język polski', MaturaLevel.BASIC, 2025, 57, 46, 58, 68, 77, 260000],
+    ['Język angielski', MaturaLevel.EXTENDED, 2024, 66, 52, 68, 82, 90, 182000],
+    ['Język angielski', MaturaLevel.EXTENDED, 2025, 67, 53, 69, 83, 91, 185000],
+    ['Informatyka', MaturaLevel.EXTENDED, 2024, 34, 16, 30, 50, 68, 11900],
+    ['Informatyka', MaturaLevel.EXTENDED, 2025, 37, 18, 33, 54, 72, 12600],
+    ['Biologia', MaturaLevel.EXTENDED, 2024, 39, 24, 37, 53, 68, 76000],
+    ['Biologia', MaturaLevel.EXTENDED, 2025, 41, 26, 39, 55, 70, 74000],
+    ['Chemia', MaturaLevel.EXTENDED, 2024, 39, 22, 36, 55, 72, 38000],
+    ['Chemia', MaturaLevel.EXTENDED, 2025, 42, 24, 40, 58, 75, 37000],
+    ['Fizyka', MaturaLevel.EXTENDED, 2024, 38, 22, 35, 53, 70, 19000],
+    ['Fizyka', MaturaLevel.EXTENDED, 2025, 41, 24, 38, 57, 74, 20000],
+  ]
+  await prisma.maturaStats.createMany({
+    skipDuplicates: true,
+    data: matura.map(([subject, level, year, avgScore, p25Score, p50Score, p75Score, p90Score, graduates]) => ({
+      subject,
+      level,
+      year,
+      avgScore,
+      p25Score,
+      p50Score,
+      p75Score,
+      p90Score,
+      graduates,
+    })),
+  })
+  console.log('✅ Sample events, organisations, deadlines and matura results in place')
 }
 
 main()
