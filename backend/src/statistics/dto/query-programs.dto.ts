@@ -1,0 +1,66 @@
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator'
+import { Type } from 'class-transformer'
+import { StudyLevel, StudyMode } from '@prisma/client'
+
+export const PROGRAM_SORTS = [
+  'medianSalary',
+  'medianSalaryFirstYear',
+  'relativeWageIndex',
+  'unemploymentRisk',
+  'avgJobSearchTimeMonths',
+  'graduatesCount',
+  'completionRate',
+  'dropoutRate',
+  'fieldName',
+  'universityName',
+] as const
+
+export type ProgramSort = (typeof PROGRAM_SORTS)[number]
+
+export class QueryProgramsDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string
+
+  @IsOptional()
+  @IsEnum(StudyLevel)
+  level?: StudyLevel
+
+  @IsOptional()
+  @IsEnum(StudyMode)
+  mode?: StudyMode
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  voivodeship?: string
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(1000)
+  minGraduates?: number = 0
+
+  @IsOptional()
+  @IsIn(PROGRAM_SORTS)
+  sort?: ProgramSort = 'medianSalary'
+
+  @IsOptional()
+  @IsIn(['asc', 'desc'])
+  order?: 'asc' | 'desc' = 'desc'
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page?: number = 1
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number = 25
+}

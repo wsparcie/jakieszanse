@@ -68,7 +68,7 @@ export class MaturaService {
     }
 
     const programs = await this.prisma.universityProgram.findMany({
-      where: { isActive: true },
+      where: { isActive: true, maturaSubjects: { isEmpty: false } },
       include: {
         university: { select: { name: true, slug: true } },
         fieldOfStudy: { select: { name: true, slug: true } },

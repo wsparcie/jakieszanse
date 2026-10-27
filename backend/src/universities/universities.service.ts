@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { COHORT_SUMMARY, EMPLOYMENT_SUMMARY } from '../prisma/summary-selects'
 import { QueryUniversityDto } from './dto/query-university.dto'
 
 @Injectable()
@@ -10,7 +11,7 @@ export class UniversitiesService {
     const { search, city, voivodeship, type, page = 1, limit = 20 } = query
     const skip = (page - 1) * limit
 
-    const where: any = { isActive: true }
+    const where: any = { isActive: true, programs: { some: { isActive: true } } }
     if (search) {
       where.OR = [
         { name: { contains: search, mode: 'insensitive' } },
@@ -27,7 +28,7 @@ export class UniversitiesService {
         where,
         skip,
         take: limit,
-        orderBy: { name: 'asc' },
+        orderBy: [{ programs: { _count: 'desc' } }, { name: 'asc' }],
         select: {
           id: true,
           name: true,
@@ -42,7 +43,7 @@ export class UniversitiesService {
           researchCount: true,
           patentCount: true,
           foundedYear: true,
-          _count: { select: { programs: true } },
+          _count: { select: { programs: { where: { isActive: true } } } },
         },
       }),
       this.prisma.university.count({ where }),
@@ -56,6 +57,7 @@ export class UniversitiesService {
       where: { slug },
       include: {
         programs: {
+          where: { isActive: true },
           include: {
             fieldOfStudy: {
               select: {
@@ -64,12 +66,17 @@ export class UniversitiesService {
                 slug: true,
                 level: true,
                 isced: true,
+                domain: true,
               },
             },
-            yearlyStats: { orderBy: { year: 'desc' }, take: 3 },
-            employmentStats: { orderBy: { year: 'desc' }, take: 1 },
-            recruitmentDeadlines: { where: { year: new Date().getFullYear() } },
+            yearlyStats: COHORT_SUMMARY,
+            employmentStats: EMPLOYMENT_SUMMARY,
+            recruitmentDeadlines: {
+              where: { year: { gte: new Date().getFullYear() } },
+              orderBy: [{ year: 'asc' }, { phase: 'asc' }],
+            },
           },
+          orderBy: [{ fieldOfStudy: { name: 'asc' } }],
         },
         news: { orderBy: { publishedAt: 'desc' }, take: 5 },
         events: {
@@ -77,8 +84,8 @@ export class UniversitiesService {
           orderBy: { startDate: 'asc' },
           take: 5,
         },
-        dormitories: true,
-        studentOrgs: { take: 20 },
+        dormitories: { orderBy: { name: 'asc' } },
+        studentOrgs: { take: 20, orderBy: { name: 'asc' } },
       },
     })
 
@@ -103,7 +110,7 @@ export class UniversitiesService {
     if (!university) throw new NotFoundException('University not found')
 
     const programs = await this.prisma.universityProgram.findMany({
-      where: { universityId: university.id },
+      where: { universityId: university.id, isActive: true },
       include: {
         fieldOfStudy: { select: { name: true, level: true } },
         yearlyStats: { orderBy: { year: 'desc' }, take: 1 },
@@ -116,11 +123,21 @@ export class UniversitiesService {
 
   async getCities() {
     const result = await this.prisma.university.findMany({
-      where: { isActive: true },
+      where: { isActive: true, city: { not: '' }, programs: { some: { isActive: true } } },
       select: { city: true },
       distinct: ['city'],
       orderBy: { city: 'asc' },
     })
     return result.map((r) => r.city)
+  }
+
+  async getVoivodeships() {
+    const result = await this.prisma.university.findMany({
+      where: { isActive: true, voivodeship: { not: null }, programs: { some: { isActive: true } } },
+      select: { voivodeship: true },
+      distinct: ['voivodeship'],
+      orderBy: { voivodeship: 'asc' },
+    })
+    return result.map((r) => r.voivodeship!)
   }
 }
