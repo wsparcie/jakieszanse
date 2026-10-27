@@ -1,6 +1,10 @@
-import { Controller, Post, Body } from '@nestjs/common'
+import { Controller, Post, Body, UseGuards } from '@nestjs/common'
+import { Throttle } from '@nestjs/throttler'
+import { JwtAuthGuard } from '../auth/jwt-auth.guard'
 import { AiService } from './ai.service'
 
+@UseGuards(JwtAuthGuard)
+@Throttle({ default: { limit: 10, ttl: 60000 } })
 @Controller('ai')
 export class AiController {
   constructor(private readonly aiService: AiService) {}
