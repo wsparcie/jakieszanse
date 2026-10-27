@@ -1,11 +1,18 @@
 import { NestFactory } from '@nestjs/core'
 import { ValidationPipe } from '@nestjs/common'
+import { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module'
 import helmet from 'helmet'
 import * as compression from 'compression'
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET ?? '').length < 32) {
+    throw new Error('JWT_SECRET must be set to at least 32 characters in production')
+  }
+
+  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+
+  app.set('trust proxy', 2)
 
   app.use(helmet())
   app.use(compression())
