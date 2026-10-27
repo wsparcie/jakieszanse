@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common'
+import { APP_GUARD } from '@nestjs/core'
 import { ConfigModule } from '@nestjs/config'
-import { ThrottlerModule } from '@nestjs/throttler'
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { ScheduleModule } from '@nestjs/schedule'
 import { TerminusModule } from '@nestjs/terminus'
 import { PrismaModule } from './prisma/prisma.module'
@@ -34,6 +35,7 @@ import { AppService } from './app.service'
     MetricsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  // ThrottlerModule alone limits nothing; the guard applies the limit to every route.
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}
