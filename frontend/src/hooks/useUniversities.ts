@@ -17,10 +17,10 @@ export function useUniversity(slug: string) {
   })
 }
 
-export function useUniversityCities() {
+export function useVoivodeships() {
   return useQuery({
-    queryKey: ['university-cities'],
-    queryFn: () => universitiesApi.getCities(),
+    queryKey: ['voivodeships'],
+    queryFn: universitiesApi.getVoivodeships,
     staleTime: 30 * 60 * 1000,
   })
 }

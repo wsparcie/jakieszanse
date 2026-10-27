@@ -31,5 +31,6 @@ export const COHORT_SUMMARY = {
     dropoutRate: true,
   },
   orderBy: { year: 'desc' },
-  take: 3,
+  // The newest cohorts are still studying; the latest completion rate is usually 4-6 years back.
+  take: 8,
 } satisfies Prisma.UniversityProgram$yearlyStatsArgs

@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html {
@@ -12,77 +12,116 @@
   }
 
   body {
-    @apply bg-surface-900 text-gray-100 font-sans antialiased;
+    @apply bg-cream-100 font-sans text-ink antialiased;
     min-height: 100vh;
   }
 
-  * {
-    @apply border-surface-600/50;
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-navy-800;
+    /* Fraunces' soft axis gives the rounded, Cooper-like 70s letterforms. */
+    font-variation-settings: 'SOFT' 100;
+  }
+
+  ::selection {
+    @apply bg-mustard-400 text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-mustard-500 ring-offset-2 ring-offset-cream-100;
   }
 }
 
 @layer components {
+  .font-display {
+    font-variation-settings: 'SOFT' 100;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
   .btn-primary {
-    @apply bg-brand-600 hover:bg-brand-500 text-white font-medium px-4 py-2 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply btn bg-navy-800 text-cream-50 hover:bg-navy-700;
+  }
+
+  /* White on tomato-600 keeps 4.5:1; the lighter tomato is only for shapes. */
+  .btn-accent {
+    @apply btn bg-tomato-600 text-white shadow-retro-sm hover:bg-tomato-700;
   }
 
   .btn-secondary {
-    @apply bg-surface-600 hover:bg-surface-500 text-gray-200 font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+    @apply btn border-2 border-navy-800 text-navy-800 hover:bg-navy-800 hover:text-cream-50;
   }
 
   .btn-ghost {
-    @apply hover:bg-surface-700 text-gray-400 hover:text-gray-200 font-medium px-4 py-2 rounded-lg transition-colors duration-200;
+    @apply btn text-navy-700 hover:bg-cream-200;
   }
 
   .card {
-    @apply bg-surface-800 border border-surface-600 rounded-xl p-6;
+    @apply rounded-3xl border-2 border-navy-800 bg-cream-50 p-6;
+  }
+
+  .card-soft {
+    @apply rounded-3xl border border-navy-800/15 bg-cream-50 p-5;
   }
 
   .input {
-    @apply bg-surface-700 border border-surface-500 text-gray-100 placeholder-gray-500 rounded-lg px-4 py-2.5 w-full focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all duration-200;
+    @apply w-full rounded-full border-2 border-navy-800/20 bg-white/80 px-4 py-2.5 text-sm text-ink placeholder:text-steel-500 transition-colors focus:border-navy-800 focus:outline-none;
+  }
+
+  .select {
+    @apply input appearance-none bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%231e2d45'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E");
   }
 
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
 
   .page-title {
-    @apply text-3xl font-bold text-white mb-2;
+    @apply text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl;
   }
 
   .section-title {
-    @apply text-xl font-semibold text-gray-100 mb-4;
+    @apply text-2xl font-bold;
   }
 
   .stat-label {
-    @apply text-xs text-gray-500 uppercase tracking-wider font-medium;
+    @apply text-xs font-semibold uppercase tracking-wider text-steel-600;
   }
 
   .stat-value {
-    @apply text-2xl font-bold text-white;
+    @apply whitespace-nowrap font-display text-2xl font-bold text-navy-800 sm:text-3xl;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  .link {
+    @apply font-semibold text-navy-800 underline decoration-tomato-500 decoration-2 underline-offset-4 hover:text-tomato-600;
   }
-  ::-webkit-scrollbar-track {
-    @apply bg-surface-900;
+
+  .table-retro {
+    @apply w-full text-sm;
   }
-  ::-webkit-scrollbar-thumb {
-    @apply bg-surface-500 rounded-full;
+  .table-retro th {
+    @apply border-b-2 border-navy-800 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-steel-600;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-surface-400;
+  .table-retro td {
+    @apply border-b border-navy-800/10 px-3 py-3 align-middle;
+  }
+  .table-retro tbody tr {
+    @apply transition-colors hover:bg-cream-200/60;
+  }
+
+  .tab {
+    @apply rounded-full px-4 py-2 text-sm font-semibold text-navy-700 transition-colors hover:bg-cream-200;
+  }
+  .tab-active {
+    @apply bg-navy-800 text-cream-50 hover:bg-navy-800;
   }
 }
 
 @layer utilities {
-  .text-gradient {
-    @apply bg-gradient-brand bg-clip-text text-transparent;
-  }
-
   .animate-in {
     @apply animate-fade-in;
   }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { GraduationCap } from 'lucide-react'
+import { AuthShell, Field, FormError } from '../components/layout/AuthShell'
 
 export default function Login() {
   const { login } = useAuth()
@@ -26,69 +26,43 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-surface-900 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-brand-400 mb-6"
-          >
-            <GraduationCap className="w-8 h-8" />
-            <span className="text-2xl font-bold text-white">JakieSzanse</span>
+    <AuthShell
+      title="Zaloguj się"
+      subtitle={
+        <>
+          Nie masz konta?{' '}
+          <Link to="/rejestracja" className="link">
+            Zarejestruj się
           </Link>
-          <h1 className="text-xl font-semibold text-gray-100">Zaloguj się</h1>
-          <p className="text-gray-500 text-sm mt-1">
-            Nie masz konta?{' '}
-            <Link
-              to="/rejestracja"
-              className="text-brand-400 hover:text-brand-300"
-            >
-              Zarejestruj się
-            </Link>
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="card space-y-4">
-          {error && (
-            <div className="bg-red-900/30 border border-red-800 text-red-400 text-sm px-4 py-3 rounded-lg">
-              {error}
-            </div>
-          )}
-          <div>
-            <label className="block text-gray-400 text-sm mb-1.5">
-              Adres e-mail
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="input"
-              placeholder="twoj@email.pl"
-              autoComplete="email"
-            />
-          </div>
-          <div>
-            <label className="block text-gray-400 text-sm mb-1.5">Hasło</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="input"
-              placeholder="••••••••"
-              autoComplete="current-password"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full"
-          >
-            {loading ? 'Logowanie...' : 'Zaloguj się'}
-          </button>
-        </form>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <FormError>{error}</FormError>}
+        <Field
+          id="login-email"
+          label="Adres e-mail"
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="twoj@email.pl"
+          autoComplete="email"
+        />
+        <Field
+          id="login-password"
+          label="Hasło"
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          autoComplete="current-password"
+        />
+        <button type="submit" disabled={loading} className="btn-accent w-full">
+          {loading ? 'Logowanie…' : 'Zaloguj się'}
+        </button>
+      </form>
+    </AuthShell>
   )
 }
