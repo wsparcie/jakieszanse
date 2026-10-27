@@ -16,6 +16,11 @@ export class UniversitiesController {
     return this.universitiesService.getCities()
   }
 
+  @Get('voivodeships')
+  getVoivodeships() {
+    return this.universitiesService.getVoivodeships()
+  }
+
   @Get(':slug')
   findOne(@Param('slug') slug: string) {
     return this.universitiesService.findBySlug(slug)

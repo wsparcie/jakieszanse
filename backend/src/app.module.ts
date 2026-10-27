@@ -11,7 +11,8 @@ import { UniversitiesModule } from './universities/universities.module'
 import { FieldsOfStudyModule } from './fields-of-study/fields-of-study.module'
 import { MaturaModule } from './matura/matura.module'
 import { StatisticsModule } from './statistics/statistics.module'
-import { ScraperModule } from './scraper/scraper.module'
+import { ElaModule } from './ela/ela.module'
+import { NewsModule } from './news/news.module'
 import { AiModule } from './ai/ai.module'
 import { MetricsModule } from './metrics/metrics.module'
 import { AppController } from './app.controller'
@@ -30,7 +31,8 @@ import { AppService } from './app.service'
     FieldsOfStudyModule,
     MaturaModule,
     StatisticsModule,
-    ScraperModule,
+    ElaModule,
+    NewsModule,
     AiModule,
     MetricsModule,
   ],

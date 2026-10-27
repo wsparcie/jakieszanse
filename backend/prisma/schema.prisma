@@ -9,6 +9,7 @@ datasource db {
 
 model University {
   id            Int                   @id @default(autoincrement())
+  elaId         Int?                  @unique
   name          String
   slug          String                @unique
   shortName     String?
@@ -41,6 +42,7 @@ model FieldOfStudy {
   slug         String              @unique
   level        StudyLevel
   isced        String?
+  domain       String?
   description  String?
   isActive     Boolean             @default(true)
   createdAt    DateTime            @default(now())
@@ -51,9 +53,12 @@ model FieldOfStudy {
 
 model UniversityProgram {
   id                   Int                   @id @default(autoincrement())
+  elaId                Int?
   universityId         Int
   fieldId              Int
   mode                 StudyMode             @default(STATIONARY)
+  unitName             String?
+  profile              String?
   ects                 Int?
   durationSemesters    Int?
   startDate            DateTime?
@@ -69,7 +74,7 @@ model UniversityProgram {
   fieldOfStudy         FieldOfStudy          @relation(fields: [fieldId], references: [id], onDelete: Cascade)
   university           University            @relation(fields: [universityId], references: [id], onDelete: Cascade)
 
-  @@unique([universityId, fieldId, mode])
+  @@unique([elaId, mode])
   @@index([universityId])
   @@index([fieldId])
 }
@@ -86,6 +91,7 @@ model ProgramYearlyStats {
   dropoutsCount   Int?
   acceptanceRate  Float?
   completionRate  Float?
+  onTimeRate      Float?
   dropoutRate     Float?
   program         UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
 
@@ -97,6 +103,7 @@ model EmploymentStats {
   id                        Int               @id @default(autoincrement())
   programId                 Int
   year                      Int
+  graduatesCount            Int?
   unemploymentRisk          Float?
   relativeUnemploymentIndex Float?
   unemploymentDynamics      Float?
@@ -110,6 +117,14 @@ model EmploymentStats {
   p25Salary                 Float?
   p75Salary                 Float?
   p90Salary                 Float?
+  medianSalaryFirstYear     Float?
+  salaryQ1                  Float?
+  salaryQ2                  Float?
+  salaryQ3                  Float?
+  salaryQ4                  Float?
+  medianSalaryByYear        Float[]           @default([])
+  unemploymentRiskByYear    Float[]           @default([])
+  hadWorkExperiencePct      Float?
   hadStudyExperiencePct     Float?
   program                   UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
 
@@ -148,15 +163,16 @@ model RecruitmentDeadline {
 }
 
 model Dormitory {
-  id           Int        @id @default(autoincrement())
-  universityId Int
-  name         String
-  address      String?
-  monthlyPrice Float?
-  capacity     Int?
-  website      String?
-  description  String?
-  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  id                  Int        @id @default(autoincrement())
+  universityId        Int
+  name                String
+  address             String?
+  monthlyPrice        Float?
+  capacity            Int?
+  website             String?
+  description         String?
+  applicationDeadline DateTime?
+  university          University @relation(fields: [universityId], references: [id], onDelete: Cascade)
 
   @@index([universityId])
 }

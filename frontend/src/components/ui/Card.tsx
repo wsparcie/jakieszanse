@@ -1,68 +1,108 @@
 import { clsx } from 'clsx'
 
-interface CardProps {
-  className?: string
-  children: React.ReactNode
-  onClick?: () => void
-  hover?: boolean
+export function StripeRule({ className }: { className?: string }) {
+  return (
+    <div className={clsx('flex h-2 w-28 overflow-hidden rounded-full', className)} aria-hidden="true">
+      <span className="flex-1 bg-stripe-green" />
+      <span className="flex-1 bg-stripe-orange" />
+      <span className="flex-1 bg-stripe-red" />
+      <span className="flex-1 bg-stripe-purple" />
+      <span className="flex-1 bg-stripe-blue" />
+    </div>
+  )
 }
 
-export function Card({ className, children, onClick, hover }: CardProps) {
+export function PageHeader({
+  title,
+  lead,
+  kicker,
+  actions,
+}: {
+  title: React.ReactNode
+  lead?: React.ReactNode
+  kicker?: React.ReactNode
+  actions?: React.ReactNode
+}) {
   return (
-    <div
-      className={clsx(
-        'card',
-        hover &&
-          'cursor-pointer hover:border-brand-500/50 hover:bg-surface-700 transition-colors duration-200',
-        className,
-      )}
-      onClick={onClick}
-    >
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="max-w-3xl">
+        {kicker && <div className="mb-2 flex flex-wrap items-center gap-2">{kicker}</div>}
+        <h1 className="page-title">{title}</h1>
+        <StripeRule className="mt-3" />
+        {lead && <p className="mt-3 text-base text-steel-600">{lead}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </header>
+  )
+}
+
+export function Section({
+  title,
+  action,
+  children,
+  className,
+  id,
+}: {
+  title: React.ReactNode
+  action?: React.ReactNode
+  children: React.ReactNode
+  className?: string
+  id?: string
+}) {
+  return (
+    <section id={id} className={clsx('card', className)}>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="section-title">{title}</h2>
+        {action}
+      </div>
       {children}
-    </div>
+    </section>
   )
 }
 
 interface StatCardProps {
   label: string
-  value: string | number
-  sub?: string
-  icon?: React.ReactNode
-  trend?: 'up' | 'down' | 'neutral'
+  value: React.ReactNode
+  sub?: React.ReactNode
+  tone?: 'green' | 'orange' | 'red' | 'purple' | 'blue'
   className?: string
 }
 
-export function StatCard({
-  label,
-  value,
-  sub,
-  icon,
-  trend,
-  className,
-}: StatCardProps) {
-  const trendColor =
-    trend === 'up'
-      ? 'text-green-400'
-      : trend === 'down'
-        ? 'text-red-400'
-        : 'text-gray-400'
+const TONES = {
+  green: 'before:bg-stripe-green',
+  orange: 'before:bg-stripe-orange',
+  red: 'before:bg-stripe-red',
+  purple: 'before:bg-stripe-purple',
+  blue: 'before:bg-stripe-blue',
+}
 
+export function StatCard({ label, value, sub, tone = 'red', className }: StatCardProps) {
   return (
-    <div className={clsx('card', className)}>
-      <div className="flex justify-between items-start">
-        <div>
-          <p className="stat-label">{label}</p>
-          <p className={clsx('stat-value mt-1', trend && trendColor)}>
-            {value}
-          </p>
-          {sub && <p className="text-xs text-gray-500 mt-1">{sub}</p>}
-        </div>
-        {icon && (
-          <div className="p-2 bg-brand-900/30 rounded-lg text-brand-400">
-            {icon}
-          </div>
-        )}
-      </div>
+    <div
+      className={clsx(
+        'relative overflow-hidden rounded-3xl border-2 border-navy-800 bg-cream-50 py-4 pl-6 pr-4',
+        'before:absolute before:inset-y-0 before:left-0 before:w-2',
+        TONES[tone],
+        className,
+      )}
+    >
+      <p className="stat-label">{label}</p>
+      <p className="stat-value mt-1">{value}</p>
+      {sub && <div className="mt-1 text-sm text-steel-600">{sub}</div>}
     </div>
+  )
+}
+
+export function Delta({ value, good }: { value: string | null; good: boolean | null }) {
+  if (!value) return null
+  return (
+    <span
+      className={clsx(
+        'font-semibold',
+        good === null ? 'text-steel-600' : good ? 'text-[#3f7a29]' : 'text-tomato-700',
+      )}
+    >
+      {value}
+    </span>
   )
 }

@@ -1,10 +1,5 @@
 export type UniversityType = 'PUBLIC' | 'PRIVATE' | 'CHURCH' | 'MILITARY'
-export type StudyLevel =
-  | 'BACHELOR'
-  | 'MASTER'
-  | 'PHD'
-  | 'UNIFIED'
-  | 'POSTGRADUATE'
+export type StudyLevel = 'BACHELOR' | 'MASTER' | 'PHD' | 'UNIFIED' | 'POSTGRADUATE'
 export type StudyMode = 'STATIONARY' | 'ONLINE' | 'EVENING' | 'EXTRAMURAL'
 export type MaturaLevel = 'BASIC' | 'EXTENDED'
 export type ChanceLevel = 'high' | 'medium' | 'low' | 'very-low'
@@ -13,18 +8,19 @@ export interface University {
   id: number
   name: string
   slug: string
-  shortName?: string
+  shortName?: string | null
   city: string
-  voivodeship?: string
+  voivodeship?: string | null
   type: UniversityType
-  website?: string
-  logo?: string
-  description?: string
-  address?: string
+  website?: string | null
+  logo?: string | null
+  description?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
   researchCount: number
   patentCount: number
-  foundedYear?: number
-  isActive: boolean
+  foundedYear?: number | null
   _count?: { programs: number }
 }
 
@@ -41,9 +37,9 @@ export interface FieldOfStudy {
   name: string
   slug: string
   level: StudyLevel
-  isced?: string
-  description?: string
-  isActive: boolean
+  isced?: string | null
+  domain?: string | null
+  description?: string | null
   _count?: { programs: number }
 }
 
@@ -51,64 +47,81 @@ export interface FieldOfStudyDetail extends FieldOfStudy {
   programs: UniversityProgram[]
 }
 
+export interface FieldTrendYear {
+  year: number
+  programs: number
+  graduates: number
+  medianSalary: number | null
+  medianSalaryFirstYear: number | null
+  relativeWageIndex: number | null
+  unemploymentRisk: number | null
+  avgJobSearchTimeMonths: number | null
+  workingInFirstYearPct: number | null
+  hadWorkExperiencePct: number | null
+  hadStudyExperiencePct: number | null
+  salaryByYear: (number | null)[]
+}
+
+export interface FieldTrends {
+  field: { id: number; name: string }
+  years: FieldTrendYear[]
+}
+
 export interface UniversityProgram {
   id: number
   universityId: number
   fieldId: number
   mode: StudyMode
-  ects?: number
-  durationSemesters?: number
+  unitName?: string | null
+  profile?: string | null
+  ects?: number | null
+  durationSemesters?: number | null
+  startDate?: string | null
   maturaSubjects: string[]
   specializations: string[]
-  programUrl?: string
-  isActive: boolean
-  university: Pick<
-    University,
-    | 'id'
-    | 'name'
-    | 'slug'
-    | 'shortName'
-    | 'city'
-    | 'voivodeship'
-    | 'type'
-    | 'logo'
-  >
-  fieldOfStudy: Pick<FieldOfStudy, 'id' | 'name' | 'slug' | 'level' | 'isced'>
+  programUrl?: string | null
+  university?: Pick<University, 'id' | 'name' | 'slug' | 'shortName' | 'city' | 'voivodeship' | 'type'>
+  fieldOfStudy?: Pick<FieldOfStudy, 'id' | 'name' | 'slug' | 'level' | 'isced' | 'domain'>
   yearlyStats?: ProgramYearlyStats[]
   employmentStats?: EmploymentStats[]
   recruitmentDeadlines?: RecruitmentDeadline[]
 }
 
 export interface ProgramYearlyStats {
-  id: number
-  programId: number
   year: number
-  pointThreshold?: number
-  acceptanceLimit?: number
-  applicantsCount?: number
-  enrolledCount?: number
-  graduatesCount?: number
-  dropoutsCount?: number
-  acceptanceRate?: number
-  completionRate?: number
-  dropoutRate?: number
+  pointThreshold?: number | null
+  acceptanceLimit?: number | null
+  applicantsCount?: number | null
+  enrolledCount?: number | null
+  dropoutsCount?: number | null
+  acceptanceRate?: number | null
+  completionRate?: number | null
+  onTimeRate?: number | null
+  dropoutRate?: number | null
 }
 
 export interface EmploymentStats {
-  id: number
-  programId: number
   year: number
-  unemploymentRisk?: number
-  relativeUnemploymentIndex?: number
-  avgJobSearchTimeMonths?: number
-  workingInFirstYearPct?: number
-  workTimePercent?: number
-  medianSalary?: number
-  relativeWageIndex?: number
-  p25Salary?: number
-  p75Salary?: number
-  p90Salary?: number
-  salaryDynamics?: number
+  graduatesCount?: number | null
+  unemploymentRisk?: number | null
+  relativeUnemploymentIndex?: number | null
+  unemploymentDynamics?: number | null
+  avgJobSearchTimeMonths?: number | null
+  avgJobSearchTimeDynamics?: number | null
+  workingInFirstYearPct?: number | null
+  workTimePercent?: number | null
+  medianSalary?: number | null
+  medianSalaryFirstYear?: number | null
+  relativeWageIndex?: number | null
+  salaryDynamics?: number | null
+  salaryQ1?: number | null
+  salaryQ2?: number | null
+  salaryQ3?: number | null
+  salaryQ4?: number | null
+  medianSalaryByYear?: number[]
+  unemploymentRiskByYear?: number[]
+  hadWorkExperiencePct?: number | null
+  hadStudyExperiencePct?: number | null
 }
 
 export interface RecruitmentDeadline {
@@ -116,50 +129,90 @@ export interface RecruitmentDeadline {
   programId: number
   year: number
   phase: number
-  startDate?: string
-  endDate?: string
-  resultsDate?: string
+  startDate?: string | null
+  endDate?: string | null
+  resultsDate?: string | null
 }
+
+export interface ProgramRow {
+  programId: number
+  fieldName: string
+  fieldSlug: string
+  level: StudyLevel
+  mode: StudyMode
+  universityName: string
+  universitySlug: string
+  universityShortName: string | null
+  city: string
+  voivodeship: string | null
+  year: number | null
+  graduatesCount: number | null
+  medianSalary: number | null
+  medianSalaryFirstYear: number | null
+  relativeWageIndex: number | null
+  unemploymentRisk: number | null
+  avgJobSearchTimeMonths: number | null
+  cohortYear: number | null
+  completionRate: number | null
+  dropoutRate: number | null
+}
+
+export interface UniversityRow {
+  id: number
+  name: string
+  slug: string
+  city: string
+  type: UniversityType
+  programs: number
+  graduates: number | null
+  medianSalary: number | null
+  unemploymentRisk: number | null
+}
+
+type UniversityRef = Pick<University, 'id' | 'name' | 'shortName' | 'slug' | 'city'>
 
 export interface Dormitory {
   id: number
   universityId: number
   name: string
-  address?: string
-  monthlyPrice?: number
-  capacity?: number
-  website?: string
+  address?: string | null
+  monthlyPrice?: number | null
+  capacity?: number | null
+  website?: string | null
+  applicationDeadline?: string | null
 }
 
 export interface StudentOrganization {
   id: number
-  universityId?: number
+  universityId?: number | null
   name: string
-  description?: string
-  website?: string
-  category?: string
+  description?: string | null
+  website?: string | null
+  category?: string | null
 }
 
 export interface News {
   id: number
-  universityId?: number
+  universityId?: number | null
   title: string
   content: string
-  source?: string
-  sourceUrl?: string
-  imageUrl?: string
+  source?: string | null
+  sourceUrl?: string | null
   publishedAt: string
+  university?: UniversityRef | null
 }
 
 export interface Event {
   id: number
-  universityId?: number
+  universityId?: number | null
   title: string
-  description?: string
-  location?: string
+  description?: string | null
+  location?: string | null
   startDate: string
-  endDate?: string
+  endDate?: string | null
   isOnline: boolean
+  registrationUrl?: string | null
+  university?: UniversityRef | null
 }
 
 export interface MaturaStats {
@@ -167,13 +220,13 @@ export interface MaturaStats {
   year: number
   subject: string
   level: MaturaLevel
-  avgScore?: number
-  p10Score?: number
-  p25Score?: number
-  p50Score?: number
-  p75Score?: number
-  p90Score?: number
-  graduates?: number
+  avgScore?: number | null
+  p10Score?: number | null
+  p25Score?: number | null
+  p50Score?: number | null
+  p75Score?: number | null
+  p90Score?: number | null
+  graduates?: number | null
 }
 
 export interface MaturaScore {
@@ -198,13 +251,19 @@ export interface ProgramMatch {
 export interface User {
   id: number
   email: string
-  name?: string
+  name?: string | null
   role: 'USER' | 'ADMIN'
 }
 
 export interface AuthResponse {
   access_token: string
   user: User
+}
+
+export interface Profile extends User {
+  savedUniversities: { universityId: number; university: Pick<University, 'id' | 'name' | 'slug' | 'city'> }[]
+  savedFields: { fieldId: number; field: Pick<FieldOfStudy, 'id' | 'name' | 'slug' | 'level'> }[]
+  maturaScores: (MaturaScore & { id: number; year: number })[]
 }
 
 export interface PaginatedResponse<T> {
@@ -219,5 +278,7 @@ export interface StatisticsOverview {
   universities: number
   fieldsOfStudy: number
   programs: number
-  avgMedianSalary?: number
+  latestGraduationYear: number | null
+  graduatesInLatestYear: number | null
+  avgMedianSalary: number | null
 }

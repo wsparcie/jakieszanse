@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
+import { MaturaLevel } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 
 @Injectable()
@@ -67,7 +68,7 @@ export class UsersService {
 
   async upsertMaturaScore(
     userId: number,
-    data: { subject: string; level: any; score: number; year: number },
+    data: { subject: string; level: MaturaLevel; score: number; year: number },
   ) {
     return this.prisma.userMaturaScore.upsert({
       where: {
@@ -80,5 +81,9 @@ export class UsersService {
       update: { score: data.score, year: data.year },
       create: { userId, ...data },
     })
+  }
+
+  async deleteMaturaScore(userId: number, id: number) {
+    return this.prisma.userMaturaScore.deleteMany({ where: { id, userId } })
   }
 }

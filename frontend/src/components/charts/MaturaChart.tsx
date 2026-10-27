@@ -1,106 +1,45 @@
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-} from 'recharts'
-import { MaturaStats } from '../../types'
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import type { MaturaStats } from '../../types'
+import { AXIS, GRID, SERIES, TooltipCard } from './theme'
 
-interface MaturaDistributionProps {
-  stat: MaturaStats
-}
-
-export function MaturaDistributionChart({ stat }: MaturaDistributionProps) {
+export function MaturaDistributionChart({ stat }: { stat: MaturaStats }) {
   const data = [
-    { label: 'P10', value: stat.p10Score },
-    { label: 'P25', value: stat.p25Score },
-    { label: 'Średnia', value: stat.avgScore },
-    { label: 'P50', value: stat.p50Score },
-    { label: 'P75', value: stat.p75Score },
-    { label: 'P90', value: stat.p90Score },
-  ].filter((d) => d.value != null)
+    { label: '10%', value: stat.p10Score },
+    { label: '25%', value: stat.p25Score },
+    { label: '50%', value: stat.p50Score },
+    { label: '75%', value: stat.p75Score },
+    { label: '90%', value: stat.p90Score },
+  ].filter((d) => d.value !== null && d.value !== undefined)
 
   return (
-    <ResponsiveContainer width="100%" height={200}>
-      <BarChart data={data}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#1e2d4a" />
-        <XAxis
-          dataKey="label"
-          stroke="#6b7280"
-          tick={{ fill: '#b0b8c8', fontSize: 12 }}
-        />
-        <YAxis
-          domain={[0, 100]}
-          stroke="#6b7280"
-          tick={{ fill: '#b0b8c8', fontSize: 12 }}
-          unit="%"
-        />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: '#1a1a1a',
-            border: '1px solid #1e2d4a',
-            borderRadius: '8px',
-          }}
-          formatter={(value: number) => [`${value.toFixed(1)}%`]}
-        />
-        <ReferenceLine
-          y={50}
-          stroke="#d4a82a"
-          strokeDasharray="4 2"
-          label={{ value: '50%', fill: '#d4a82a', fontSize: 11 }}
-        />
-        <Bar
-          dataKey="value"
-          fill="#e05a3a"
-          radius={[4, 4, 0, 0]}
-          name="Wynik"
-        />
-      </BarChart>
-    </ResponsiveContainer>
-  )
-}
-
-interface MaturaYearCompareProps {
-  data: MaturaStats[]
-}
-
-export function MaturaYearCompareChart({ data }: MaturaYearCompareProps) {
-  const chartData = data.map((s) => ({
-    year: s.year.toString(),
-    Średnia: s.avgScore,
-    'Mediana (P50)': s.p50Score,
-  }))
-
-  return (
-    <ResponsiveContainer width="100%" height={220}>
-      <BarChart data={chartData}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#1e2d4a" />
-        <XAxis
-          dataKey="year"
-          stroke="#6b7280"
-          tick={{ fill: '#b0b8c8', fontSize: 12 }}
-        />
-        <YAxis
-          domain={[0, 100]}
-          stroke="#6b7280"
-          tick={{ fill: '#b0b8c8', fontSize: 12 }}
-          unit="%"
-        />
-        <Tooltip
-          contentStyle={{
-            backgroundColor: '#1a1a1a',
-            border: '1px solid #1e2d4a',
-            borderRadius: '8px',
-          }}
-          formatter={(value: number) => [`${value?.toFixed(1)}%`]}
-        />
-        <Bar dataKey="Średnia" fill="#e05a3a" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="Mediana (P50)" fill="#d4a82a" radius={[4, 4, 0, 0]} />
-      </BarChart>
-    </ResponsiveContainer>
+    <div className="h-52">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={{ top: 16, right: 8, left: 0, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke={GRID} strokeDasharray="4 4" />
+          <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={{ stroke: '#1e2d45' }} />
+          <YAxis tick={AXIS} tickLine={false} axisLine={false} width={40} domain={[0, 100]} unit="%" />
+          <Tooltip
+            cursor={{ fill: 'rgba(30,45,69,0.06)' }}
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <TooltipCard
+                  title={`Centyl ${label}`}
+                  rows={[[`${label} zdających ma najwyżej`, `${payload[0].value}%`, SERIES[1]]]}
+                />
+              ) : null
+            }
+          />
+          {stat.avgScore != null && (
+            <ReferenceLine
+              y={stat.avgScore}
+              stroke="#1e2d45"
+              strokeDasharray="6 4"
+              label={{ value: `średnia ${stat.avgScore.toFixed(0)}%`, fill: '#1e2d45', fontSize: 12, position: 'insideTopRight' }}
+            />
+          )}
+          <Bar dataKey="value" fill={SERIES[1]} radius={[6, 6, 0, 0]} maxBarSize={48} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
   )
 }
