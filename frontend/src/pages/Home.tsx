@@ -1,188 +1,177 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import {
-  Building2,
-  BookOpen,
-  GraduationCap,
-  TrendingUp,
-  ArrowRight,
-  BarChart3,
-} from 'lucide-react'
+import { ArrowRight, BookOpen, Building2 } from 'lucide-react'
 import { statisticsApi } from '../api/statistics'
-import { StatCard } from '../components/ui/Card'
-import { PageLoader, ErrorMessage } from '../components/ui/LoadingSpinner'
+import { Section, StatCard, StripeRule } from '../components/ui/Card'
+import { StripeMark } from '../components/brand/Logo'
+import { LevelBadge } from '../components/ui/Badge'
+import { Empty } from '../components/ui/LoadingSpinner'
+import { EventList, NewsList } from '../components/updates/Updates'
 import { useAuth } from '../context/AuthContext'
+import { useProfile } from '../hooks/useProfile'
+import { num, pln, pct } from '../lib/format'
 
 export default function Home() {
   const { user } = useAuth()
-  const {
-    data: overview,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ['statistics-overview'],
-    queryFn: statisticsApi.getOverview,
-  })
+  const { data: overview } = useQuery({ queryKey: ['statistics-overview'], queryFn: statisticsApi.getOverview })
   const { data: topSalary } = useQuery({
     queryKey: ['salary-ranking', 5],
     queryFn: () => statisticsApi.getSalaryRanking(5),
   })
 
-  if (isLoading) return <PageLoader />
-  if (error) return <ErrorMessage />
+  return (
+    <div className="space-y-10">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-[2rem] border-2 border-navy-800 bg-cream-50 p-8 shadow-retro sm:p-12">
+        <div className="relative z-10 max-w-2xl">
+          <p className="stat-label">Dane ELA o {num(overview?.programs)} programach studiów</p>
+          <h1 className="mt-3 text-5xl font-black leading-[1.05] tracking-tight text-tomato-600 sm:text-6xl">
+            {user ? `Cześć, ${user.name ?? user.email.split('@')[0]}!` : 'Jakie masz szanse?'}
+          </h1>
+          <StripeRule className="mt-4 w-40" />
+          <p className="mt-5 text-lg text-navy-800">
+            Porównaj kierunki i uczelnie, sprawdź, ile zarabiają i jak szybko znajdują pracę ich absolwenci, i
+            oblicz swoje szanse na podstawie wyników matury.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/kierunki" className="btn-accent">
+              Przeglądaj kierunki <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/matura" className="btn-secondary">
+              Kalkulator maturalny
+            </Link>
+          </div>
+        </div>
+        <StripeMark className="pointer-events-none absolute -right-16 -top-10 hidden h-[26rem] w-[26rem] text-cream-50 opacity-95 md:block" />
+      </section>
+
+      <Mine />
+
+      {/* Statystyki */}
+      {overview && (
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <StatCard label="Uczelnie" value={num(overview.universities)} tone="green" />
+          <StatCard label="Kierunki" value={num(overview.fieldsOfStudy)} tone="orange" />
+          <StatCard label="Programy" value={num(overview.programs)} sub="uczelnia × kierunek × tryb" tone="red" />
+          <StatCard
+            label={`Absolwenci ${overview.latestGraduationYear ?? ''}`}
+            value={num(overview.graduatesInLatestYear)}
+            tone="purple"
+          />
+          <StatCard
+            label="Średnia mediana"
+            value={pln(overview.avgMedianSalary)}
+            sub={`absolwenci ${overview.latestGraduationYear ?? ''}`}
+            tone="blue"
+          />
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title="Aktualności">
+          <NewsList query={{ limit: 4 }} />
+        </Section>
+        <Section title="Wydarzenia">
+          <EventList query={{ limit: 4 }} />
+        </Section>
+      </div>
+
+      {topSalary && topSalary.length > 0 && (
+        <Section
+          title={`Najlepiej zarabiający absolwenci ${topSalary[0].year ?? ''}`}
+          action={
+            <Link to="/statystyki" className="link text-sm">
+              Wszystkie rankingi
+            </Link>
+          }
+        >
+          <ol className="space-y-2">
+            {topSalary.map((row, i) => (
+              <li key={row.programId}>
+                <Link
+                  to={`/kierunki/${row.fieldSlug}`}
+                  className="flex items-center gap-4 rounded-2xl px-3 py-2 transition-colors hover:bg-cream-200/70"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-800 font-display font-bold text-cream-50">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-navy-800">{row.fieldName}</span>
+                    <span className="block truncate text-sm text-steel-600">
+                      {row.universityName} · {row.city}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    <span className="block font-display text-lg font-bold text-navy-800">{pln(row.medianSalary)}</span>
+                    <span className="block text-xs text-steel-600">bezrobocie {pct(row.unemploymentRisk)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+    </div>
+  )
+}
+
+function Mine() {
+  const { isAuthenticated } = useAuth()
+  const { data: profile } = useProfile()
+
+  if (!isAuthenticated) {
+    return (
+      <div className="card-soft flex flex-wrap items-center justify-between gap-4">
+        <p className="text-navy-800">
+          <span className="font-semibold">Mój kierunek i moja uczelnia:</span> załóż konto, obserwuj kierunki i
+          uczelnie, a ich dane będziesz mieć tutaj.
+        </p>
+        <Link to="/rejestracja" className="btn-primary">
+          Załóż konto
+        </Link>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-8 animate-in">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 via-brand-800 to-surface-700 p-8 border border-brand-700/30">
-        <div className="relative z-10">
-          <h1 className="text-4xl font-extrabold text-white mb-3">
-            {user
-              ? `Witaj, ${user.name ?? user.email.split('@')[0]}!`
-              : 'Jakie masz szanse?'}
-          </h1>
-          <p className="text-brand-200 text-lg max-w-2xl mb-6">
-            Znajdź idealny kierunek studiów. Porównuj uczelnie, sprawdzaj
-            statystyki zatrudnienia i obliczaj swoje szanse dostania się.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/kierunki"
-              className="btn-primary flex items-center gap-2"
-            >
-              Przeglądaj kierunki <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/matura"
-              className="btn-secondary flex items-center gap-2"
-            >
-              Kalkulator maturalny <GraduationCap className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-        <div className="absolute top-0 right-0 w-64 h-64 bg-brand-600/10 rounded-full -translate-y-16 translate-x-16" />
-      </div>
-
-      {/* Stats overview */}
-      {overview && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard
-            label="Uczelnie"
-            value={overview.universities}
-            sub="w bazie danych"
-            icon={<Building2 className="w-5 h-5" />}
-          />
-          <StatCard
-            label="Kierunki studiów"
-            value={overview.fieldsOfStudy}
-            sub="różne dziedziny"
-            icon={<BookOpen className="w-5 h-5" />}
-          />
-          <StatCard
-            label="Programy studiów"
-            value={overview.programs}
-            sub="uczelnia + kierunek"
-            icon={<GraduationCap className="w-5 h-5" />}
-          />
-        </div>
-      )}
-
-      {/* Quick links */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {[
-          {
-            to: '/uczelnie',
-            icon: Building2,
-            title: 'Uczelnie',
-            desc: 'Przeglądaj wszystkie polskie uczelnie wyższe, ich kierunki, akademiki i aktualności.',
-            color: 'from-blue-900/40 to-blue-800/20 border-blue-700/30',
-          },
-          {
-            to: '/kierunki',
-            icon: BookOpen,
-            title: 'Kierunki studiów',
-            desc: 'Sprawdź progi punktowe, szanse dostania się i statystyki zatrudnienia absolwentów.',
-            color:
-              'from-surface-500/60 to-surface-600/40 border-surface-500/50',
-          },
-          {
-            to: '/matura',
-            icon: GraduationCap,
-            title: 'Kalkulator maturalny',
-            desc: 'Wpisz swoje wyniki matury i sprawdź, na które kierunki masz szanse.',
-            color: 'from-green-900/40 to-green-800/20 border-green-700/30',
-          },
-          {
-            to: '/statystyki',
-            icon: BarChart3,
-            title: 'Statystyki',
-            desc: 'Rankingi zarobków, ryzyka bezrobocia i szans na ukończenie studiów.',
-            color: 'from-orange-900/40 to-orange-800/20 border-orange-700/30',
-          },
-          {
-            to: '/statystyki',
-            icon: TrendingUp,
-            title: 'Rynek pracy',
-            desc: 'Danych z ELA – mediana wynagrodzeń, ryzyko bezrobocia, czas szukania pracy.',
-            color: 'from-brand-900/40 to-brand-800/20 border-brand-700/30',
-          },
-        ].map(({ to, icon: Icon, title, desc, color }) => (
-          <Link
-            key={to + title}
-            to={to}
-            className={`card bg-gradient-to-br ${color} hover:scale-[1.02] transition-transform duration-200 group`}
-          >
-            <Icon className="w-8 h-8 text-brand-400 mb-3" />
-            <h3 className="font-semibold text-white mb-1">{title}</h3>
-            <p className="text-gray-400 text-sm">{desc}</p>
-            <div className="mt-4 flex items-center text-brand-400 text-sm font-medium group-hover:translate-x-1 transition-transform">
-              Przejdź <ArrowRight className="w-4 h-4 ml-1" />
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {/* Top salary programs */}
-      {topSalary && topSalary.length > 0 && (
-        <div className="card">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="section-title mb-0">
-              Najlepiej zarabiający absolwenci
-            </h2>
-            <Link
-              to="/statystyki"
-              className="text-brand-400 text-sm hover:text-brand-300 flex items-center gap-1"
-            >
-              Wszystkie rankingi <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="space-y-3">
-            {topSalary.slice(0, 5).map((item: any, idx: number) => (
-              <div
-                key={item.id}
-                className="flex items-center gap-4 p-3 bg-surface-700 rounded-lg hover:bg-surface-600 transition-colors"
-              >
-                <span className="w-7 h-7 flex items-center justify-center text-brand-400 font-bold text-sm bg-brand-900/30 rounded-lg shrink-0">
-                  {idx + 1}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-gray-200 font-medium text-sm truncate">
-                    {item.program?.fieldOfStudy?.name}
-                  </p>
-                  <p className="text-gray-500 text-xs truncate">
-                    {item.program?.university?.shortName ??
-                      item.program?.university?.name}{' '}
-                    • {item.program?.university?.city}
-                  </p>
-                </div>
-                <span className="text-green-400 font-semibold text-sm shrink-0">
-                  {item.medianSalary?.toLocaleString('pl-PL')} PLN
-                </span>
-              </div>
+    <div className="grid gap-6 md:grid-cols-2">
+      <Section title="Mój kierunek">
+        {profile?.savedFields.length ? (
+          <ul className="space-y-2">
+            {profile.savedFields.map(({ field }) => (
+              <li key={field.id}>
+                <Link to={`/kierunki/${field.slug}`} className="flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-cream-200/70">
+                  <BookOpen className="h-5 w-5 text-tomato-600" />
+                  <span className="flex-1 font-semibold text-navy-800">{field.name}</span>
+                  <LevelBadge level={field.level} />
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
-      )}
+          </ul>
+        ) : (
+          <Empty>Kliknij „Obserwuj” na stronie kierunku, aby go tu przypiąć.</Empty>
+        )}
+      </Section>
+      <Section title="Moja uczelnia">
+        {profile?.savedUniversities.length ? (
+          <ul className="space-y-2">
+            {profile.savedUniversities.map(({ university }) => (
+              <li key={university.id}>
+                <Link
+                  to={`/uczelnie/${university.slug}`}
+                  className="flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-cream-200/70"
+                >
+                  <Building2 className="h-5 w-5 text-tomato-600" />
+                  <span className="flex-1 font-semibold text-navy-800">{university.name}</span>
+                  <span className="text-sm text-steel-600">{university.city}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Kliknij „Obserwuj” na stronie uczelni, aby ją tu przypiąć.</Empty>
+        )}
+      </Section>
     </div>
   )
 }

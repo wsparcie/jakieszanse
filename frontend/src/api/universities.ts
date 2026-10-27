@@ -12,16 +12,10 @@ export interface UniversityQuery {
 
 export const universitiesApi = {
   getAll: (params?: UniversityQuery) =>
-    client
-      .get<PaginatedResponse<University>>('/universities', { params })
-      .then((r) => r.data),
+    client.get<PaginatedResponse<University>>('/universities', { params }).then((r) => r.data),
 
   getBySlug: (slug: string) =>
-    client.get<UniversityDetail>(`/universities/${slug}`).then((r) => r.data),
+    client.get<UniversityDetail>(`/universities/${encodeURIComponent(slug)}`).then((r) => r.data),
 
-  getStats: (slug: string) =>
-    client.get(`/universities/${slug}/stats`).then((r) => r.data),
-
-  getCities: () =>
-    client.get<string[]>('/universities/cities').then((r) => r.data),
+  getVoivodeships: () => client.get<string[]>('/universities/voivodeships').then((r) => r.data),
 }

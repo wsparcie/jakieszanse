@@ -1,349 +1,299 @@
-import { useState } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
-import { Calculator, BarChart3, Plus, Trash2 } from 'lucide-react'
-import { maturaApi } from '../api/matura'
-import { MaturaDistributionChart } from '../components/charts/MaturaChart'
-import { ChanceBadge } from '../components/ui/Badge'
-import { PageLoader, ErrorMessage } from '../components/ui/LoadingSpinner'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { MaturaStats, ProgramMatch } from '../types'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Save, Trash2 } from 'lucide-react'
+import { maturaApi } from '../api/matura'
+import { usersApi } from '../api/users'
+import { MaturaDistributionChart } from '../components/charts/MaturaChart'
+import { MultiTrendChart } from '../components/charts/TrendChart'
+import { ChanceBadge, SampleBadge } from '../components/ui/Badge'
+import { PageHeader, Section, StatCard } from '../components/ui/Card'
+import { Empty, ErrorMessage, PageLoader } from '../components/ui/LoadingSpinner'
+import { useAuth } from '../context/AuthContext'
+import { useProfile } from '../hooks/useProfile'
+import { MODE_LABELS, num } from '../lib/format'
+import type { MaturaLevel, MaturaStats, ProgramMatch } from '../types'
 
 const SUBJECTS = [
   'Język polski',
   'Matematyka',
   'Język angielski',
   'Język niemiecki',
-  'Język rosyjski',
   'Biologia',
   'Chemia',
   'Fizyka',
   'Informatyka',
   'Historia',
-  'WOS',
+  'Wiedza o społeczeństwie',
   'Geografia',
-  'Historia sztuki',
-  'Historia muzyki',
-  'Wiedza o tańcu',
   'Filozofia',
-  'Łacina',
 ]
 
 interface ScoreEntry {
   subject: string
-  level: 'BASIC' | 'EXTENDED'
+  level: MaturaLevel
   score: number
 }
 
 export default function Matura() {
-  const [activeTab, setActiveTab] = useState<'stats' | 'calculator'>('stats')
-  const [selectedYear, setSelectedYear] = useState<number>(2024)
-  const [selectedSubject, setSelectedSubject] = useState<string>('Matematyka')
-  const [scores, setScores] = useState<ScoreEntry[]>([
-    { subject: 'Matematyka', level: 'EXTENDED', score: 75 },
-    { subject: 'Język polski', level: 'BASIC', score: 80 },
-  ])
+  const [tab, setTab] = useState<'stats' | 'calculator'>('stats')
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Matura"
+        lead="Wyniki egzaminów: średnie, centyle i liczba zdających. Kalkulator pokazuje, na które kierunki masz szanse."
+      />
+      <div className="flex gap-2" role="tablist">
+        <button type="button" role="tab" aria-selected={tab === 'stats'} onClick={() => setTab('stats')} className={tab === 'stats' ? 'tab tab-active' : 'tab'}>
+          Wyniki matur
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'calculator'}
+          onClick={() => setTab('calculator')}
+          className={tab === 'calculator' ? 'tab tab-active' : 'tab'}
+        >
+          Kalkulator szans
+        </button>
+      </div>
+      {tab === 'stats' ? <Results /> : <Calculator />}
+    </div>
+  )
+}
 
-  const { data: years } = useQuery({
-    queryKey: ['matura-years'],
-    queryFn: maturaApi.getYears,
-    staleTime: 1000 * 60 * 10,
+function Results() {
+  const [subject, setSubject] = useState('Matematyka')
+  const [year, setYear] = useState<number | null>(null)
+  const { data: subjects } = useQuery({ queryKey: ['matura-subjects'], queryFn: maturaApi.getSubjects })
+  const { data: history, isLoading } = useQuery({
+    queryKey: ['matura-history', subject],
+    queryFn: () => maturaApi.getSubjectHistory(subject),
   })
 
-  const { data: subjects } = useQuery({
-    queryKey: ['matura-subjects'],
-    queryFn: maturaApi.getSubjects,
-    staleTime: 1000 * 60 * 10,
-  })
-
-  const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: ['matura-stats', selectedYear, selectedSubject],
-    queryFn: () => maturaApi.getStatsBySubject(selectedYear, selectedSubject),
-    enabled: !!selectedYear && !!selectedSubject,
-    staleTime: 1000 * 60 * 5,
-  })
-
-  const calculateMutation = useMutation({
-    mutationFn: () => maturaApi.calculate(scores),
-  })
-
-  const addScore = () => {
-    setScores([
-      ...scores,
-      { subject: SUBJECTS[0], level: 'EXTENDED', score: 50 },
-    ])
-  }
-
-  const removeScore = (idx: number) => {
-    setScores(scores.filter((_, i) => i !== idx))
-  }
-
-  const updateScore = (
-    idx: number,
-    field: keyof ScoreEntry,
-    value: string | number,
-  ) => {
-    setScores(scores.map((s, i) => (i === idx ? { ...s, [field]: value } : s)))
-  }
+  const years = [...new Set((history ?? []).map((s) => s.year))].sort((a, b) => b - a)
+  const shownYear = year && years.includes(year) ? year : years[0]
+  const ofYear = (history ?? []).filter((s) => s.year === shownYear)
+  const level = (l: MaturaLevel) => (history ?? []).filter((s) => s.level === l)
+  const series = (['BASIC', 'EXTENDED'] as MaturaLevel[])
+    .filter((l) => level(l).length > 1)
+    .map((l) => ({
+      name: l === 'BASIC' ? 'Poziom podstawowy' : 'Poziom rozszerzony',
+      values: new Map(level(l).map((s) => [s.year, s.avgScore ?? null])),
+    }))
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="page-title">Matura</h1>
-        <p className="text-gray-400">
-          Sprawdź statystyki egzaminów i oblicz swoje szanse
-        </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <select aria-label="Przedmiot" value={subject} onChange={(e) => setSubject(e.target.value)} className="select w-auto min-w-56">
+          {(subjects ?? SUBJECTS).map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <select aria-label="Rok" value={shownYear ?? ''} onChange={(e) => setYear(Number(e.target.value))} className="select w-auto">
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+        <SampleBadge />
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-surface-800 rounded-lg p-1 w-fit">
-        <button
-          onClick={() => setActiveTab('stats')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'stats' ? 'bg-brand-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}
-        >
-          <BarChart3 className="w-4 h-4" /> Statystyki
-        </button>
-        <button
-          onClick={() => setActiveTab('calculator')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === 'calculator' ? 'bg-brand-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}
-        >
-          <Calculator className="w-4 h-4" /> Kalkulator szans
-        </button>
-      </div>
-
-      {/* Stats tab */}
-      {activeTab === 'stats' && (
-        <div className="space-y-6">
-          <div className="card">
-            <div className="flex flex-wrap gap-4">
-              <div>
-                <label className="block text-gray-400 text-sm mb-1">Rok</label>
-                <select
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(Number(e.target.value))}
-                  className="input w-auto"
-                >
-                  {(years ?? [2024, 2023, 2022, 2021, 2020]).map(
-                    (y: number) => (
-                      <option key={y} value={y}>
-                        {y}
-                      </option>
-                    ),
-                  )}
-                </select>
+      {isLoading ? (
+        <PageLoader />
+      ) : ofYear.length === 0 ? (
+        <Empty>Brak wyników dla tego przedmiotu.</Empty>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {ofYear.map((stat: MaturaStats) => (
+            <Section key={stat.level} title={stat.level === 'BASIC' ? 'Poziom podstawowy' : 'Poziom rozszerzony'}>
+              <div className="mb-4 grid grid-cols-3 gap-3">
+                <StatCard label="Średnia" value={stat.avgScore != null ? `${num(stat.avgScore)}%` : '—'} tone="red" />
+                <StatCard label="Mediana" value={stat.p50Score != null ? `${num(stat.p50Score)}%` : '—'} tone="orange" />
+                <StatCard label="Zdających" value={num(stat.graduates)} tone="blue" />
               </div>
-              <div className="flex-1 min-w-48">
-                <label className="block text-gray-400 text-sm mb-1">
-                  Przedmiot
-                </label>
-                <select
-                  value={selectedSubject}
-                  onChange={(e) => setSelectedSubject(e.target.value)}
-                  className="input"
-                >
-                  {(subjects ?? SUBJECTS).map((s: string) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {statsLoading ? (
-            <PageLoader />
-          ) : stats ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {stats.map(
-                (stat: MaturaStats) => (
-                  <div key={stat.level} className="card space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-gray-100">
-                        Poziom{' '}
-                        {stat.level === 'BASIC' ? 'podstawowy' : 'rozszerzony'}
-                      </h3>
-                      <span className="text-gray-500 text-sm">
-                        {stat.graduates?.toLocaleString('pl-PL')} zdających
-                      </span>
-                    </div>
-                    <MaturaDistributionChart stat={stat as any} />
-                    <div className="grid grid-cols-4 gap-2 text-center">
-                      {[
-                        { label: 'Śr.', value: stat.avgScore },
-                        { label: 'P25', value: stat.p25Score },
-                        { label: 'P50', value: stat.p50Score },
-                        { label: 'P75', value: stat.p75Score },
-                      ].map(({ label, value }) => (
-                        <div
-                          key={label}
-                          className="bg-surface-700 rounded-lg p-2"
-                        >
-                          <div className="text-brand-400 font-bold">
-                            {value?.toFixed(1) ?? '—'}
-                          </div>
-                          <div className="text-gray-500 text-xs">{label}</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ),
-              )}
-            </div>
-          ) : (
-            <div className="card text-center text-gray-500 py-8">
-              Brak danych dla wybranego przedmiotu i roku
-            </div>
-          )}
+              <p className="stat-label mb-2">Centyle: tyle procent punktów ma najwyżej dana część zdających</p>
+              <MaturaDistributionChart stat={stat} />
+            </Section>
+          ))}
         </div>
       )}
 
-      {/* Calculator tab */}
-      {activeTab === 'calculator' && (
-        <div className="space-y-6">
-          <div className="card">
-            <h2 className="text-base font-semibold text-gray-100 mb-4">
-              Twoje wyniki maturalne
-            </h2>
-            <div className="space-y-3">
-              {scores.map((entry, idx) => (
-                <div key={idx} className="flex items-center gap-3 flex-wrap">
-                  <select
-                    value={entry.subject}
-                    onChange={(e) =>
-                      updateScore(idx, 'subject', e.target.value)
-                    }
-                    className="input flex-1 min-w-40"
-                  >
-                    {SUBJECTS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    value={entry.level}
-                    onChange={(e) => updateScore(idx, 'level', e.target.value)}
-                    className="input w-auto"
-                  >
-                    <option value="BASIC">Podstawowy</option>
-                    <option value="EXTENDED">Rozszerzony</option>
-                  </select>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={0}
-                      max={100}
-                      value={entry.score}
-                      onChange={(e) =>
-                        updateScore(idx, 'score', Number(e.target.value))
-                      }
-                      className="input w-20 text-center"
-                    />
-                    <span className="text-gray-500 text-sm">%</span>
-                  </div>
-                  <button
-                    onClick={() => removeScore(idx)}
-                    className="text-gray-600 hover:text-red-400 p-1"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center gap-3 mt-4">
-              <button
-                onClick={addScore}
-                className="btn-secondary text-sm flex items-center gap-2"
-              >
-                <Plus className="w-4 h-4" /> Dodaj przedmiot
-              </button>
-              <button
-                onClick={() => calculateMutation.mutate()}
-                disabled={calculateMutation.isPending || scores.length === 0}
-                className="btn-primary text-sm"
-              >
-                {calculateMutation.isPending ? 'Obliczam...' : 'Oblicz szanse'}
-              </button>
-            </div>
-          </div>
-
-          {calculateMutation.isError && (
-            <ErrorMessage message="Błąd obliczania szans. Spróbuj ponownie." />
-          )}
-
-          {calculateMutation.data && (
-            <div className="card">
-              <h2 className="text-base font-semibold text-gray-100 mb-4">
-                Twoje szanse rekrutacyjne
-              </h2>
-              {calculateMutation.data.length === 0 ? (
-                <p className="text-gray-500 text-sm">
-                  Brak wyników — upewnij się, że podałeś wyniki ze wszystkich
-                  wymaganych przedmiotów
-                </p>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-surface-600">
-                        <th className="text-left py-2 pr-4 text-gray-400">
-                          Kierunek
-                        </th>
-                        <th className="text-left py-2 pr-4 text-gray-400">
-                          Uczelnia
-                        </th>
-                        <th className="text-right py-2 pr-4 text-gray-400">
-                          Próg pkt
-                        </th>
-                        <th className="text-right py-2 pr-4 text-gray-400">
-                          Twoje pkt
-                        </th>
-                        <th className="text-right py-2 text-gray-400">
-                          Szanse
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {calculateMutation.data.map((m: ProgramMatch) => (
-                        <tr
-                          key={m.programId}
-                          className="border-b border-surface-700 hover:bg-surface-700/50"
-                        >
-                          <td className="py-3 pr-4">
-                            <Link
-                              to={`/kierunki/${m.fieldSlug}`}
-                              className="text-brand-400 hover:text-brand-300"
-                            >
-                              {m.fieldName}
-                            </Link>
-                          </td>
-                          <td className="py-3 pr-4">
-                            <Link
-                              to={`/uczelnie/${m.universitySlug}`}
-                              className="text-gray-300 hover:text-gray-100 text-xs"
-                            >
-                              {m.universityName}
-                            </Link>
-                          </td>
-                          <td className="py-3 pr-4 text-right text-gray-400">
-                            {m.pointThreshold ?? '—'}
-                          </td>
-                          <td className="py-3 pr-4 text-right text-white font-medium">
-                            {m.calculatedPoints.toFixed(1)}
-                          </td>
-                          <td className="py-3 text-right">
-                            <ChanceBadge chance={m.chanceOfGettingIn} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+      {series.length > 0 && (
+        <Section title={`Średni wynik: ${subject}, kolejne lata`}>
+          <MultiTrendChart
+            years={[...years].sort((a, b) => a - b)}
+            series={series}
+            format={(v) => `${num(v)}%`}
+          />
+        </Section>
       )}
     </div>
+  )
+}
+
+function Calculator() {
+  const { isAuthenticated } = useAuth()
+  const { data: profile } = useProfile()
+  const queryClient = useQueryClient()
+  const [scores, setScores] = useState<ScoreEntry[]>([
+    { subject: 'Matematyka', level: 'EXTENDED', score: 75 },
+    { subject: 'Język polski', level: 'BASIC', score: 80 },
+    { subject: 'Język angielski', level: 'EXTENDED', score: 85 },
+  ])
+  const [prefilled, setPrefilled] = useState(false)
+
+  useEffect(() => {
+    if (!prefilled && profile?.maturaScores.length) {
+      setScores(profile.maturaScores.map(({ subject, level, score }) => ({ subject, level, score })))
+      setPrefilled(true)
+    }
+  }, [profile, prefilled])
+
+  const calculate = useMutation({ mutationFn: () => maturaApi.calculate(scores) })
+  const save = useMutation({
+    mutationFn: async () => {
+      const year = new Date().getFullYear()
+      const kept = new Set(scores.map((s) => `${s.subject}|${s.level}`))
+      for (const old of profile?.maturaScores ?? []) {
+        if (!kept.has(`${old.subject}|${old.level}`)) await usersApi.deleteMaturaScore(old.id)
+      }
+      for (const s of scores) await usersApi.saveMaturaScore({ ...s, year })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
+  })
+
+  const update = (i: number, patch: Partial<ScoreEntry>) =>
+    setScores(scores.map((s, j) => (j === i ? { ...s, ...patch } : s)))
+
+  return (
+    <div className="space-y-6">
+      <Section title="Twoje wyniki">
+        <div className="space-y-3">
+          {scores.map((entry, i) => (
+            <div key={i} className="flex flex-wrap items-center gap-3">
+              <select
+                aria-label="Przedmiot"
+                value={entry.subject}
+                onChange={(e) => update(i, { subject: e.target.value })}
+                className="select min-w-48 flex-1"
+              >
+                {[...new Set([entry.subject, ...SUBJECTS])].map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Poziom"
+                value={entry.level}
+                onChange={(e) => update(i, { level: e.target.value as MaturaLevel })}
+                className="select w-auto"
+              >
+                <option value="BASIC">Podstawowy</option>
+                <option value="EXTENDED">Rozszerzony</option>
+              </select>
+              <label className="flex items-center gap-2 text-sm text-steel-600">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={entry.score}
+                  onChange={(e) => update(i, { score: Math.min(100, Math.max(0, Number(e.target.value))) })}
+                  className="input w-24 text-center"
+                  aria-label={`Wynik: ${entry.subject}`}
+                />
+                %
+              </label>
+              <button type="button" onClick={() => setScores(scores.filter((_, j) => j !== i))} className="btn-ghost px-2" title="Usuń">
+                <Trash2 className="h-4 w-4" />
+                <span className="sr-only">Usuń przedmiot</span>
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setScores([...scores, { subject: SUBJECTS[4], level: 'EXTENDED', score: 50 }])}
+            className="btn-secondary"
+            disabled={scores.length >= 15}
+          >
+            <Plus className="h-4 w-4" /> Dodaj przedmiot
+          </button>
+          <button type="button" onClick={() => calculate.mutate()} disabled={calculate.isPending || !scores.length} className="btn-accent">
+            {calculate.isPending ? 'Liczę…' : 'Oblicz szanse'}
+          </button>
+          {isAuthenticated ? (
+            <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="btn-ghost">
+              <Save className="h-4 w-4" /> {save.isSuccess ? 'Zapisano' : 'Zapisz w profilu'}
+            </button>
+          ) : (
+            <Link to="/login" className="btn-ghost">
+              Zaloguj się, aby zapisać wyniki
+            </Link>
+          )}
+        </div>
+        <p className="mt-4 text-xs text-steel-600">
+          Punkty = najlepszy z wymaganych przedmiotów (poziom rozszerzony w całości, podstawowy × 0,6). Uczelnie liczą
+          to różnie: sprawdź regulamin rekrutacji.
+        </p>
+      </Section>
+
+      {calculate.isError && <ErrorMessage message="Nie udało się policzyć szans. Spróbuj ponownie." />}
+      {calculate.data && <Matches matches={calculate.data} />}
+    </div>
+  )
+}
+
+function Matches({ matches }: { matches: ProgramMatch[] }) {
+  return (
+    <Section title="Twoje szanse" action={<SampleBadge />}>
+      {matches.length === 0 ? (
+        <Empty>Brak programów z wymaganymi przedmiotami w bazie.</Empty>
+      ) : (
+        <div className="relative overflow-x-auto">
+          <table className="table-retro">
+            <thead>
+              <tr>
+                <th>Kierunek</th>
+                <th>Uczelnia</th>
+                <th className="text-right">Próg</th>
+                <th className="text-right">Twoje punkty</th>
+                <th className="text-right">Szanse</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matches.map((m) => (
+                <tr key={m.programId}>
+                  <td>
+                    <Link to={`/kierunki/${m.fieldSlug}`} className="font-semibold text-navy-800 hover:text-tomato-600">
+                      {m.fieldName}
+                    </Link>
+                    <div className="text-xs text-steel-600">{MODE_LABELS[m.mode] ?? m.mode}</div>
+                  </td>
+                  <td>
+                    <Link to={`/uczelnie/${m.universitySlug}`} className="text-navy-800 hover:text-tomato-600">
+                      {m.universityName}
+                    </Link>
+                  </td>
+                  <td className="text-right">{m.pointThreshold != null ? num(m.pointThreshold, 1) : '—'}</td>
+                  <td className="text-right font-semibold">{num(m.calculatedPoints, 1)}</td>
+                  <td className="text-right">
+                    <ChanceBadge chance={m.chanceOfGettingIn} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mt-3 text-xs text-steel-600">
+        Progi punktowe nie są publikowane w ELA; kalkulator działa na przykładowych progach kilku programów.
+      </p>
+    </Section>
   )
 }

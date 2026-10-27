@@ -1,5 +1,5 @@
 import client from './client'
-import { FieldOfStudy, FieldOfStudyDetail, PaginatedResponse } from '../types'
+import { FieldOfStudy, FieldOfStudyDetail, FieldTrends, PaginatedResponse } from '../types'
 
 export interface FieldQuery {
   search?: string
@@ -10,18 +10,11 @@ export interface FieldQuery {
 
 export const fieldsApi = {
   getAll: (params?: FieldQuery) =>
-    client
-      .get<PaginatedResponse<FieldOfStudy>>('/fields', { params })
-      .then((r) => r.data),
+    client.get<PaginatedResponse<FieldOfStudy>>('/fields', { params }).then((r) => r.data),
 
   getBySlug: (slug: string) =>
-    client.get<FieldOfStudyDetail>(`/fields/${slug}`).then((r) => r.data),
+    client.get<FieldOfStudyDetail>(`/fields/${encodeURIComponent(slug)}`).then((r) => r.data),
 
   getEmploymentTrends: (slug: string) =>
-    client.get(`/fields/${slug}/employment-trends`).then((r) => r.data),
-
-  compare: (slugs: string[]) =>
-    client
-      .get('/fields/compare/multi', { params: { slugs: slugs.join(',') } })
-      .then((r) => r.data),
+    client.get<FieldTrends>(`/fields/${encodeURIComponent(slug)}/employment-trends`).then((r) => r.data),
 }

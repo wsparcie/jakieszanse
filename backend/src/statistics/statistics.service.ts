@@ -243,6 +243,10 @@ export class StatisticsService {
         fieldOfStudy: { select: { name: true, slug: true, level: true } },
         yearlyStats: { orderBy: { year: 'desc' }, take: 8 },
         employmentStats: { orderBy: { year: 'desc' }, take: 11 },
+        recruitmentDeadlines: {
+          where: { year: { gte: new Date().getFullYear() } },
+          orderBy: [{ year: 'asc' }, { phase: 'asc' }],
+        },
       },
     })
   }

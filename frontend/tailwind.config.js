@@ -4,56 +4,64 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#fef2ee',
-          100: '#fde0d7',
-          200: '#fbb9a7',
-          300: '#f58d73',
-          400: '#ed6f52',
-          500: '#e05a3a',
-          600: '#c94a2c',
-          700: '#a83822',
-          800: '#882e1d',
-          900: '#6e261a',
-          950: '#3d1108',
+        cream: {
+          50: '#fffaf2',
+          100: '#fdf1de',
+          200: '#f8e2bf',
+          300: '#efcf9c',
         },
-        accent: {
-          400: '#e8c846',
-          500: '#d4a82a',
-          600: '#b88d1f',
-          700: '#9a7318',
+        navy: {
+          950: '#0f1828',
+          900: '#16223a',
+          800: '#1e2d45',
+          700: '#2b3e5e',
+          600: '#3d5379',
+          400: '#7f8fae',
         },
-        muted: {
-          300: '#c8d0dc',
-          400: '#b0b8c8',
-          500: '#8a94a6',
-          600: '#6a7485',
+        tomato: {
+          400: '#f07a5c',
+          500: '#e4532f',
+          600: '#c8401f',
+          700: '#a53318',
         },
-        surface: {
-          900: '#111318',
-          800: '#1a1a1a',
-          700: '#1e2535',
-          600: '#1e2d4a',
-          500: '#253555',
-          400: '#2e4168',
+        mustard: {
+          300: '#f2d47e',
+          400: '#e8c14d',
+          500: '#e0b83c',
+          600: '#a8800f',
+        },
+        steel: {
+          100: '#eceef4',
+          200: '#d9dce6',
+          300: '#c3c7d6',
+          400: '#9ba1b6',
+          500: '#6e7591',
+          600: '#4f5670',
+        },
+        ink: '#0a0a0a',
+        stripe: {
+          green: '#5ea53f',
+          orange: '#f2922c',
+          red: '#e4532f',
+          purple: '#8a4fa3',
+          blue: '#2e8fcf',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
+        sans: ['"DM Sans Variable"', 'system-ui', 'sans-serif'],
       },
-      backgroundImage: {
-        'gradient-brand':
-          'linear-gradient(135deg, #c94a2c 0%, #e05a3a 50%, #ed6f52 100%)',
+      boxShadow: {
+        retro: '4px 4px 0 0 #1e2d45',
+        'retro-sm': '2px 2px 0 0 #1e2d45',
       },
       animation: {
-        'fade-in': 'fadeIn 0.3s ease-in-out',
-        'slide-up': 'slideUp 0.3s ease-out',
+        'fade-in': 'fadeIn 0.25s ease-out',
       },
       keyframes: {
-        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
-        slideUp: {
-          '0%': { transform: 'translateY(10px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
       },
     },

@@ -26,5 +26,5 @@ export const COHORT_SUMMARY = {
     dropoutRate: true,
   },
   orderBy: { year: 'desc' },
-  take: 3,
+  take: 8,
 } satisfies Prisma.UniversityProgram$yearlyStatsArgs
