@@ -17,9 +17,9 @@ export function useFieldOfStudy(slug: string) {
   })
 }
 
-export function useFieldEmploymentTrends(slug: string) {
+export function useFieldTrends(slug: string) {
   return useQuery({
-    queryKey: ['field-employment', slug],
+    queryKey: ['field-trends', slug],
     queryFn: () => fieldsApi.getEmploymentTrends(slug),
     enabled: !!slug,
   })

@@ -1,265 +1,195 @@
-import { Link, useParams } from 'react-router-dom'
-import {
-  ArrowLeft,
-  TrendingUp,
-  Users,
-  Award,
-  Clock,
-  Briefcase,
-} from 'lucide-react'
-import {
-  useFieldOfStudy,
-  useFieldEmploymentTrends,
-} from '../hooks/useFieldsOfStudy'
+import { useParams, Link } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
+import { ArrowLeft, Sparkles } from 'lucide-react'
+import { useFieldOfStudy, useFieldTrends } from '../hooks/useFieldsOfStudy'
 import { PageLoader, ErrorMessage } from '../components/ui/LoadingSpinner'
-import { LevelBadge, ModeBadge } from '../components/ui/Badge'
-import { StatCard } from '../components/ui/Card'
-import { SalaryTrendChart } from '../components/charts/SalaryChart'
+import { Delta, PageHeader, Section, StatCard } from '../components/ui/Card'
+import { LevelBadge, Badge } from '../components/ui/Badge'
+import { SaveButton } from '../components/ui/Actions'
+import { ProgramTable } from '../components/program/ProgramTable'
+import { TrendChart } from '../components/charts/TrendChart'
+import { SERIES } from '../components/charts/theme'
+import { EventList, NewsList } from '../components/updates/Updates'
+import { aiApi } from '../api/ai'
+import { useAuth } from '../context/AuthContext'
+import type { FieldTrendYear } from '../types'
+import { change, months, num, pct, plural, pln, plnShort, pointsChange } from '../lib/format'
 
 export default function FieldDetail() {
   const { slug } = useParams<{ slug: string }>()
   const { data: field, isLoading, error } = useFieldOfStudy(slug!)
-  const { data: trends } = useFieldEmploymentTrends(slug!)
+  const { data: trends } = useFieldTrends(slug!)
 
   if (isLoading) return <PageLoader />
-  if (error || !field) return <ErrorMessage message="Nie znaleziono kierunku" />
+  if (error || !field) return <ErrorMessage message="Nie znaleziono kierunku." />
 
-  const latestStats = field.programs?.[0]?.yearlyStats?.[0]
-  const latestEmployment = field.programs?.[0]?.employmentStats?.[0]
+  const universities = new Set(field.programs.map((p) => p.universityId)).size
+  const years = trends?.years ?? []
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <Link
-          to="/kierunki"
-          className="inline-flex items-center gap-2 text-gray-400 hover:text-gray-200 text-sm mb-4"
-        >
-          <ArrowLeft className="w-4 h-4" /> Powrót do kierunków
-        </Link>
-        <div className="flex flex-wrap items-start gap-4 justify-between">
-          <div>
-            <h1 className="page-title mb-2">{field.name}</h1>
-            <div className="flex items-center gap-3 flex-wrap">
-              <LevelBadge level={field.level} />
-              {field.isced && (
-                <span className="text-gray-500 text-sm">
-                  ISCED: {field.isced}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-        {field.description && (
-          <p className="text-gray-400 mt-3 max-w-3xl">{field.description}</p>
-        )}
+      <Link to="/kierunki" className="inline-flex items-center gap-2 text-sm font-semibold text-navy-700 hover:text-tomato-600">
+        <ArrowLeft className="h-4 w-4" /> Wszystkie kierunki
+      </Link>
+
+      <PageHeader
+        kicker={
+          <>
+            <LevelBadge level={field.level} />
+            {field.isced && <Badge>ISCED {field.isced}</Badge>}
+            {field.domain && <span className="text-sm text-steel-600">{field.domain}</span>}
+          </>
+        }
+        title={field.name}
+        lead={`${num(field.programs.length)} ${plural(field.programs.length, 'program', 'programy', 'programów')} na ${num(universities)} ${plural(universities, 'uczelni', 'uczelniach', 'uczelniach')}.`}
+        actions={<SaveButton kind="field" id={field.id} />}
+      />
+
+      {field.description && <p className="max-w-3xl text-navy-800">{field.description}</p>}
+
+      <AfterStudies years={years} />
+
+      <Section title="Gdzie studiować">
+        <ProgramTable programs={field.programs} by="university" />
+      </Section>
+
+      <Guide slug={field.slug} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title="Aktualności">
+          <NewsList query={{ fieldSlug: field.slug, limit: 5 }} />
+        </Section>
+        <Section title="Wydarzenia">
+          <EventList query={{ fieldSlug: field.slug, limit: 5 }} />
+        </Section>
       </div>
-
-      {/* Overview stats */}
-      {latestEmployment && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            label="Mediana zarobków"
-            value={
-              latestEmployment.medianSalary
-                ? `${Math.round(latestEmployment.medianSalary).toLocaleString('pl-PL')} zł`
-                : '—'
-            }
-            icon={<TrendingUp className="w-5 h-5 text-green-400" />}
-          />
-          <StatCard
-            label="Ryzyko bezrobocia"
-            value={
-              latestEmployment.unemploymentRisk
-                ? `${(latestEmployment.unemploymentRisk * 100).toFixed(1)}%`
-                : '—'
-            }
-            icon={<Briefcase className="w-5 h-5 text-yellow-400" />}
-          />
-          <StatCard
-            label="Pracuje po roku"
-            value={
-              latestEmployment.workingInFirstYearPct
-                ? `${(latestEmployment.workingInFirstYearPct * 100).toFixed(1)}%`
-                : '—'
-            }
-            icon={<Award className="w-5 h-5 text-brand-400" />}
-          />
-          <StatCard
-            label="Czas szukania pracy"
-            value={
-              latestEmployment.avgJobSearchTimeMonths
-                ? `${latestEmployment.avgJobSearchTimeMonths.toFixed(1)} mies.`
-                : '—'
-            }
-            icon={<Clock className="w-5 h-5 text-accent-500" />}
-          />
-        </div>
-      )}
-
-      {/* Salary trend chart */}
-      {trends && trends.length > 0 && (
-        <div className="card">
-          <h2 className="text-lg font-semibold text-gray-100 mb-4">
-            Trend wynagrodzeń
-          </h2>
-          <SalaryTrendChart stats={trends} />
-        </div>
-      )}
-
-      {/* Programs at universities */}
-      <div className="card">
-        <h2 className="text-lg font-semibold text-gray-100 mb-4 flex items-center gap-2">
-          <Users className="w-5 h-5 text-brand-400" />
-          Uczelnie oferujące ten kierunek ({field.programs?.length ?? 0})
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-surface-600">
-                <th className="text-left py-2 pr-4 text-gray-400 font-medium">
-                  Uczelnia
-                </th>
-                <th className="text-left py-2 pr-4 text-gray-400 font-medium">
-                  Tryb
-                </th>
-                <th className="text-right py-2 pr-4 text-gray-400 font-medium">
-                  Próg
-                </th>
-                <th className="text-right py-2 pr-4 text-gray-400 font-medium">
-                  Przyjęci
-                </th>
-                <th className="text-right py-2 pr-4 text-gray-400 font-medium">
-                  Ukończenie
-                </th>
-                <th className="text-right py-2 text-gray-400 font-medium">
-                  Mediana
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {field.programs?.map((program) => {
-                const stats = program.yearlyStats?.[0]
-                const emp = program.employmentStats?.[0]
-                return (
-                  <tr
-                    key={program.id}
-                    className="border-b border-surface-700 hover:bg-surface-700/50"
-                  >
-                    <td className="py-3 pr-4">
-                      <Link
-                        to={`/uczelnie/${program.university?.slug}`}
-                        className="text-brand-400 hover:text-brand-300 font-medium"
-                      >
-                        {program.university?.name}
-                      </Link>
-                      <div className="text-gray-600 text-xs">
-                        {program.university?.city}
-                      </div>
-                    </td>
-                    <td className="py-3 pr-4">
-                      <ModeBadge mode={program.mode} />
-                    </td>
-                    <td className="py-3 pr-4 text-right text-gray-300">
-                      {stats?.pointThreshold ?? '—'}
-                    </td>
-                    <td className="py-3 pr-4 text-right text-gray-300">
-                      {stats?.acceptanceRate
-                        ? `${(stats.acceptanceRate * 100).toFixed(0)}%`
-                        : '—'}
-                    </td>
-                    <td className="py-3 pr-4 text-right">
-                      {stats?.completionRate ? (
-                        <span
-                          className={
-                            stats.completionRate > 0.8
-                              ? 'text-green-400'
-                              : stats.completionRate > 0.6
-                                ? 'text-yellow-400'
-                                : 'text-red-400'
-                          }
-                        >
-                          {(stats.completionRate * 100).toFixed(0)}%
-                        </span>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td className="py-3 text-right text-gray-300">
-                      {emp?.medianSalary
-                        ? `${Math.round(emp.medianSalary).toLocaleString('pl-PL')} zł`
-                        : '—'}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Completion rates comparison */}
-      {field.programs &&
-        field.programs.some((p) => p.yearlyStats?.[0]?.completionRate) && (
-          <div className="card">
-            <h2 className="text-lg font-semibold text-gray-100 mb-4">
-              Wskaźniki ukończenia wg uczelni
-            </h2>
-            <div className="space-y-3">
-              {field.programs
-                .filter((p) => p.yearlyStats?.[0]?.completionRate)
-                .sort(
-                  (a, b) =>
-                    (b.yearlyStats![0].completionRate ?? 0) -
-                    (a.yearlyStats![0].completionRate ?? 0),
-                )
-                .map((p) => {
-                  const rate = p.yearlyStats![0].completionRate!
-                  return (
-                    <div key={p.id} className="flex items-center gap-3">
-                      <Link
-                        to={`/uczelnie/${p.university?.slug}`}
-                        className="text-gray-300 hover:text-gray-100 text-sm w-48 shrink-0 truncate"
-                      >
-                        {p.university?.shortName ?? p.university?.name}
-                      </Link>
-                      <div className="flex-1 bg-surface-700 rounded-full h-2">
-                        <div
-                          className={`h-2 rounded-full ${rate > 0.8 ? 'bg-green-500' : rate > 0.6 ? 'bg-yellow-500' : 'bg-red-500'}`}
-                          style={{ width: `${(rate * 100).toFixed(0)}%` }}
-                        />
-                      </div>
-                      <span
-                        className={`text-sm font-medium w-12 text-right ${rate > 0.8 ? 'text-green-400' : rate > 0.6 ? 'text-yellow-400' : 'text-red-400'}`}
-                      >
-                        {(rate * 100).toFixed(0)}%
-                      </span>
-                    </div>
-                  )
-                })}
-            </div>
-          </div>
-        )}
-
-      {/* Matura subjects */}
-      {field.programs?.[0]?.maturaSubjects &&
-        field.programs[0].maturaSubjects.length > 0 && (
-          <div className="card">
-            <h2 className="text-lg font-semibold text-gray-100 mb-4">
-              Wymagane przedmioty maturalne
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {field.programs[0].maturaSubjects.map((subj) => (
-                <span
-                  key={subj}
-                  className="badge badge-default text-sm px-3 py-1"
-                >
-                  {subj}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
     </div>
+  )
+}
+
+/** README "po": the field's graduates across all programmes, weighted by programme size. */
+function AfterStudies({ years }: { years: FieldTrendYear[] }) {
+  const latest = years[years.length - 1]
+  if (!latest) return null
+  const previous = years[years.length - 2]
+  const path = [...years].reverse().find((y) => y.salaryByYear.filter((v) => v !== null).length >= 5)
+  const ratio = (a: number | null | undefined, b: number | null | undefined) => (a != null && b ? a / b - 1 : null)
+  const diff = (a: number | null | undefined, b: number | null | undefined) => (a != null && b != null ? a - b : null)
+
+  const firstYearChange = ratio(latest.medianSalaryFirstYear, previous?.medianSalaryFirstYear)
+  const riskChange = diff(latest.unemploymentRisk, previous?.unemploymentRisk)
+  const searchChange = diff(latest.avgJobSearchTimeMonths, previous?.avgJobSearchTimeMonths)
+
+  return (
+    <section className="space-y-6">
+      <div>
+        <h2 className="section-title">Po studiach</h2>
+        <p className="mt-1 text-sm text-steel-600">
+          {num(latest.graduates)} absolwentów z {latest.year} roku ({num(latest.programs)} programów), dane ELA. Zmiany
+          wobec rocznika {previous?.year ?? '—'}.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Mediana wynagrodzeń" value={pln(latest.medianSalary)} tone="red" />
+        <StatCard
+          label="Mediana w 1. roku"
+          value={pln(latest.medianSalaryFirstYear)}
+          sub={<Delta value={change(firstYearChange)} good={(firstYearChange ?? 0) >= 0} />}
+          tone="orange"
+        />
+        <StatCard
+          label="Ryzyko bezrobocia"
+          value={pct(latest.unemploymentRisk)}
+          sub={<Delta value={pointsChange(riskChange)} good={(riskChange ?? 0) <= 0} />}
+          tone="blue"
+        />
+        <StatCard
+          label="Szukanie 1. pracy"
+          value={months(latest.avgJobSearchTimeMonths)}
+          sub={
+            searchChange != null && (
+              <Delta
+                value={`${searchChange > 0 ? '+' : '−'}${num(Math.abs(searchChange), 1)} mies.`}
+                good={searchChange <= 0}
+              />
+            )
+          }
+          tone="green"
+        />
+        <StatCard label="Pracowało w 1. roku" value={pct(latest.workingInFirstYearPct)} tone="purple" />
+        <StatCard label="Pracowało przed dyplomem" value={pct(latest.hadWorkExperiencePct)} tone="purple" />
+        <StatCard label="Studiowało dalej" value={pct(latest.hadStudyExperiencePct)} tone="purple" />
+        <StatCard label="Względny wskaźnik zarobków" value={num(latest.relativeWageIndex, 2)} sub="1 = średnia w powiecie" tone="purple" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="card-soft">
+          <p className="stat-label mb-3">Mediana w 1. roku po dyplomie, kolejne roczniki</p>
+          <TrendChart
+            data={years.map((y) => ({ label: y.year, value: y.medianSalaryFirstYear }))}
+            format={pln}
+                  axisFormat={plnShort}
+            valueLabel="mediana"
+          />
+        </div>
+        <div className="card-soft">
+          <p className="stat-label mb-3">Ryzyko bezrobocia, kolejne roczniki</p>
+          <TrendChart
+            data={years.map((y) => ({ label: y.year, value: y.unemploymentRisk }))}
+            format={(v) => pct(v)}
+            valueLabel="ryzyko"
+            color={SERIES[1]}
+          />
+        </div>
+        {path && (
+          <div className="card-soft">
+            <p className="stat-label mb-3">Mediana w kolejnych latach po dyplomie (rocznik {path.year})</p>
+            <TrendChart
+              kind="bar"
+              data={path.salaryByYear.map((value, i) => ({ label: `${i + 1}. rok`, value }))}
+              format={pln}
+                  axisFormat={plnShort}
+              valueLabel="mediana"
+              color={SERIES[2]}
+            />
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** README "inteligentny poradnik": the AI reads this field's ELA data and the user's matura. */
+function Guide({ slug }: { slug: string }) {
+  const { isAuthenticated } = useAuth()
+  const guide = useMutation({ mutationFn: () => aiApi.guide(slug) })
+
+  return (
+    <Section
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Sparkles className="h-6 w-6 text-tomato-600" /> Inteligentny poradnik
+        </span>
+      }
+    >
+      {!isAuthenticated ? (
+        <p className="text-navy-800">
+          <Link to="/login" className="link">
+            Zaloguj się
+          </Link>
+          , a doradca AI przygotuje poradnik o tym kierunku na podstawie danych ELA i Twoich wyników matury.
+        </p>
+      ) : guide.data ? (
+        <p className="whitespace-pre-line leading-relaxed text-navy-800">{guide.data}</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-4">
+          <p className="text-navy-800">Czego się tu uczy, jakie są perspektywy i czy warto: krótko, na podstawie danych.</p>
+          <button type="button" className="btn-accent" onClick={() => guide.mutate()} disabled={guide.isPending}>
+            {guide.isPending ? 'Piszę poradnik…' : 'Przygotuj poradnik'}
+          </button>
+        </div>
+      )}
+      {guide.isError && <p className="mt-3 text-sm text-tomato-700">Nie udało się przygotować poradnika. Spróbuj za chwilę.</p>}
+    </Section>
   )
 }

@@ -1,6 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+// Fonts are bundled and served by this site, so no request goes to Google Fonts.
+import '@fontsource-variable/fraunces/soft.css'
+import '@fontsource-variable/dm-sans'
 import App from './App'
 import './index.css'
 
