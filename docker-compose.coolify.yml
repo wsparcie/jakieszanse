@@ -42,7 +42,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://jakieszanse:${POSTGRES_PASSWORD:-}@postgres:5432/jakieszanse
+      # start.sh builds DATABASE_URL from these and URL-encodes the password (any characters work).
+      POSTGRES_USER: jakieszanse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: jakieszanse
+      POSTGRES_HOST: postgres
       JWT_SECRET: ${JWT_SECRET:-}
       JWT_EXPIRES_IN: 7d
       FRONTEND_URL: ${PUBLIC_URL:-}
