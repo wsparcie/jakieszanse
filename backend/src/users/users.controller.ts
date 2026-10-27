@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common'
 import { UsersService } from './users.service'
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'
+import { SaveMaturaScoreDto } from '../matura/dto/matura-score.dto'
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -43,7 +44,12 @@ export class UsersController {
   }
 
   @Post('me/matura-scores')
-  upsertMaturaScore(@Request() req: any, @Body() body: any) {
+  upsertMaturaScore(@Request() req: any, @Body() body: SaveMaturaScoreDto) {
     return this.usersService.upsertMaturaScore(req.user.userId, body)
+  }
+
+  @Delete('me/matura-scores/:id')
+  deleteMaturaScore(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+    return this.usersService.deleteMaturaScore(req.user.userId, id)
   }
 }

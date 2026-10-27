@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Body, Query } from '@nestjs/common'
-import { MaturaService, MaturaScore } from './matura.service'
+import { MaturaService } from './matura.service'
+import { CalculateDto } from './dto/matura-score.dto'
 
 @Controller('matura')
 export class MaturaController {
@@ -29,7 +30,7 @@ export class MaturaController {
   }
 
   @Post('calculate')
-  calculateChances(@Body() body: { scores: MaturaScore[] }) {
+  calculateChances(@Body() body: CalculateDto) {
     return this.maturaService.calculateChances(body.scores)
   }
 }
