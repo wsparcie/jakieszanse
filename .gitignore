@@ -51,8 +51,7 @@ Thumbs.db
 *.sln
 *.sw?
 
-# Prisma
-backend/prisma/migrations/
+# Prisma migrations are committed: `prisma migrate deploy` applies them in the container.
 
 # Docker volumes (local dev)
 postgres_data/
