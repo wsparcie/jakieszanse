@@ -32,6 +32,7 @@ COPY --from=builder --chown=node:node /app/dist ./dist
 COPY --from=builder --chown=node:node /app/dist-seed ./dist-seed
 COPY --chown=node:node package.json ./
 COPY --chown=node:node prisma ./prisma
+COPY --chown=node:node --chmod=755 start.sh ./
 
 USER node
 EXPOSE 3000
@@ -39,6 +40,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD node -e "fetch('http://127.0.0.1:3000/api/v1/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-# Migrations, then the seed (admin only with SEED_ADMIN_PASSWORD, demo data only into an empty
-# database), then the app. Binaries are called directly so pnpm is not fetched at runtime.
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist-seed/seed.js && exec node dist/main"]
+# start.sh: DATABASE_URL with an encoded password, migrations, seed, app. Binaries are called
+# directly so pnpm is not fetched at runtime.
+CMD ["./start.sh"]
