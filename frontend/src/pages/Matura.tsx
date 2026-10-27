@@ -6,7 +6,7 @@ import { MaturaDistributionChart } from '../components/charts/MaturaChart'
 import { ChanceBadge } from '../components/ui/Badge'
 import { PageLoader, ErrorMessage } from '../components/ui/LoadingSpinner'
 import { Link } from 'react-router-dom'
-import type { ProgramMatch } from '../types'
+import type { MaturaStats, ProgramMatch } from '../types'
 
 const SUBJECTS = [
   'Język polski',
@@ -155,15 +155,7 @@ export default function Matura() {
           ) : stats ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {stats.map(
-                (stat: {
-                  level: string
-                  avgScore: number
-                  p25Score: number
-                  p50Score: number
-                  p75Score: number
-                  p90Score: number
-                  graduates: number
-                }) => (
+                (stat: MaturaStats) => (
                   <div key={stat.level} className="card space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="font-semibold text-gray-100">

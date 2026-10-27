@@ -1,11 +1,21 @@
 import { NestFactory } from '@nestjs/core'
 import { ValidationPipe } from '@nestjs/common'
+import { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module'
 import helmet from 'helmet'
 import * as compression from 'compression'
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
+  // JwtModule has no fallback secret: refuse to start rather than fail at the first login.
+  if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET ?? '').length < 32) {
+    throw new Error('JWT_SECRET must be set to at least 32 characters in production')
+  }
+
+  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+
+  // Requests arrive through NPM and the frontend's nginx: take the client address from
+  // X-Forwarded-For (two proxy hops) so the rate limit counts clients, not the proxy.
+  app.set('trust proxy', 2)
 
   // Security
   app.use(helmet())
