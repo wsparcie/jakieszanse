@@ -1,0 +1,76 @@
+# Production stack for Coolify (CT 210 coolify-server). docker-compose.yml stays for local development.
+#
+# Only the frontend (nginx) publishes a port; it serves the SPA and proxies /api to the
+# backend over the stack network. The backend and Postgres have no published ports.
+# Access is VPN-only through NPM (jakieszanse.wsparcie.dev). Prometheus/Grafana from
+# docker-compose.yml are left out: the homelab has its own monitoring.
+#
+# Set in Coolify (Environment Variables, runtime only, not "Buildtime"):
+#   POSTGRES_PASSWORD   database password
+#   JWT_SECRET          32+ random characters (the backend refuses to start without it)
+#   PUBLIC_URL          e.g. https://jakieszanse.wsparcie.dev (CORS origin)
+#   SEED_ADMIN_PASSWORD optional, 12+ characters: creates the admin account once
+#   SEED_ADMIN_EMAIL    optional, default admin@jakieszanse.pl
+#   GEMINI_API_KEY      optional; without it the AI features are off
+# No `${VAR:?}` checks: Coolify builds without the runtime-only secrets, and compose evaluates
+# those checks during build too. Missing values fail at start instead.
+
+services:
+  postgres:
+    image: postgres:16.15-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jakieszanse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: jakieszanse
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jakieszanse -d jakieszanse']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgresql://jakieszanse:${POSTGRES_PASSWORD:-}@postgres:5432/jakieszanse
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: 7d
+      FRONTEND_URL: ${PUBLIC_URL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    # Reached through NPM (jakieszanse.wsparcie.dev), which terminates TLS.
+    ports:
+      - '3010:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+volumes:
+  postgres-data:
