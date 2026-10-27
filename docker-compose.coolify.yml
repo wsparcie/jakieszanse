@@ -12,6 +12,12 @@
 #   SEED_ADMIN_PASSWORD optional, 12+ characters: creates the admin account once
 #   SEED_ADMIN_EMAIL    optional, default admin@jakieszanse.pl
 #   GEMINI_API_KEY      optional; without it the AI features are off
+#   GEMINI_MODEL        optional, default gemini-2.5-flash
+#
+# Data: the backend imports ELA (ela.nauka.gov.pl, graduates and students per programme) and
+# RAD-on (cities, websites) by itself: right after start when the database has no ELA data,
+# then monthly (ELA_AUTO_IMPORT). Manual run: `node dist/ela/import.cli.js` in the container.
+# Thresholds, limits, applicants, events and dormitories are sample data (SEED_DEMO_DATA).
 # No `${VAR:?}` checks: Coolify builds without the runtime-only secrets, and compose evaluates
 # those checks during build too. Missing values fail at start instead.
 
@@ -53,6 +59,9 @@ services:
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      ELA_AUTO_IMPORT: 'true'
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
     depends_on:
       postgres:
         condition: service_healthy

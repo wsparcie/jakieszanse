@@ -11,17 +11,22 @@ describe('StatisticsService', () => {
 
   beforeEach(() => jest.resetAllMocks())
 
-  it('getOverview aggregates counts and average salary', async () => {
+  it('getOverview counts and averages the latest graduation year', async () => {
     prisma.university.count.mockResolvedValue(3)
     prisma.fieldOfStudy.count.mockResolvedValue(5)
     prisma.universityProgram.count.mockResolvedValue(9)
-    prisma.employmentStats.aggregate.mockResolvedValue({ _avg: { medianSalary: 7000 } })
+    prisma.employmentStats.aggregate
+      .mockResolvedValueOnce({ _max: { year: 2024 } })
+      .mockResolvedValueOnce({ _sum: { graduatesCount: 120 }, _avg: { medianSalary: 7000 } })
     expect(await service.getOverview()).toEqual({
       universities: 3,
       fieldsOfStudy: 5,
       programs: 9,
+      latestGraduationYear: 2024,
+      graduatesInLatestYear: 120,
       avgMedianSalary: 7000,
     })
+    expect(prisma.employmentStats.aggregate.mock.calls[1][0].where).toEqual({ year: 2024 })
   })
 
   it('getTopUniversitiesByResearch honours the limit', async () => {

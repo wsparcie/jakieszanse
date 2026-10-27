@@ -1,5 +1,9 @@
 import { Controller, Get, Query } from '@nestjs/common'
 import { StatisticsService } from './statistics.service'
+import { QueryProgramsDto } from './dto/query-programs.dto'
+
+const limitOf = (value: string | undefined, fallback: number) =>
+  Math.min(Math.max(parseInt(value ?? '') || fallback, 1), 100)
 
 @Controller('statistics')
 export class StatisticsController {
@@ -10,37 +14,39 @@ export class StatisticsController {
     return this.statisticsService.getOverview()
   }
 
+  @Get('programs')
+  getPrograms(@Query() query: QueryProgramsDto) {
+    return this.statisticsService.getPrograms(query)
+  }
+
+  @Get('universities')
+  getUniversityTable(@Query('limit') limit?: string) {
+    return this.statisticsService.getUniversityTable(limitOf(limit, 50))
+  }
+
   @Get('universities/research')
   getTopByResearch(@Query('limit') limit?: string) {
-    return this.statisticsService.getTopUniversitiesByResearch(
-      limit ? parseInt(limit) : 10,
-    )
+    return this.statisticsService.getTopUniversitiesByResearch(limitOf(limit, 10))
   }
 
   @Get('universities/employment')
   getTopByEmployment(@Query('limit') limit?: string) {
-    return this.statisticsService.getTopUniversitiesByEmployment(
-      limit ? parseInt(limit) : 10,
-    )
+    return this.statisticsService.getTopUniversitiesByEmployment(limitOf(limit, 10))
   }
 
   @Get('rankings/salary')
   getSalaryRanking(@Query('limit') limit?: string) {
-    return this.statisticsService.getSalaryRanking(limit ? parseInt(limit) : 20)
+    return this.statisticsService.getSalaryRanking(limitOf(limit, 20))
   }
 
   @Get('rankings/employment')
   getEmploymentRanking(@Query('limit') limit?: string) {
-    return this.statisticsService.getEmploymentRanking(
-      limit ? parseInt(limit) : 20,
-    )
+    return this.statisticsService.getEmploymentRanking(limitOf(limit, 20))
   }
 
   @Get('rankings/completion')
   getCompletionRanking(@Query('limit') limit?: string) {
-    return this.statisticsService.getCompletionRanking(
-      limit ? parseInt(limit) : 20,
-    )
+    return this.statisticsService.getCompletionRanking(limitOf(limit, 20))
   }
 
   @Get('compare')
@@ -49,7 +55,8 @@ export class StatisticsController {
       ids
         ?.split(',')
         .map((id) => parseInt(id.trim()))
-        .filter(Boolean) ?? []
+        .filter(Boolean)
+        .slice(0, 4) ?? []
     return this.statisticsService.comparePrograms(programIds)
   }
 }
