@@ -12,18 +12,31 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Seeding database...')
 
-  // Admin user
-  const adminHash = await bcrypt.hash('admin123', 12)
-  await prisma.user.upsert({
-    where: { email: 'admin@jakieszanse.pl' },
-    update: {},
-    create: {
-      email: 'admin@jakieszanse.pl',
-      passwordHash: adminHash,
-      name: 'Administrator',
-      role: 'ADMIN',
-    },
-  })
+  // Admin user: only with SEED_ADMIN_PASSWORD (12+ characters). Created once; later runs
+  // never reset the password.
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? ''
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@jakieszanse.pl'
+  if (adminPassword.length >= 12) {
+    const adminHash = await bcrypt.hash(adminPassword, 12)
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: {},
+      create: {
+        email: adminEmail,
+        passwordHash: adminHash,
+        name: 'Administrator',
+        role: 'ADMIN',
+      },
+    })
+  } else {
+    console.log('No admin account: SEED_ADMIN_PASSWORD is not set or shorter than 12 characters')
+  }
+
+  // Demo data goes into an empty database only, so the container can run the seed on every start.
+  if ((await prisma.university.count()) > 0) {
+    console.log('Universities already present, skipping demo data')
+    return
+  }
 
   // Universities
   const universities = await Promise.all([
