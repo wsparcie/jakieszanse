@@ -206,7 +206,7 @@ model News {
   title        String
   content      String
   source       String?
-  sourceUrl    String?
+  sourceUrl    String?     @unique
   imageUrl     String?
   publishedAt  DateTime    @default(now())
   isActive     Boolean     @default(true)
