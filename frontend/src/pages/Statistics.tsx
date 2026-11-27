@@ -44,9 +44,35 @@ export default function Statistics() {
           </button>
         ))}
       </div>
+      <CoverageNote />
       {tab === 'table' && <ProgramsTable />}
       {tab === 'rankings' && <Rankings />}
       {tab === 'universities' && <UniversitiesTable />}
+    </div>
+  )
+}
+
+/** Coverage honesty: how many years, programmes and universities actually have outcomes. */
+function CoverageNote() {
+  const { data } = useQuery({ queryKey: ['coverage'], queryFn: statisticsApi.getCoverage })
+  if (!data) return null
+  const pctPrograms = data.programs.active
+    ? Math.round((data.programs.withOutcomes / data.programs.active) * 100)
+    : null
+  const pctUnis = data.universities.active
+    ? Math.round((data.universities.withOutcomes / data.universities.active) * 100)
+    : null
+  const years = data.graduationYears.map((y) => y.year)
+  const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '—'
+  return (
+    <div className="card-soft text-sm text-navy-800">
+      <p>
+        <strong>Pokrycie danych:</strong> {data.source}, roczniki {range}
+        {data.asOf ? ` (najnowszy ${data.asOf})` : ''}. Wyniki absolwentów ma {data.programs.withOutcomes} z{' '}
+        {data.programs.active} aktywnych programów ({pctPrograms ?? '—'}%) oraz {data.universities.withOutcomes} z{' '}
+        {data.universities.active} uczelni ({pctUnis ?? '—'}%). Gdzie danych brakuje, pokazujemy „brak danych” — to nie
+        jest zero.
+      </p>
     </div>
   )
 }
