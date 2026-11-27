@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Trash2 } from 'lucide-react'
-import { maturaApi } from '../api/matura'
+import { maturaApi, MaturaMatches } from '../api/matura'
 import { usersApi } from '../api/users'
 import { MaturaDistributionChart } from '../components/charts/MaturaChart'
 import { MultiTrendChart } from '../components/charts/TrendChart'
@@ -12,7 +12,7 @@ import { Empty, ErrorMessage, PageLoader } from '../components/ui/LoadingSpinner
 import { useAuth } from '../context/AuthContext'
 import { useProfile } from '../hooks/useProfile'
 import { MODE_LABELS, num } from '../lib/format'
-import type { MaturaLevel, MaturaStats, ProgramMatch } from '../types'
+import type { MaturaLevel, MaturaStats } from '../types'
 import { useMeta } from '../hooks/useMeta'
 
 const SUBJECTS = [
@@ -252,14 +252,19 @@ function Calculator() {
       </Section>
 
       {calculate.isError && <ErrorMessage message="Nie udało się policzyć szans. Spróbuj ponownie." />}
-      {calculate.data && <Matches matches={calculate.data} />}
+      {calculate.data && <Matches result={calculate.data} />}
     </div>
   )
 }
 
-function Matches({ matches }: { matches: ProgramMatch[] }) {
+function Matches({ result }: { result: MaturaMatches }) {
+  const { matches, considered, totalActive } = result
   return (
     <Section title="Twoje szanse" action={<SampleBadge />}>
+      <p className="mb-3 text-sm text-steel-600">
+        Kalkulator ocenił <strong>{num(considered)}</strong> z {num(totalActive)} aktywnych programów — tylko dla
+        tylu znamy wymagane przedmioty maturalne. Pozostałe pomijamy, zamiast zgadywać.
+      </p>
       {matches.length === 0 ? (
         <Empty>Brak programów z wymaganymi przedmiotami w bazie.</Empty>
       ) : (
