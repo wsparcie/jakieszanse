@@ -177,6 +177,10 @@ Migrations: `pnpm prisma:migrate:deploy`, dane demo: `pnpm prisma:seed`, import 
   Alertmanager (`:9093`), blackbox-exporter (`:9115`) i Mailpit (`:8025`, podgląd maili) — Alertmanager wysyła
   alerty na Mailpit w środowisku lokalnym.
 - **SEO**: dynamiczny `/sitemap.xml` (kierunki i uczelnie), `robots.txt`, tytuły i opisy stron.
+  Statyczne strony (start, listy, matura, metodologia, regulamin…) są prerenderowane po buildzie
+  (`frontend/scripts/prerender.mjs`) do osobnych plików HTML z własnym `<title>`, opisem i canonical,
+  więc roboty widzą metadane bez uruchamiania JS. Strony szczegółów (kierunek/uczelnia/program) mają
+  metadane ustawiane po stronie klienta i są w sitemapie — pełne SSR treści to osobny krok.
 - **Mobile/PWA**: strona ma manifest (instalacja jako aplikacja webowa); osobna aplikacja mobilna jest
   w planach.
 - **Deployment**: produkcja działa na Coolify ([`docker-compose.coolify.yml`](docker-compose.coolify.yml)).
