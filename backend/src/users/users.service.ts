@@ -32,7 +32,14 @@ export class UsersService {
       },
     })
     if (!user) throw new NotFoundException('User not found')
-    const { passwordHash, ...rest } = user
+    // Never expose the password hash or the (hashed) verification/reset tokens.
+    const {
+      passwordHash,
+      emailVerificationToken,
+      passwordResetToken,
+      passwordResetExpires,
+      ...rest
+    } = user
     return rest
   }
 
