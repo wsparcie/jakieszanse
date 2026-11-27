@@ -459,7 +459,7 @@ export class ElaImporter {
 const DETAILS = ['unitName', 'profile', 'domain', 'semesters', 'specialization'] as const
 
 /** Keeps the programme details from its most recent row, gaps filled from older rows. */
-function remember(
+export function remember(
   programs: Map<string, ElaProgram>,
   latestYear: Map<string, number>,
   program: ElaProgram,
@@ -479,7 +479,7 @@ function remember(
 }
 
 /** One row per programme and year; a duplicate keeps the larger group. Returns 1 for a duplicate. */
-function addYear<T extends { year: number }>(
+export function addYear<T extends { year: number }>(
   target: Map<string, T[]>,
   key: string,
   stats: T,
