@@ -21,6 +21,14 @@ export interface ProgramMatch {
   chanceOfGettingIn: 'high' | 'medium' | 'low' | 'very-low'
 }
 
+export interface MaturaMatches {
+  matches: ProgramMatch[]
+  /** Programmes with known matura requirements that could actually be scored. */
+  considered: number
+  /** All active programmes; most have no published matura requirements, so they are skipped. */
+  totalActive: number
+}
+
 @Injectable()
 export class MaturaService {
   constructor(private prisma: PrismaService) {}
@@ -65,22 +73,26 @@ export class MaturaService {
    * Matura calculator: given user's matura scores, find programs they could qualify for
    * and calculate their chances of admission.
    */
-  async calculateChances(scores: MaturaScore[]): Promise<ProgramMatch[]> {
+  async calculateChances(scores: MaturaScore[]): Promise<MaturaMatches> {
     // Build a score map for quick lookup: subject+level -> score
     const scoreMap = new Map<string, number>()
     for (const s of scores) {
       scoreMap.set(`${s.subject.toLowerCase()}:${s.level}`, s.score)
     }
 
-    // Only programmes whose required matura subjects are known can be scored.
-    const programs = await this.prisma.universityProgram.findMany({
-      where: { isActive: true, maturaSubjects: { isEmpty: false } },
-      include: {
-        university: { select: { name: true, slug: true } },
-        fieldOfStudy: { select: { name: true, slug: true } },
-        yearlyStats: { orderBy: { year: 'desc' }, take: 1 },
-      },
-    })
+    // Only programmes whose required matura subjects are known can be scored. Most
+    // programmes have none, so we also report how many were considered out of all active ones.
+    const [programs, totalActive] = await Promise.all([
+      this.prisma.universityProgram.findMany({
+        where: { isActive: true, maturaSubjects: { isEmpty: false } },
+        include: {
+          university: { select: { name: true, slug: true } },
+          fieldOfStudy: { select: { name: true, slug: true } },
+          yearlyStats: { orderBy: { year: 'desc' }, take: 1 },
+        },
+      }),
+      this.prisma.universityProgram.count({ where: { isActive: true } }),
+    ])
 
     const results: ProgramMatch[] = []
 
@@ -129,6 +141,6 @@ export class MaturaService {
         order.indexOf(a.chanceOfGettingIn) - order.indexOf(b.chanceOfGettingIn),
     )
 
-    return results
+    return { matches: results, considered: programs.length, totalActive }
   }
 }

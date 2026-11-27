@@ -16,11 +16,14 @@ function program(id: number, subjects: string[], threshold: number | null) {
 describe('MaturaService', () => {
   const prisma: any = {
     maturaStats: { findMany: jest.fn() },
-    universityProgram: { findMany: jest.fn() },
+    universityProgram: { findMany: jest.fn(), count: jest.fn() },
   }
   const service = new MaturaService(prisma)
 
-  beforeEach(() => jest.resetAllMocks())
+  beforeEach(() => {
+    jest.resetAllMocks()
+    prisma.universityProgram.count.mockResolvedValue(100)
+  })
 
   it('getStats filters by year and subject', async () => {
     prisma.maturaStats.findMany.mockResolvedValue([])
@@ -55,18 +58,21 @@ describe('MaturaService', () => {
       const res = await service.calculateChances([
         { subject: 'math', level: 'EXTENDED' as any, score: 80 },
       ])
-      expect(res.map((r) => [r.programId, r.chanceOfGettingIn])).toEqual([
+      expect(res.matches.map((r) => [r.programId, r.chanceOfGettingIn])).toEqual([
         [3, 'high'],
         [2, 'medium'],
         [4, 'low'],
         [1, 'very-low'],
       ])
-      expect(res[0]).toMatchObject({
+      expect(res.matches[0]).toMatchObject({
         universitySlug: 'uni-3',
         fieldName: 'Field 3',
         calculatedPoints: 80,
         acceptanceRate: 0.5,
       })
+      // Coverage is reported so the UI can say how much was skipped.
+      expect(res.considered).toBe(4)
+      expect(res.totalActive).toBe(100)
     })
 
     it('weights basic level scores by 0.6 and prefers extended', async () => {
@@ -74,18 +80,18 @@ describe('MaturaService', () => {
       const basic = await service.calculateChances([
         { subject: 'Math', level: 'BASIC' as any, score: 100 },
       ])
-      expect(basic[0].calculatedPoints).toBe(60)
+      expect(basic.matches[0].calculatedPoints).toBe(60)
       const both = await service.calculateChances([
         { subject: 'Math', level: 'BASIC' as any, score: 100 },
         { subject: 'Math', level: 'EXTENDED' as any, score: 40 },
       ])
-      expect(both[0].calculatedPoints).toBe(40)
+      expect(both.matches[0].calculatedPoints).toBe(40)
     })
 
     it('defaults to medium without stats and 0 points without matching scores', async () => {
       prisma.universityProgram.findMany.mockResolvedValue([program(1, ['Physics'], null)])
       const res = await service.calculateChances([])
-      expect(res[0]).toMatchObject({
+      expect(res.matches[0]).toMatchObject({
         chanceOfGettingIn: 'medium',
         pointThreshold: null,
         acceptanceRate: null,
