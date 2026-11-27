@@ -129,3 +129,50 @@ po:
 - średni czas poszukiwania pierwszej pracy + dynamika zmian
 - % absolwentów którzy pracowali w pierwszym roku, czas pracy jako % miesięcy przepracowanych po pierwszym roku
 - mediana + wykres miesięczne wynagrodzenie + względny wskaźnik + centyle zarobków + dynamika zmian
+
+---
+
+## DANE I ŹRÓDŁA
+
+Dane o absolwentach i studentach pochodzą z **ELA — Ekonomiczne Losy Absolwentów** (MNiSW,
+ela.nauka.gov.pl), a nazwy, miasta i strony uczelni z **RAD-on** (radon.nauka.gov.pl). Źródła,
+linki i status weryfikacji licencji: [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
+
+Przy każdym wykresie podajemy źródło i rok danych, a na stronie statystyk pokazujemy pokrycie
+(ile kierunków i uczelni ma dane). Braki oznaczamy jako „brak danych”, nie jako zero.
+
+**„Szansa na ukończenie studiów”** to odsetek osób z danego rocznika, które uzyskały dyplom w ciągu
+dwóch lat po planowanym terminie (ELA `P_TERMP2_DYP`). To wartość historyczna, nie prognoza dla
+konkretnej osoby — pełne wyjaśnienie: strona `/metodologia`.
+
+Progi punktowe, limity miejsc, liczba chętnych, terminy, akademiki, wydarzenia i wyniki matur to
+**dane przykładowe** (`SEED_DEMO_DATA`); ELA ich nie publikuje.
+
+## URUCHOMIENIE I KONFIGURACJA
+
+Skopiuj `.env.example` → `.env`. Najważniejsze zmienne:
+
+- `DATABASE_URL`, `JWT_SECRET` (32+ znaków w produkcji).
+- `FRONTEND_URL` — publiczny adres (CORS i linki w mailach weryfikacyjnych).
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` — **wymagane**, żeby działała
+  weryfikacja e-mail i reset hasła. Konto jest aktywne dopiero po kliknięciu linku z maila.
+- `GEMINI_API_KEY` (+ `GEMINI_MODEL`); `AI_ENABLED=false` to wyłącznik AI; `AI_DAILY_USER_BUDGET`
+  i `AI_DAILY_GLOBAL_BUDGET` to dzienne limity tokenów.
+- `METRICS_TOKEN` — w produkcji `/metrics` jest wyłączone bez tokena.
+
+Migrations: `pnpm prisma:migrate:deploy`, dane demo: `pnpm prisma:seed`, import ELA:
+`node dist/ela/import.cli.js` (albo automatycznie przez `ELA_AUTO_IMPORT`).
+
+## OPERACJE
+
+- **Backup**: [`scripts/backup.sh`](scripts/backup.sh) — `pg_dump` + gzip + retencja; uruchamiaj z crona
+  lub zadania Coolify. Konta użytkowników i zapisane listy nie da się odtworzyć z ELA.
+- **Monitoring**: [`monitoring/prometheus`](monitoring/prometheus) — metryki HTTP, AI i świeżości importu
+  ELA oraz alerty (5xx, błędy AI, przestarzały import, zewnętrzna sonda).
+- **SEO**: dynamiczny `/sitemap.xml` (kierunki i uczelnie), `robots.txt`, tytuły i opisy stron.
+- **Mobile/PWA**: strona ma manifest (instalacja jako aplikacja webowa); osobna aplikacja mobilna jest
+  w planach.
+- **Deployment**: produkcja działa na Coolify ([`docker-compose.coolify.yml`](docker-compose.coolify.yml)).
+  Pliki `k8s/` nie są używane (patrz [`k8s/README.md`](k8s/README.md)).
+- **Prywatność/regulamin**: `/prywatnosc`, `/regulamin`, `/zastrzezenia`, `/cookies`. Konto można usunąć
+  a dane wyeksportować po zalogowaniu (`DELETE /api/v1/users/me`, `GET /api/v1/users/me/export`).
