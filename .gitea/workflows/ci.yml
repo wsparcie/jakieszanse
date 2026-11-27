@@ -3,8 +3,10 @@
 name: ci
 
 on:
+  # Feature branches run through their pull request; pushes to main are checked directly.
+  # This avoids running every job twice for a branch that already has a PR.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
 
 jobs:
