@@ -1,7 +1,8 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common'
+import { Injectable, Logger, NotFoundException, Optional } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { GoogleGenerativeAI, GenerativeModel } from '@google/generative-ai'
 import { PrismaService } from '../prisma/prisma.service'
+import { MetricsService } from '../metrics/metrics.service'
 
 // gemini-2.0-flash is gone from the API; override with GEMINI_MODEL when this one retires.
 const DEFAULT_MODEL = 'gemini-2.5-flash'
@@ -48,6 +49,7 @@ export class AiService {
   constructor(
     private configService: ConfigService,
     private prisma: PrismaService,
+    @Optional() private metrics?: MetricsService,
   ) {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY')
     if (apiKey) {
@@ -109,6 +111,10 @@ export class AiService {
     return 'Przepraszamy, wystąpił błąd podczas generowania odpowiedzi. Spróbuj ponownie później.'
   }
 
+  private note(endpoint: string, outcome: 'success' | 'error' | 'quota' | 'blocked') {
+    this.metrics?.aiRequestsTotal.inc({ endpoint, outcome })
+  }
+
   /** "Inteligentny poradnik": a guide to one field, from ELA data and the user's matura. */
   async getStudyGuide(params: { fieldSlug: string; universitySlug?: string; userId: number }): Promise<string> {
     const field = await this.prisma.fieldOfStudy.findUnique({ where: { slug: params.fieldSlug } })
@@ -147,15 +153,20 @@ Przygotuj krótki, pomocny poradnik (do 300 słów) dla ucznia rozważającego t
 Opieraj się wyłącznie na podanych danych ELA; gdy ich nie ma, napisz to wprost. Odpowiadaj po polsku, zwykłym tekstem bez formatowania Markdown.`
 
     const block = await this.budgetBlock(params.userId, prompt)
-    if (block) return block
+    if (block) {
+      this.note('guide', 'blocked')
+      return block
+    }
 
     try {
       const result = await this.model!.generateContent(prompt)
       const text = result.response.text() ?? 'Brak odpowiedzi od modelu AI.'
       await this.record(params.userId, 'guide', prompt, text)
+      this.note('guide', 'success')
       return text
     } catch (error) {
       this.logger.error(`AI request failed: ${(error as Error).message}`)
+      this.note('guide', /quota|429|resource_exhausted|rate.?limit/i.test((error as Error).message ?? '') ? 'quota' : 'error')
       return this.quotaOrGeneric(error)
     }
   }
@@ -187,15 +198,20 @@ Uwzględnij: rynek pracy, zarobki, trudność studiów, przyszłość zawodu. B�
 Opieraj się na podanych danych; jeśli jakichś brak, napisz to wprost. Odpowiadaj po polsku, zwykłym tekstem bez formatowania Markdown.`
 
     const block = await this.budgetBlock(userId, prompt)
-    if (block) return block
+    if (block) {
+      this.note('compare', 'blocked')
+      return block
+    }
 
     try {
       const result = await this.model!.generateContent(prompt)
       const text = result.response.text() ?? 'Brak odpowiedzi.'
       await this.record(userId, 'compare', prompt, text)
+      this.note('compare', 'success')
       return text
     } catch (error) {
       this.logger.error(`AI compare request failed: ${(error as Error).message}`)
+      this.note('compare', /quota|429|resource_exhausted|rate.?limit/i.test((error as Error).message ?? '') ? 'quota' : 'error')
       return this.quotaOrGeneric(error)
     }
   }
@@ -206,7 +222,10 @@ Opieraj się na podanych danych; jeśli jakichś brak, napisz to wprost. Odpowia
   ): Promise<string> {
     const joined = messages.map((m) => m.content).join('\n')
     const block = await this.budgetBlock(userId, joined)
-    if (block) return block
+    if (block) {
+      this.note('chat', 'blocked')
+      return block
+    }
 
     const systemInstruction = chatSystemInstruction()
 
@@ -225,9 +244,11 @@ Opieraj się na podanych danych; jeśli jakichś brak, napisz to wprost. Odpowia
       const result = await chatSession.sendMessage(lastMessage.content)
       const text = result.response.text() ?? 'Brak odpowiedzi.'
       await this.record(userId, 'chat', joined, text)
+      this.note('chat', 'success')
       return text
     } catch (error) {
       this.logger.error(`AI chat request failed: ${(error as Error).message}`)
+      this.note('chat', /quota|429|resource_exhausted|rate.?limit/i.test((error as Error).message ?? '') ? 'quota' : 'error')
       return this.quotaOrGeneric(error)
     }
   }
