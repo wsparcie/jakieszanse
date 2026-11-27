@@ -254,11 +254,17 @@ export interface User {
   email: string
   name?: string | null
   role: 'USER' | 'ADMIN'
+  emailVerifiedAt?: string | null
 }
 
 export interface AuthResponse {
   access_token: string
   user: User
+}
+
+export interface RegisterResponse {
+  user: User
+  message: string
 }
 
 export interface Profile extends User {
