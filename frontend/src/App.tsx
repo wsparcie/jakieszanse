@@ -7,6 +7,7 @@ import Universities from './pages/Universities'
 import UniversityDetail from './pages/UniversityDetail'
 import FieldsOfStudy from './pages/FieldsOfStudy'
 import FieldDetail from './pages/FieldDetail'
+import ProgramPage from './pages/ProgramPage'
 import Matura from './pages/Matura'
 import Statistics from './pages/Statistics'
 import Compare from './pages/Compare'
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="uczelnie/:slug" element={<UniversityDetail />} />
               <Route path="kierunki" element={<FieldsOfStudy />} />
               <Route path="kierunki/:slug" element={<FieldDetail />} />
+              <Route path="program/:id" element={<ProgramPage />} />
               <Route path="matura" element={<Matura />} />
               <Route path="statystyki" element={<Statistics />} />
               <Route path="porownaj" element={<Compare />} />

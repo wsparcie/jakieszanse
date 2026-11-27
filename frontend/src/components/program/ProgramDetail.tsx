@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
 import { statisticsApi } from '../../api/statistics'
 import type { EmploymentStats, ProgramYearlyStats, RecruitmentDeadline } from '../../types'
@@ -16,6 +16,7 @@ import { SalarySpread } from '../charts/SalarySpread'
  * (after: graduates on the labour market). Loads the full history on open.
  */
 export function ProgramDetail({ programId }: { programId: number }) {
+  const { pathname } = useLocation()
   const { data, isLoading, error } = useQuery({
     queryKey: ['program', programId],
     queryFn: () => statisticsApi.comparePrograms([programId]),
@@ -58,6 +59,11 @@ export function ProgramDetail({ programId }: { programId: number }) {
             <a href={program.programUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary">
               Strona kierunku <ExternalLink className="h-4 w-4" />
             </a>
+          )}
+          {!pathname.startsWith('/program/') && (
+            <Link to={`/program/${program.id}`} className="btn-secondary">
+              Otwórz osobną stronę
+            </Link>
           )}
           <CompareToggle programId={program.id} />
         </div>
