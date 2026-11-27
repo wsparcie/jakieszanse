@@ -281,6 +281,9 @@ function Matches({ matches }: { matches: ProgramMatch[] }) {
                       {m.fieldName}
                     </Link>
                     <div className="text-xs text-steel-600">{MODE_LABELS[m.mode] ?? m.mode}</div>
+                    <Link to={`/program/${m.programId}`} className="link text-xs">
+                      Szczegóły programu
+                    </Link>
                   </td>
                   <td>
                     <Link to={`/uczelnie/${m.universitySlug}`} className="text-navy-800 hover:text-tomato-600">
