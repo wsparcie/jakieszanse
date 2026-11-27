@@ -1,7 +1,9 @@
 import axios from 'axios'
 
+const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, '') || '/api/v1'
+
 const client = axios.create({
-  baseURL: '/api/v1',
+  baseURL: apiBase,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 })

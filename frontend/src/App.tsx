@@ -21,9 +21,14 @@ import ResetPassword from './pages/ResetPassword'
 import NotFound from './pages/NotFound'
 import { Methodology, Privacy, Terms, Disclaimer, Cookies } from './pages/StaticPages'
 
+const basename =
+  import.meta.env.BASE_URL && import.meta.env.BASE_URL !== '/'
+    ? import.meta.env.BASE_URL.replace(/\/+$/, '')
+    : undefined
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <AuthProvider>
         <CompareProvider>
           <Routes>
