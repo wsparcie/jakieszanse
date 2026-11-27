@@ -1,5 +1,4 @@
 import { Fragment, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { UniversityProgram } from '../../types'
 import { LEVEL_LABELS, MODE_LABELS, num, pct, pln } from '../../lib/format'

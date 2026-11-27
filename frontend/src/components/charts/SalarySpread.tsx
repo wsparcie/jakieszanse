@@ -1,4 +1,5 @@
 import { pln } from '../../lib/format'
+import { ChartEmpty } from './theme'
 
 /**
  * Where graduates' pay falls: ELA publishes the quintile boundaries (20, 40, 60, 80 % of
@@ -17,7 +18,7 @@ export function SalarySpread({
   q3?: number | null
   q4?: number | null
 }) {
-  if (!q1 || !q4) return null
+  if (!q1 || !q4) return <ChartEmpty height={120} message="Brak danych o rozkładzie zarobków" />
   const max = q4 * 1.15
   const at = (v: number) => `${(v / max) * 100}%`
   const marks: [string, number | null | undefined][] = [
