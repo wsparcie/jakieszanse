@@ -40,6 +40,39 @@ export class UsersService {
     return this.prisma.user.create({ data })
   }
 
+  async findByVerificationToken(hash: string) {
+    return this.prisma.user.findUnique({ where: { emailVerificationToken: hash } })
+  }
+
+  async findByResetToken(hash: string) {
+    return this.prisma.user.findUnique({ where: { passwordResetToken: hash } })
+  }
+
+  async setVerificationToken(userId: number, hash: string) {
+    return this.prisma.user.update({ where: { id: userId }, data: { emailVerificationToken: hash } })
+  }
+
+  async markEmailVerified(userId: number) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { emailVerifiedAt: new Date(), emailVerificationToken: null },
+    })
+  }
+
+  async setPasswordResetToken(userId: number, hash: string, expires: Date) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordResetToken: hash, passwordResetExpires: expires },
+    })
+  }
+
+  async updatePassword(userId: number, passwordHash: string) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash, passwordResetToken: null, passwordResetExpires: null },
+    })
+  }
+
   async saveUniversity(userId: number, universityId: number) {
     return this.prisma.savedUniversity.upsert({
       where: { userId_universityId: { userId, universityId } },
@@ -85,5 +118,10 @@ export class UsersService {
 
   async deleteMaturaScore(userId: number, id: number) {
     return this.prisma.userMaturaScore.deleteMany({ where: { id, userId } })
+  }
+
+  async deleteAccount(userId: number) {
+    await this.prisma.user.delete({ where: { id: userId } })
+    return { deleted: true }
   }
 }

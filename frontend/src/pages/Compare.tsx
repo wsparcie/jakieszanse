@@ -180,7 +180,9 @@ function AiComparison({ programs }: { programs: UniversityProgram[] }) {
   const slugs = [...new Set(programs.map((p) => p.fieldOfStudy?.slug).filter(Boolean))] as string[]
   const compare = useMutation({
     mutationFn: () =>
-      client.post<{ text: string }>('/ai/compare', { fieldSlugs: slugs }, { timeout: 60_000 }).then((r) => r.data.text),
+      client
+        .post<{ text: string; disclaimer: string }>('/ai/compare', { fieldSlugs: slugs }, { timeout: 60_000 })
+        .then((r) => [r.data.text, r.data.disclaimer].filter(Boolean).join('\n\n')),
   })
   if (slugs.length < 2) return null
 

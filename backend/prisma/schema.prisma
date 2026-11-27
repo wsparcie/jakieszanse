@@ -222,16 +222,20 @@ model Event {
 }
 
 model User {
-  id                Int               @id @default(autoincrement())
-  email             String            @unique
-  passwordHash      String
-  name              String?
-  role              UserRole          @default(USER)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  savedFields       SavedField[]
-  savedUniversities SavedUniversity[]
-  maturaScores      UserMaturaScore[]
+  id                       Int               @id @default(autoincrement())
+  email                    String            @unique
+  passwordHash             String
+  name                     String?
+  role                     UserRole          @default(USER)
+  emailVerifiedAt          DateTime?
+  emailVerificationToken   String?           @unique
+  passwordResetToken       String?           @unique
+  passwordResetExpires     DateTime?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  savedFields              SavedField[]
+  savedUniversities        SavedUniversity[]
+  maturaScores             UserMaturaScore[]
 }
 
 model SavedUniversity {
@@ -264,6 +268,17 @@ model UserMaturaScore {
   user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, subject, level])
+}
+
+model AiUsage {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  endpoint  String
+  tokens    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 enum UniversityType {

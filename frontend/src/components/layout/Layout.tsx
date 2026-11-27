@@ -30,6 +30,23 @@ export default function Layout() {
               Progi punktowe, limity miejsc, liczba chętnych, terminy, akademiki, wydarzenia i wyniki matur to dane
               przykładowe.
             </p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1 pt-2">
+              <Link to="/metodologia" className="link">
+                Metodologia
+              </Link>
+              <Link to="/zastrzezenia" className="link">
+                Zastrzeżenia
+              </Link>
+              <Link to="/prywatnosc" className="link">
+                Polityka prywatności
+              </Link>
+              <Link to="/regulamin" className="link">
+                Regulamin
+              </Link>
+              <Link to="/cookies" className="link">
+                Cookies
+              </Link>
+            </p>
           </div>
         </footer>
       </div>
