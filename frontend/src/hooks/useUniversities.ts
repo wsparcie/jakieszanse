@@ -24,3 +24,11 @@ export function useVoivodeships() {
     staleTime: 30 * 60 * 1000,
   })
 }
+
+export function useCities() {
+  return useQuery({
+    queryKey: ['cities'],
+    queryFn: universitiesApi.getCities,
+    staleTime: 30 * 60 * 1000,
+  })
+}

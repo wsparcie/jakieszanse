@@ -26,6 +26,7 @@ export interface ProgramRow {
   cohortYear: number | null
   completionRate: number | null
   dropoutRate: number | null
+  pointThreshold: number | null
 }
 
 // SQL for each sort key; only these strings ever reach ORDER BY.
@@ -185,6 +186,9 @@ export class StatisticsService {
       level,
       mode,
       voivodeship,
+      city,
+      subject,
+      maxThreshold,
       minGraduates = 0,
       sort = 'medianSalary',
       order = 'desc',
@@ -201,6 +205,16 @@ export class StatisticsService {
     if (level) conditions.push(Prisma.sql`f.level = ${level}::"StudyLevel"`)
     if (mode) conditions.push(Prisma.sql`p.mode = ${mode}::"StudyMode"`)
     if (voivodeship) conditions.push(Prisma.sql`u.voivodeship = ${voivodeship}`)
+    if (city) conditions.push(Prisma.sql`u.city = ${city}`)
+    if (subject) {
+      const like = `%${subject}%`
+      conditions.push(
+        Prisma.sql`EXISTS (SELECT 1 FROM unnest(p."maturaSubjects") AS subj WHERE subj ILIKE ${like})`,
+      )
+    }
+    if (maxThreshold !== undefined) {
+      conditions.push(Prisma.sql`t."pointThreshold" IS NOT NULL AND t."pointThreshold" <= ${maxThreshold}`)
+    }
     if (minGraduates > 0) conditions.push(Prisma.sql`e."graduatesCount" >= ${minGraduates}`)
     if (year) conditions.push(Prisma.sql`e.year = ${year}`)
     // Sorting by an outcome only makes sense among programmes that have it.
@@ -220,7 +234,12 @@ export class StatisticsService {
         SELECT * FROM "ProgramYearlyStats" c
         WHERE c."programId" = p.id AND c."completionRate" IS NOT NULL
         ORDER BY c.year DESC LIMIT 1
-      ) y ON true`
+      ) y ON true
+      LEFT JOIN LATERAL (
+        SELECT * FROM "ProgramYearlyStats" th
+        WHERE th."programId" = p.id AND th."pointThreshold" IS NOT NULL
+        ORDER BY th.year DESC LIMIT 1
+      ) t ON true`
 
     const direction = Prisma.raw(order === 'asc' ? 'ASC' : 'DESC')
     const [rows, count] = await Promise.all([
@@ -230,7 +249,8 @@ export class StatisticsService {
           u."shortName" AS "universityShortName", u.city, u.voivodeship,
           e.year, e."graduatesCount", e."medianSalary", e."medianSalaryFirstYear",
           e."relativeWageIndex", e."unemploymentRisk", e."avgJobSearchTimeMonths",
-          y.year AS "cohortYear", y."completionRate", y."dropoutRate"
+          y.year AS "cohortYear", y."completionRate", y."dropoutRate",
+          t."pointThreshold"
         ${from}
         WHERE ${where}
         ORDER BY ${Prisma.raw(SORT_SQL[sort])} ${direction} NULLS LAST, p.id

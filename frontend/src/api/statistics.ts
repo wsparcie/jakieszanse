@@ -12,6 +12,9 @@ export interface ProgramQuery {
   level?: string
   mode?: string
   voivodeship?: string
+  city?: string
+  subject?: string
+  maxThreshold?: number
   minGraduates?: number
   sort?: string
   order?: 'asc' | 'desc'
