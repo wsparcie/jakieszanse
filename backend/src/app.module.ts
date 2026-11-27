@@ -16,6 +16,7 @@ import { NewsModule } from './news/news.module'
 import { AiModule } from './ai/ai.module'
 import { MetricsModule } from './metrics/metrics.module'
 import { MetricsInterceptor } from './metrics/metrics.interceptor'
+import { SeoModule } from './seo/seo.module'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 
@@ -36,6 +37,7 @@ import { AppService } from './app.service'
     NewsModule,
     AiModule,
     MetricsModule,
+    SeoModule,
   ],
   controllers: [AppController],
   // ThrottlerModule alone limits nothing; the guard applies the limit to every route.
