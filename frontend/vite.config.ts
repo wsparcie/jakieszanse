@@ -3,6 +3,22 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 
+const backend = 'http://localhost:3000'
+
+const proxy: Record<string, any> = {
+  '/api': { target: backend, changeOrigin: true },
+  '/sitemap.xml': { target: backend, changeOrigin: true, rewrite: () => '/api/v1/sitemap.xml' },
+}
+
+const backendPublic = process.env.BACKEND_PUBLIC
+if (backendPublic && backendPublic !== '/') {
+  proxy[`${backendPublic}api`] = {
+    target: backend,
+    changeOrigin: true,
+    rewrite: (p: string) => p.replace(backendPublic, '/'),
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -23,31 +39,11 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      '/sitemap.xml': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        rewrite: () => '/api/v1/sitemap.xml',
-      },
-    },
+    proxy,
   },
   preview: {
     port: 4173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      '/sitemap.xml': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        rewrite: () => '/api/v1/sitemap.xml',
-      },
-    },
+    proxy,
   },
   build: {
     outDir: 'dist',
