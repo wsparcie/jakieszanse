@@ -1,10 +1,12 @@
-import { Controller, Get, Query } from '@nestjs/common'
+import { Controller, Get, Query, UseInterceptors } from '@nestjs/common'
 import { StatisticsService } from './statistics.service'
 import { QueryProgramsDto } from './dto/query-programs.dto'
+import { StatisticsCacheInterceptor } from './statistics-cache.interceptor'
 
 const limitOf = (value: string | undefined, fallback: number) =>
   Math.min(Math.max(parseInt(value ?? '') || fallback, 1), 100)
 
+@UseInterceptors(StatisticsCacheInterceptor)
 @Controller('statistics')
 export class StatisticsController {
   constructor(private readonly statisticsService: StatisticsService) {}
