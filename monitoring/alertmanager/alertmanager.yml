@@ -1,0 +1,21 @@
+# Alertmanager for the local monitoring stack.
+# Alerts from monitoring/prometheus/alerts.yml are routed here. The dev receiver is Mailpit
+# (web UI on :8025); replace it with e-mail/webhook/Slack for production.
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: 'dev-mail'
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: 'dev-mail'
+    email_configs:
+      - to: 'alerts@jakieszanse.local'
+        from: 'alertmanager@jakieszanse.local'
+        smarthost: 'mailpit:1025'
+        require_tls: false
+        send_resolved: true

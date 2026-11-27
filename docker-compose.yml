@@ -33,6 +33,16 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-in-production}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_DAILY_USER_BUDGET: ${AI_DAILY_USER_BUDGET:-20000}
+      AI_DAILY_GLOBAL_BUDGET: ${AI_DAILY_GLOBAL_BUDGET:-1000000}
+      # Public frontend origin: CORS and links in verification/reset e-mails.
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      # Local mail catcher; verification and password reset work out of the box.
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM: ${SMTP_FROM:-jakieszanse <no-reply@jakieszanse.local>}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       PORT: 3000
       NODE_ENV: ${NODE_ENV:-development}
     ports:
@@ -40,6 +50,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     networks:
       - jakieszanse-network
 
@@ -60,6 +72,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
     ports:
       - "9090:9090"
     networks:
@@ -69,6 +82,36 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--web.console.libraries=/usr/share/prometheus/console_libraries"
       - "--web.console.templates=/usr/share/prometheus/consoles"
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+    networks:
+      - jakieszanse-network
+    command:
+      - "--config.file=/etc/alertmanager/alertmanager.yml"
+      - "--storage.path=/alertmanager"
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:latest
+    restart: unless-stopped
+    ports:
+      - "9115:9115"
+    networks:
+      - jakieszanse-network
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - jakieszanse-network
 
   grafana:
     image: grafana/grafana:latest
