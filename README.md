@@ -159,6 +159,9 @@ Skopiuj `.env.example` → `.env`. Najważniejsze zmienne:
 - `GEMINI_API_KEY` (+ `GEMINI_MODEL`); `AI_ENABLED=false` to wyłącznik AI; `AI_DAILY_USER_BUDGET`
   i `AI_DAILY_GLOBAL_BUDGET` to dzienne limity tokenów.
 - `METRICS_TOKEN` — w produkcji `/metrics` jest wyłączone bez tokena.
+- `NEWS_FEEDS` — lista URL kanałów RSS/Atom (oddzielone przecinkami); po zaimportowaniu prawdziwych
+  wiadomości przykładowe są ukrywane. `NEWS_AUTO_IMPORT=true` uruchamia import po starcie i codziennie
+  (domyślnie wyłączone); ręcznie: `node dist/news/import.cli.js`.
 
 Migrations: `pnpm prisma:migrate:deploy`, dane demo: `pnpm prisma:seed`, import ELA:
 `node dist/ela/import.cli.js` (albo automatycznie przez `ELA_AUTO_IMPORT`).
