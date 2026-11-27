@@ -3,6 +3,19 @@ export const SERIES = ['#e4532f', '#2e8fcf', '#8a4fa3', '#a8800f'] as const
 export const AXIS = { fill: '#4f5670', fontSize: 12 }
 export const GRID = 'rgba(30, 45, 69, 0.12)'
 
+export function ChartEmpty({ height = 220, message = 'Brak danych' }: { height?: number; message?: string }) {
+  return (
+    <div
+      className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-navy-800/30 px-4 text-center text-sm text-steel-600"
+      style={{ height }}
+      role="status"
+    >
+      <span className="font-semibold text-navy-800">{message}</span>
+      <span className="text-xs">Nie publikujemy liczb, których nie znamy.</span>
+    </div>
+  )
+}
+
 export function TooltipCard({
   title,
   rows,
