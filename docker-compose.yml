@@ -43,6 +43,8 @@ services:
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_FROM: ${SMTP_FROM:-jakieszanse <no-reply@jakieszanse.local>}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
+      NEWS_FEEDS: ${NEWS_FEEDS:-}
+      NEWS_AUTO_IMPORT: ${NEWS_AUTO_IMPORT:-false}
       PORT: 3000
       NODE_ENV: ${NODE_ENV:-development}
     ports:

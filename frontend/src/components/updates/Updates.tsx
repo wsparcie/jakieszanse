@@ -14,11 +14,14 @@ export function NewsList({ query, showUniversity = true }: { query?: UpdatesQuer
   })
   if (isLoading) return <LoadingSpinner className="py-6" />
   if (!data?.length) return <Empty>Brak aktualności.</Empty>
+  const hasSample = data.some((item) => !item.sourceUrl)
   return (
     <div className="space-y-3">
-      <p className="text-xs text-steel-600">
-        Treści przykładowe — prawdziwy kanał aktualności nie jest jeszcze podłączony.
-      </p>
+      {hasSample && (
+        <p className="text-xs text-steel-600">
+          Część treści jest przykładowa — prawdziwy kanał aktualności nie jest jeszcze podłączony.
+        </p>
+      )}
       <ul className="space-y-3">
         {data.map((item) => (
           <NewsItem key={item.id} item={item} showUniversity={showUniversity} />
@@ -33,6 +36,7 @@ export function NewsItem({ item, showUniversity = true }: { item: News; showUniv
     <li className="rounded-2xl border border-navy-800/15 bg-white/50 p-4">
       <p className="text-xs font-semibold uppercase tracking-wider text-steel-600">
         {date(item.publishedAt)}
+        {item.source && <>{' · '}{item.source}</>}
         {showUniversity && item.university && (
           <>
             {' · '}
@@ -42,7 +46,20 @@ export function NewsItem({ item, showUniversity = true }: { item: News; showUniv
           </>
         )}
       </p>
-      <h3 className="mt-1 font-sans text-base font-bold text-navy-800">{item.title}</h3>
+      <h3 className="mt-1 font-sans text-base font-bold text-navy-800">
+        {item.sourceUrl ? (
+          <a
+            href={item.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-tomato-600"
+          >
+            {item.title} <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+          </a>
+        ) : (
+          item.title
+        )}
+      </h3>
       <p className="mt-1 line-clamp-3 text-sm text-steel-600">{item.content}</p>
     </li>
   )
