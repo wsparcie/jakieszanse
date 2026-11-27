@@ -3,6 +3,26 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 
+const backend = 'http://localhost:3000'
+
+// Shared dev/preview proxy: the API and the sitemap live on the backend.
+const proxy: Record<string, any> = {
+  '/api': { target: backend, changeOrigin: true },
+  '/sitemap.xml': { target: backend, changeOrigin: true, rewrite: () => '/api/v1/sitemap.xml' },
+}
+
+// Under the Coder dashboard the API is served at $BACKEND_PUBLIC/api/v1 (a different path
+// prefix than the frontend). When that env var is present, proxy the exact path too, so the
+// same dev server works both locally and through the dashboard.
+const backendPublic = process.env.BACKEND_PUBLIC
+if (backendPublic && backendPublic !== '/') {
+  proxy[`${backendPublic}api`] = {
+    target: backend,
+    changeOrigin: true,
+    rewrite: (p: string) => p.replace(backendPublic, '/'),
+  }
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -25,33 +45,12 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      // Match production nginx, which serves the sitemap from the backend.
-      '/sitemap.xml': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        rewrite: () => '/api/v1/sitemap.xml',
-      },
-    },
+    proxy,
   },
   // `vite preview` serves the production build; proxy the API so it can be checked locally.
   preview: {
     port: 4173,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-      },
-      '/sitemap.xml': {
-        target: 'http://localhost:3000',
-        changeOrigin: true,
-        rewrite: () => '/api/v1/sitemap.xml',
-      },
-    },
+    proxy,
   },
   build: {
     outDir: 'dist',
