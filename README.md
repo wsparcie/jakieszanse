@@ -165,8 +165,13 @@ Migrations: `pnpm prisma:migrate:deploy`, dane demo: `pnpm prisma:seed`, import 
 
 ## OPERACJE
 
-- **Backup**: [`scripts/backup.sh`](scripts/backup.sh) — `pg_dump` + gzip + retencja; uruchamiaj z crona
-  lub zadania Coolify. Konta użytkowników i zapisane listy nie da się odtworzyć z ELA.
+- **Backup**: [`scripts/backup.sh`](scripts/backup.sh) — `pg_dump` + gzip + retencja; odtwarzanie:
+  [`scripts/restore.sh`](scripts/restore.sh). Uruchamiaj z crona lub zadania Coolify. Konta użytkowników
+  i zapisane listy nie da się odtworzyć z ELA.
+- **Smoke test**: [`scripts/smoke.sh`](scripts/smoke.sh) — sprawdza health, statystyki, pokrycie, sitemap,
+  robots i stronę główną (opcjonalnie że `/metrics` nie jest publiczne).
+- **Wdrożenie i ekspozycja**: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — trasa tunelu, reguły firewalla,
+  CORS/Access, backup, smoke test i pentest.
 - **Monitoring**: [`monitoring/prometheus`](monitoring/prometheus) — metryki HTTP, AI i świeżości importu
   ELA oraz alerty (5xx, błędy AI, przestarzały import, zewnętrzna sonda).
 - **SEO**: dynamiczny `/sitemap.xml` (kierunki i uczelnie), `robots.txt`, tytuły i opisy stron.
