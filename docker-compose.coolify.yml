@@ -13,6 +13,13 @@
 #   SEED_ADMIN_EMAIL    optional, default admin@jakieszanse.pl
 #   GEMINI_API_KEY      optional; without it the AI features are off
 #   GEMINI_MODEL        optional, default gemini-2.5-flash
+#   AI_ENABLED          optional, defaults to true; false turns every AI endpoint off
+#   AI_DAILY_USER_BUDGET / AI_DAILY_GLOBAL_BUDGET  optional token budgets
+#   SMTP_HOST/PORT/USER/PASSWORD/FROM  REQUIRED in production: e-mail verification and
+#                       password reset do not work without a mail server.
+#   METRICS_TOKEN       optional; with it set, /metrics requires this bearer token
+# Backups: run scripts/backup.sh from a Coolify scheduled task; user accounts and saved
+# shortlists cannot be re-imported from ELA. The Postgres client must match the server.
 #
 # Data: the backend imports ELA (ela.nauka.gov.pl, graduates and students per programme) and
 # RAD-on (cities, websites) by itself: right after start when the database has no ELA data,
@@ -60,6 +67,17 @@ services:
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_DAILY_USER_BUDGET: ${AI_DAILY_USER_BUDGET:-20000}
+      AI_DAILY_GLOBAL_BUDGET: ${AI_DAILY_GLOBAL_BUDGET:-1000000}
+      # E-mail verification and password reset need a real SMTP server in production.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-jakieszanse <no-reply@jakieszanse.pl>}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
       ELA_AUTO_IMPORT: 'true'
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
     depends_on:

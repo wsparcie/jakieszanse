@@ -1,0 +1,51 @@
+groups:
+  - name: jakieszanse
+    rules:
+      - alert: BackendDown
+        expr: up{job="jakieszanse-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Backend nie odpowiada'
+          description: 'Prometheus nie może odczytać metryk backendu od 2 minut.'
+
+      - alert: High5xxRate
+        expr: |
+          sum(rate(jakieszanse_http_requests_total{status=~"5.."}[5m]))
+            /
+          clamp_min(sum(rate(jakieszanse_http_requests_total[5m])), 1)
+          > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Ponad 5% żądań kończy się błędem 5xx'
+          description: 'Odsetek odpowiedzi 5xx przekracza 5% przez 10 minut.'
+
+      - alert: AiFailures
+        expr: increase(jakieszanse_ai_requests_total{outcome=~"error|quota"}[15m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Zapytania do AI zawodzą'
+          description: 'W ciągu 15 minut odnotowano więcej niż 5 błędów lub przekroczeń limitu AI.'
+
+      - alert: ElaImportStale
+        expr: (time() - jakieszanse_ela_import_last_success_timestamp_seconds) > 40 * 24 * 3600
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Dane ELA nie były importowane od ponad 40 dni'
+          description: 'Ostatni udany import ELA jest starszy niż 40 dni albo nigdy się nie odbył.'
+
+      - alert: ExternalProbeFailing
+        expr: probe_success{job="blackbox"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Zewnętrzna sonda nie może otworzyć serwisu'
+          description: 'Blackbox exporter nie dostaje odpowiedzi 2xx z publicznego adresu.'
