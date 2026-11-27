@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { authApi } from '../api/auth'
 import { AuthShell, Field, FormError } from '../components/layout/AuthShell'
 
 export default function Register() {
   const { register } = useAuth()
-  const navigate = useNavigate()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [password2, setPassword2] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [resent, setResent] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -27,12 +29,45 @@ export default function Register() {
     setLoading(true)
     try {
       await register(email, password, name)
-      navigate('/')
+      setSent(true)
     } catch (err: any) {
       setError(err?.response?.data?.message ?? 'Rejestracja nie powiodła się. Sprawdź dane i spróbuj ponownie.')
     } finally {
       setLoading(false)
     }
+  }
+
+  if (sent) {
+    return (
+      <AuthShell
+        title="Sprawdź e-mail"
+        subtitle={
+          <>
+            Wysłaliśmy link aktywacyjny na <strong>{email}</strong>. Kliknij go, aby aktywować konto i się zalogować.
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-navy-800">
+            Nie dostałeś wiadomości? Sprawdź folder spam albo wyślij link ponownie.
+          </p>
+          {resent && <p className="text-sm text-[#3f7a29]">Jeśli adres jest zarejestrowany, wysłaliśmy nowy link.</p>}
+          <button
+            type="button"
+            className="btn-secondary w-full"
+            onClick={async () => {
+              await authApi.resendVerification(email).catch(() => undefined)
+              setResent(true)
+            }}
+          >
+            Wyślij link ponownie
+          </button>
+          <Link to="/login" className="link block text-center text-sm">
+            Wróć do logowania
+          </Link>
+        </div>
+      </AuthShell>
+    )
   }
 
   return (
@@ -93,6 +128,9 @@ export default function Register() {
         <button type="submit" disabled={loading} className="btn-accent w-full">
           {loading ? 'Tworzę konto…' : 'Załóż konto'}
         </button>
+        <p className="text-xs text-steel-600">
+          Po rejestracji wyślemy link aktywacyjny. Konto działa dopiero po potwierdzeniu e-maila.
+        </p>
       </form>
     </AuthShell>
   )

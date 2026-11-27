@@ -52,4 +52,16 @@ export class UsersController {
   deleteMaturaScore(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
     return this.usersService.deleteMaturaScore(req.user.userId, id)
   }
+
+  /** The user's own data as JSON: profile, saved items and matura scores. */
+  @Get('me/export')
+  exportData(@Request() req: any) {
+    return this.usersService.findById(req.user.userId)
+  }
+
+  /** Deletes the account and, via cascade, all saved items and matura scores. */
+  @Delete('me')
+  deleteAccount(@Request() req: any) {
+    return this.usersService.deleteAccount(req.user.userId)
+  }
 }

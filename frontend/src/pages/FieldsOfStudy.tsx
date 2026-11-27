@@ -7,6 +7,7 @@ import { PageLoader, ErrorMessage, Empty } from '../components/ui/LoadingSpinner
 import { LevelBadge } from '../components/ui/Badge'
 import { Pager } from '../components/ui/Pager'
 import { num, plural } from '../lib/format'
+import { useMeta } from '../hooks/useMeta'
 
 const LEVELS = [
   { value: '', label: 'Wszystkie poziomy' },
@@ -16,6 +17,7 @@ const LEVELS = [
 ]
 
 export default function FieldsOfStudy() {
+  useMeta('Kierunki studiów – zarobki i zatrudnienie | JakieSzanse', 'Kierunki studiów w Polsce z danymi ELA: zarobki, bezrobocie i ukończenie studiów.')
   const [search, setSearch] = useState('')
   const [level, setLevel] = useState('')
   const [page, setPage] = useState(1)

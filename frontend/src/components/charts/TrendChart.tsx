@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { AXIS, GRID, SERIES, TooltipCard } from './theme'
+import { AXIS, ChartEmpty, GRID, SERIES, TooltipCard } from './theme'
 
 interface Point {
   label: string | number
@@ -36,7 +36,7 @@ export function TrendChart({
   kind?: 'line' | 'bar'
 }) {
   const points = data.filter((d) => d.value !== null)
-  if (points.length === 0) return null
+  if (points.length === 0) return <ChartEmpty height={height} />
 
   const tooltip = (
     <Tooltip
@@ -110,6 +110,9 @@ export function MultiTrendChart({
     series.forEach((s, i) => (row[`s${i}`] = s.values.get(year) ?? null))
     return row
   })
+
+  const hasData = series.some((s) => [...s.values.values()].some((v) => v !== null && v !== undefined))
+  if (!hasData) return <ChartEmpty height={height} />
 
   return (
     <div>

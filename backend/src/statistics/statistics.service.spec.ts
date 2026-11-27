@@ -6,10 +6,14 @@ describe('StatisticsService', () => {
     fieldOfStudy: { count: jest.fn() },
     universityProgram: { count: jest.fn(), findMany: jest.fn() },
     employmentStats: { aggregate: jest.fn(), groupBy: jest.fn(), findMany: jest.fn() },
+    $queryRaw: jest.fn(),
   }
   const service = new StatisticsService(prisma)
 
-  beforeEach(() => jest.resetAllMocks())
+  beforeEach(() => {
+    jest.resetAllMocks()
+    ;(service as any).cache.clear()
+  })
 
   it('getOverview counts and averages the latest graduation year', async () => {
     prisma.university.count.mockResolvedValue(3)
@@ -53,5 +57,38 @@ describe('StatisticsService', () => {
     expect(prisma.universityProgram.findMany.mock.calls[0][0].where).toEqual({
       id: { in: [1, 2] },
     })
+  })
+
+  it('getCoverage reports years and how much of the catalogue has outcomes', async () => {
+    prisma.$queryRaw
+      .mockResolvedValueOnce([{ year: 2024, programs: 100, graduates: 5000 }])
+      .mockResolvedValueOnce([{ year: 2025, programs: 120, students: 6000 }])
+      .mockResolvedValueOnce([{ count: 80 }])
+      .mockResolvedValueOnce([{ count: 40 }])
+    prisma.universityProgram.count.mockResolvedValue(200)
+    prisma.university.count.mockResolvedValue(50)
+
+    const res = await service.getCoverage()
+    expect(res).toMatchObject({
+      asOf: 2024,
+      programs: { active: 200, withOutcomes: 80 },
+      universities: { active: 50, withOutcomes: 40 },
+    })
+    expect(res.graduationYears).toHaveLength(1)
+    expect(res.admissionYears[0].year).toBe(2025)
+  })
+
+  it('caches expensive aggregates between calls', async () => {
+    prisma.universityProgram.count.mockResolvedValue(9)
+    prisma.university.count.mockResolvedValue(3)
+    prisma.fieldOfStudy.count.mockResolvedValue(5)
+    prisma.employmentStats.aggregate
+      .mockResolvedValueOnce({ _max: { year: 2024 } })
+      .mockResolvedValueOnce({ _sum: { graduatesCount: 1 }, _avg: { medianSalary: 1 } })
+
+    await service.getOverview()
+    await service.getOverview()
+    // The second call is served from the cache, so the database is touched only once.
+    expect(prisma.university.count).toHaveBeenCalledTimes(1)
   })
 })

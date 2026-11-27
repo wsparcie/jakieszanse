@@ -10,7 +10,8 @@ alerting:
     - static_configs:
         - targets: []
 
-rule_files: []
+rule_files:
+  - 'alerts.yml'
 
 scrape_configs:
   - job_name: 'jakieszanse-backend'
@@ -18,8 +19,28 @@ scrape_configs:
       - targets: ['backend:3000']
     metrics_path: '/api/v1/metrics'
     scrape_interval: 10s
+    # In production /metrics requires METRICS_TOKEN (the endpoint is disabled without it).
+    # Mount the token into Prometheus and uncomment:
+    # authorization:
+    #   type: Bearer
+    #   credentials_file: /etc/prometheus/metrics_token
 
   - job_name: 'prometheus'
     static_configs:
       - targets: ['localhost:9090']
     scrape_interval: 30s
+
+  # Outside-in probe: deploy blackbox_exporter and point it at the public address.
+  - job_name: 'blackbox'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ['https://jakieszanse.pl']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115

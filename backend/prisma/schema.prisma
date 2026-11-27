@@ -35,6 +35,10 @@ model University {
   savedByUsers  SavedUniversity[]
   studentOrgs   StudentOrganization[]
   programs      UniversityProgram[]
+
+  @@index([voivodeship])
+  @@index([city])
+  @@index([isActive])
 }
 
 model FieldOfStudy {
@@ -51,6 +55,9 @@ model FieldOfStudy {
   updatedAt    DateTime            @updatedAt
   savedByUsers SavedField[]
   programs     UniversityProgram[]
+
+  @@index([level])
+  @@index([name])
 }
 
 model UniversityProgram {
@@ -82,6 +89,8 @@ model UniversityProgram {
   @@unique([elaId, mode])
   @@index([universityId])
   @@index([fieldId])
+  @@index([mode])
+  @@index([isActive])
 }
 
 // Per year the students started (ELA "P_ROK_OD"). Thresholds, limits and applicants are not
@@ -106,6 +115,7 @@ model ProgramYearlyStats {
 
   @@unique([programId, year])
   @@index([programId])
+  @@index([year])
 }
 
 // Per graduation year (ELA "P_ROKDYP"). Shares are fractions (0.05 = 5 %), salaries PLN gross.
@@ -143,6 +153,7 @@ model EmploymentStats {
 
   @@unique([programId, year])
   @@index([programId])
+  @@index([year])
 }
 
 model MaturaStats {
@@ -236,16 +247,22 @@ model Event {
 }
 
 model User {
-  id                Int               @id @default(autoincrement())
-  email             String            @unique
-  passwordHash      String
-  name              String?
-  role              UserRole          @default(USER)
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  savedFields       SavedField[]
-  savedUniversities SavedUniversity[]
-  maturaScores      UserMaturaScore[]
+  id                       Int               @id @default(autoincrement())
+  email                    String            @unique
+  passwordHash             String
+  name                     String?
+  role                     UserRole          @default(USER)
+  // Verified when the user clicks the link in the registration e-mail.
+  emailVerifiedAt          DateTime?
+  // Hashes of the raw tokens sent by e-mail; the raw token is never stored.
+  emailVerificationToken   String?           @unique
+  passwordResetToken       String?           @unique
+  passwordResetExpires     DateTime?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  savedFields              SavedField[]
+  savedUniversities        SavedUniversity[]
+  maturaScores             UserMaturaScore[]
 }
 
 model SavedUniversity {
@@ -278,6 +295,18 @@ model UserMaturaScore {
   user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, subject, level])
+}
+
+// Token usage of the AI endpoints, so the daily per-user and global budgets survive restarts.
+model AiUsage {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  endpoint  String
+  tokens    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 enum UniversityType {

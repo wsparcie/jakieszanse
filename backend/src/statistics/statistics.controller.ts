@@ -14,6 +14,12 @@ export class StatisticsController {
     return this.statisticsService.getOverview()
   }
 
+  /** Which years and how much of the catalogue have data — so gaps are explicit. */
+  @Get('coverage')
+  getCoverage() {
+    return this.statisticsService.getCoverage()
+  }
+
   @Get('programs')
   getPrograms(@Query() query: QueryProgramsDto) {
     return this.statisticsService.getPrograms(query)

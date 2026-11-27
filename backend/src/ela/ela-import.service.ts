@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common'
+import { Injectable, Logger, OnApplicationBootstrap, Optional } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Cron } from '@nestjs/schedule'
 import { PrismaService } from '../prisma/prisma.service'
+import { MetricsService } from '../metrics/metrics.service'
 import { ElaImporter } from './ela-importer'
 
 /**
@@ -17,6 +18,7 @@ export class ElaImportService implements OnApplicationBootstrap {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    @Optional() private readonly metrics?: MetricsService,
   ) {}
 
   private get enabled() {
@@ -41,7 +43,13 @@ export class ElaImportService implements OnApplicationBootstrap {
     if (this.running) return null
     this.running = true
     try {
-      return await new ElaImporter(this.prisma, (m) => this.logger.log(m)).run()
+      const summary = await new ElaImporter(this.prisma, (m) => this.logger.log(m)).run()
+      // Import freshness alerting: when did a full import last succeed, and how big was it.
+      this.metrics?.elaImportLastSuccess.set(Date.now() / 1000)
+      this.metrics?.elaImportRows.set({ kind: 'employment' }, summary.employmentRows)
+      this.metrics?.elaImportRows.set({ kind: 'cohort' }, summary.cohortRows)
+      this.metrics?.elaImportRows.set({ kind: 'programs' }, summary.programs)
+      return summary
     } catch (error) {
       this.logger.error(`ELA import failed: ${(error as Error).message}`)
       return null

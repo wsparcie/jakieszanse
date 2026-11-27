@@ -7,6 +7,8 @@ interface AuthContextValue {
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
   register: (email: string, password: string, name?: string) => Promise<void>
+  /** Consumes the token from the verification e-mail and starts the session. */
+  verifyEmail: (token: string) => Promise<void>
   logout: () => void
 }
 
@@ -29,15 +31,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user)
   }, [])
 
-  const register = useCallback(
-    async (email: string, password: string, name?: string) => {
-      const data = await authApi.register(email, password, name)
-      localStorage.setItem('access_token', data.access_token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-      setUser(data.user)
-    },
-    [],
-  )
+  const register = useCallback(async (email: string, password: string, name?: string) => {
+    // No session yet: the user must confirm the e-mail before logging in.
+    await authApi.register(email, password, name)
+  }, [])
+
+  const verifyEmail = useCallback(async (token: string) => {
+    const data = await authApi.verifyEmail(token)
+    localStorage.setItem('access_token', data.access_token)
+    localStorage.setItem('user', JSON.stringify(data.user))
+    setUser(data.user)
+  }, [])
 
   const logout = useCallback(() => {
     localStorage.removeItem('access_token')
@@ -47,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated: !!user, login, register, logout }}
+      value={{ user, isAuthenticated: !!user, login, register, verifyEmail, logout }}
     >
       {children}
     </AuthContext.Provider>
