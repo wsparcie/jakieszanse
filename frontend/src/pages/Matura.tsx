@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext'
 import { useProfile } from '../hooks/useProfile'
 import { MODE_LABELS, num } from '../lib/format'
 import type { MaturaLevel, MaturaStats, ProgramMatch } from '../types'
+import { useMeta } from '../hooks/useMeta'
 
 const SUBJECTS = [
   'Język polski',
@@ -36,6 +37,10 @@ interface ScoreEntry {
 }
 
 export default function Matura() {
+  useMeta(
+    'Matura – wyniki, centyle i kalkulator szans | JakieSzanse',
+    'Wyniki matur, centyle i kalkulator szans na dostanie się na studia.',
+  )
   const [tab, setTab] = useState<'stats' | 'calculator'>('stats')
   return (
     <div className="space-y-6">

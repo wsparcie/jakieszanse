@@ -11,6 +11,7 @@ import { Pager } from '../components/ui/Pager'
 import { useVoivodeships } from '../hooks/useUniversities'
 import type { ProgramRow } from '../types'
 import { LEVEL_LABELS, MODE_LABELS, months, num, pct, pln } from '../lib/format'
+import { useMeta } from '../hooks/useMeta'
 
 const TABS = [
   { key: 'table', label: 'Tabela statystyczna' },
@@ -21,6 +22,10 @@ const TABS = [
 type TabKey = (typeof TABS)[number]['key']
 
 export default function Statistics() {
+  useMeta(
+    'Statystyki kierunków i uczelni | JakieSzanse',
+    'Tabela i rankingi kierunków studiów: zarobki, bezrobocie, ukończenie studiów według ELA.',
+  )
   const [params, setParams] = useSearchParams()
   const tab = (TABS.find((t) => t.key === params.get('widok'))?.key ?? 'table') as TabKey
 
