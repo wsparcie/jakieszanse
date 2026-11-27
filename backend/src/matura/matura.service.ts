@@ -21,6 +21,12 @@ export interface ProgramMatch {
   chanceOfGettingIn: 'high' | 'medium' | 'low' | 'very-low'
 }
 
+export interface MaturaMatches {
+  matches: ProgramMatch[]
+  considered: number
+  totalActive: number
+}
+
 @Injectable()
 export class MaturaService {
   constructor(private prisma: PrismaService) {}
@@ -61,20 +67,23 @@ export class MaturaService {
     return result.map((r) => r.subject)
   }
 
-  async calculateChances(scores: MaturaScore[]): Promise<ProgramMatch[]> {
+  async calculateChances(scores: MaturaScore[]): Promise<MaturaMatches> {
     const scoreMap = new Map<string, number>()
     for (const s of scores) {
       scoreMap.set(`${s.subject.toLowerCase()}:${s.level}`, s.score)
     }
 
-    const programs = await this.prisma.universityProgram.findMany({
-      where: { isActive: true, maturaSubjects: { isEmpty: false } },
-      include: {
-        university: { select: { name: true, slug: true } },
-        fieldOfStudy: { select: { name: true, slug: true } },
-        yearlyStats: { orderBy: { year: 'desc' }, take: 1 },
-      },
-    })
+    const [programs, totalActive] = await Promise.all([
+      this.prisma.universityProgram.findMany({
+        where: { isActive: true, maturaSubjects: { isEmpty: false } },
+        include: {
+          university: { select: { name: true, slug: true } },
+          fieldOfStudy: { select: { name: true, slug: true } },
+          yearlyStats: { orderBy: { year: 'desc' }, take: 1 },
+        },
+      }),
+      this.prisma.universityProgram.count({ where: { isActive: true } }),
+    ])
 
     const results: ProgramMatch[] = []
 
@@ -120,6 +129,6 @@ export class MaturaService {
         order.indexOf(a.chanceOfGettingIn) - order.indexOf(b.chanceOfGettingIn),
     )
 
-    return results
+    return { matches: results, considered: programs.length, totalActive }
   }
 }
