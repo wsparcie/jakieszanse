@@ -18,7 +18,7 @@ devops: Docker + Kubernetes
 
 profiling: Prometheus + Grafana
 
-AI: Deepseek
+AI: Gemini
 
 ---
 

@@ -51,15 +51,28 @@ export function num(value: string | undefined): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-/** "12,5" (per cent) -> 0.125 */
+/** "12,5" (per cent) -> 0.125. Shares outside 0..100 % are impossible and become null. */
 export function share(value: string | undefined): number | null {
   const n = num(value)
-  return n === null ? null : Math.round(n * 10) / 1000
+  if (n === null || n < 0 || n > 100) return null
+  return Math.round(n * 10) / 1000
 }
 
 export function int(value: string | undefined): number | null {
   const n = num(value)
   return n === null ? null : Math.round(n)
+}
+
+/** A count of people; negative values are impossible and become null. */
+export function count(value: string | undefined): number | null {
+  const n = int(value)
+  return n !== null && n < 0 ? null : n
+}
+
+/** A monthly salary in PLN; negative or absurd values are impossible and become null. */
+export function salary(value: string | undefined): number | null {
+  const n = num(value)
+  return n !== null && (n < 0 || n > 1_000_000) ? null : n
 }
 
 /** Collapses whitespace, including the non-breaking spaces ELA uses in unit names. */
@@ -199,21 +212,21 @@ export function employmentFromRow(row: Record<string, string>): ElaEmployment | 
   if (!year) return null
   return {
     year,
-    graduatesCount: int(row.P_N),
+    graduatesCount: count(row.P_N),
     unemploymentRisk: share(row.P_PROC_MIES_BEZR),
     relativeUnemploymentIndex: num(row.P_WWB),
     avgJobSearchTimeMonths: num(row.P_CZAS_PRACA),
     workingInFirstYearPct: share(row.P_CZY_PRACA_P1),
     workTimePercent: share(row.P_PROC_MIES_PRACA_P1),
-    medianSalary: num(row.P_ME_ZAR),
-    medianSalaryFirstYear: num(row.P_ME_ZAR_P1),
+    medianSalary: salary(row.P_ME_ZAR),
+    medianSalaryFirstYear: salary(row.P_ME_ZAR_P1),
     relativeWageIndex: num(row.P_WWZ),
-    salaryQ1: num(row.P_ZAR_Q1),
-    salaryQ2: num(row.P_ZAR_Q2),
-    salaryQ3: num(row.P_ZAR_Q3),
-    salaryQ4: num(row.P_ZAR_Q4),
+    salaryQ1: salary(row.P_ZAR_Q1),
+    salaryQ2: salary(row.P_ZAR_Q2),
+    salaryQ3: salary(row.P_ZAR_Q3),
+    salaryQ4: salary(row.P_ZAR_Q4),
     // Years after the diploma that ELA has observed so far; stops at the first gap.
-    medianSalaryByYear: series(row, 'P_ME_ZAR_P', num),
+    medianSalaryByYear: series(row, 'P_ME_ZAR_P', salary),
     unemploymentRiskByYear: series(row, 'P_PROC_MIES_BEZR_P', share),
     hadWorkExperiencePct: share(row.P_PROC_DOSW),
     hadStudyExperiencePct: share(row.P_PROC_STUDIA),
@@ -235,8 +248,8 @@ export function cohortFromRow(row: Record<string, string>): ElaCohort | null {
   if (!year) return null
   return {
     year,
-    enrolledCount: int(row.P_N),
-    dropoutsCount: int(row.P_N_DROPOUT),
+    enrolledCount: count(row.P_N),
+    dropoutsCount: count(row.P_N_DROPOUT),
     dropoutRate: share(row.P_PROC_DROPOUT),
     onTimeRate: share(row.P_TERM_DYP),
     completionRate: share(row.P_TERMP2_DYP),

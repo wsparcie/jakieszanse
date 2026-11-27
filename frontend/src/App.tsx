@@ -15,6 +15,7 @@ import SearchPage from './pages/Search'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
+import { Methodology, Privacy, Terms, Disclaimer, Cookies } from './pages/StaticPages'
 
 export default function App() {
   return (
@@ -35,6 +36,11 @@ export default function App() {
               <Route path="porownaj" element={<Compare />} />
               <Route path="doradca" element={<Advisor />} />
               <Route path="szukaj" element={<SearchPage />} />
+              <Route path="metodologia" element={<Methodology />} />
+              <Route path="prywatnosc" element={<Privacy />} />
+              <Route path="regulamin" element={<Terms />} />
+              <Route path="zastrzezenia" element={<Disclaimer />} />
+              <Route path="cookies" element={<Cookies />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
