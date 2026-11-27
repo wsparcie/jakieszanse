@@ -30,6 +30,12 @@ export default defineConfig({
         target: 'http://localhost:3000',
         changeOrigin: true,
       },
+      // Match production nginx, which serves the sitemap from the backend.
+      '/sitemap.xml': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: () => '/api/v1/sitemap.xml',
+      },
     },
   },
   // `vite preview` serves the production build; proxy the API so it can be checked locally.
@@ -39,6 +45,11 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:3000',
         changeOrigin: true,
+      },
+      '/sitemap.xml': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: () => '/api/v1/sitemap.xml',
       },
     },
   },
