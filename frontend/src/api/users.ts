@@ -12,4 +12,7 @@ export const usersApi = {
   saveMaturaScore: (score: { subject: string; level: MaturaLevel; score: number; year: number }) =>
     client.post('/users/me/matura-scores', score),
   deleteMaturaScore: (id: number) => client.delete(`/users/me/matura-scores/${id}`),
+
+  exportData: () => client.get<Profile>('/users/me/export').then((r) => r.data),
+  deleteAccount: () => client.delete('/users/me').then((r) => r.data),
 }

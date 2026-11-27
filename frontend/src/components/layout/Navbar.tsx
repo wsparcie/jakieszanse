@@ -35,7 +35,13 @@ export default function Navbar() {
       <div className="flex shrink-0 items-center gap-2">
         {isAuthenticated ? (
           <>
-            <span className="hidden text-sm font-semibold text-navy-800 md:block">{user?.name ?? user?.email}</span>
+            <Link
+              to="/konto"
+              className="hidden text-sm font-semibold text-navy-800 hover:text-tomato-600 md:block"
+              title="Moje konto"
+            >
+              {user?.name ?? user?.email}
+            </Link>
             <button type="button" onClick={logout} className="btn-ghost px-3" title="Wyloguj się">
               <LogOut className="h-4 w-4" />
               <span className="sr-only">Wyloguj się</span>
