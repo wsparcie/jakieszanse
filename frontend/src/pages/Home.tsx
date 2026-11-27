@@ -54,6 +54,8 @@ export default function Home() {
 
       <HowItWorks />
 
+      <Screenshot />
+
       {/* Statystyki */}
       {overview && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
@@ -121,6 +123,33 @@ export default function Home() {
         </Section>
       )}
     </div>
+  )
+}
+
+function Screenshot() {
+  return (
+    <Section
+      title="Zobacz, jak to wygląda"
+      action={
+        <Link to="/kierunki/informatyka-inzynierska" className="link text-sm">
+          Otwórz przykład
+        </Link>
+      }
+    >
+      <figure>
+        <img
+          src="/demo.png"
+          alt="Przykładowy widok kierunku Informatyka: zarobki i zatrudnienie absolwentów z wykresami"
+          width={1280}
+          height={860}
+          loading="lazy"
+          className="w-full rounded-2xl border-2 border-navy-800/15 shadow-retro"
+        />
+        <figcaption className="mt-2 text-xs text-steel-600">
+          Kierunek Informatyka — mediana zarobków, ryzyko bezrobocia i wykresy (dane ELA).
+        </figcaption>
+      </figure>
+    </Section>
   )
 }
 
