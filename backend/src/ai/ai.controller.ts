@@ -1,7 +1,7 @@
 import { Controller, Post, Body, UseGuards, Request } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'
-import { AiService } from './ai.service'
+import { AiService, AI_DISCLAIMER } from './ai.service'
 import { ChatDto, CompareDto, GuideDto } from './dto/ai.dto'
 
 // Every call costs Gemini quota: signed-in users only, and a low rate limit.
@@ -15,16 +15,20 @@ export class AiController {
   getStudyGuide(@Request() req: any, @Body() body: GuideDto) {
     return this.aiService
       .getStudyGuide({ ...body, userId: req.user.userId })
-      .then((text) => ({ text }))
+      .then((text) => ({ text, disclaimer: AI_DISCLAIMER }))
   }
 
   @Post('compare')
-  compareFields(@Body() body: CompareDto) {
-    return this.aiService.compareFields(body.fieldSlugs).then((text) => ({ text }))
+  compareFields(@Request() req: any, @Body() body: CompareDto) {
+    return this.aiService
+      .compareFields(body.fieldSlugs, req.user.userId)
+      .then((text) => ({ text, disclaimer: AI_DISCLAIMER }))
   }
 
   @Post('chat')
-  chat(@Body() body: ChatDto) {
-    return this.aiService.chat(body.messages).then((text) => ({ text }))
+  chat(@Request() req: any, @Body() body: ChatDto) {
+    return this.aiService
+      .chat(body.messages, req.user.userId)
+      .then((text) => ({ text, disclaimer: AI_DISCLAIMER }))
   }
 }
