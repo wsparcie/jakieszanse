@@ -1,6 +1,12 @@
 import client from './client'
 import { MaturaStats, MaturaScore, ProgramMatch } from '../types'
 
+export interface MaturaMatches {
+  matches: ProgramMatch[]
+  considered: number
+  totalActive: number
+}
+
 export const maturaApi = {
   getYears: () => client.get<number[]>('/matura/stats/years').then((r) => r.data),
 
@@ -11,5 +17,5 @@ export const maturaApi = {
     client.get<MaturaStats[]>('/matura/stats/subject', { params: { name: subject } }).then((r) => r.data),
 
   calculate: (scores: MaturaScore[]) =>
-    client.post<ProgramMatch[]>('/matura/calculate', { scores }).then((r) => r.data),
+    client.post<MaturaMatches>('/matura/calculate', { scores }).then((r) => r.data),
 }
