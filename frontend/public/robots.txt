@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /doradca
+
+Sitemap: https://jakieszanse.pl/sitemap.xml

@@ -26,6 +26,7 @@ async function main() {
         passwordHash: adminHash,
         name: 'Administrator',
         role: 'ADMIN',
+        emailVerifiedAt: new Date(),
       },
     })
   } else {

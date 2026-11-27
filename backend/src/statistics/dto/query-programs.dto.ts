@@ -1,4 +1,4 @@
-import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator'
+import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator'
 import { Type } from 'class-transformer'
 import { StudyLevel, StudyMode } from '@prisma/client'
 
@@ -35,6 +35,25 @@ export class QueryProgramsDto {
   @IsString()
   @MaxLength(40)
   voivodeship?: string
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  city?: string
+
+  /** Only programmes whose recorded matura requirements include this subject. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  subject?: string
+
+  /** Only programmes whose latest recorded threshold is at most this many points (sample data). */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  maxThreshold?: number
 
   /** Hide programmes with fewer graduates in their latest year (small groups are noisy). */
   @IsOptional()

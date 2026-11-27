@@ -7,12 +7,13 @@ import { usersApi } from '../api/users'
 import { MaturaDistributionChart } from '../components/charts/MaturaChart'
 import { MultiTrendChart } from '../components/charts/TrendChart'
 import { ChanceBadge, SampleBadge } from '../components/ui/Badge'
-import { PageHeader, Section, StatCard } from '../components/ui/Card'
+import { DataSource, PageHeader, Section, StatCard } from '../components/ui/Card'
 import { Empty, ErrorMessage, PageLoader } from '../components/ui/LoadingSpinner'
 import { useAuth } from '../context/AuthContext'
 import { useProfile } from '../hooks/useProfile'
 import { MODE_LABELS, num } from '../lib/format'
 import type { MaturaLevel, MaturaStats, ProgramMatch } from '../types'
+import { useMeta } from '../hooks/useMeta'
 
 const SUBJECTS = [
   'Język polski',
@@ -36,6 +37,10 @@ interface ScoreEntry {
 }
 
 export default function Matura() {
+  useMeta(
+    'Matura – wyniki, centyle i kalkulator szans | JakieSzanse',
+    'Wyniki matur, centyle i kalkulator szans na dostanie się na studia.',
+  )
   const [tab, setTab] = useState<'stats' | 'calculator'>('stats')
   return (
     <div className="space-y-6">
@@ -117,6 +122,7 @@ function Results() {
               </div>
               <p className="stat-label mb-2">Centyle: tyle procent punktów ma najwyżej dana część zdających</p>
               <MaturaDistributionChart stat={stat} />
+              <DataSource sample />
             </Section>
           ))}
         </div>
@@ -129,6 +135,7 @@ function Results() {
             series={series}
             format={(v) => `${num(v)}%`}
           />
+          <DataSource sample years={years} />
         </Section>
       )}
     </div>
@@ -275,6 +282,9 @@ function Matches({ matches }: { matches: ProgramMatch[] }) {
                       {m.fieldName}
                     </Link>
                     <div className="text-xs text-steel-600">{MODE_LABELS[m.mode] ?? m.mode}</div>
+                    <Link to={`/program/${m.programId}`} className="link text-xs">
+                      Szczegóły programu
+                    </Link>
                   </td>
                   <td>
                     <Link to={`/uczelnie/${m.universitySlug}`} className="text-navy-800 hover:text-tomato-600">
