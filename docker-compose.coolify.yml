@@ -78,6 +78,9 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_FROM: ${SMTP_FROM:-jakieszanse <no-reply@jakieszanse.pl>}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
+      # Real news feed (RSS/Atom URLs). Empty = sample news stays, labelled as sample.
+      NEWS_FEEDS: ${NEWS_FEEDS:-}
+      NEWS_AUTO_IMPORT: ${NEWS_AUTO_IMPORT:-false}
       ELA_AUTO_IMPORT: 'true'
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
     depends_on:

@@ -220,7 +220,8 @@ model News {
   title        String
   content      String
   source       String?
-  sourceUrl    String?
+  // Canonical link of the original item; used to de-duplicate imported feeds.
+  sourceUrl    String?     @unique
   imageUrl     String?
   publishedAt  DateTime    @default(now())
   isActive     Boolean     @default(true)
