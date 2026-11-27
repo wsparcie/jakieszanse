@@ -10,8 +10,13 @@ import { EventList, NewsList } from '../components/updates/Updates'
 import { useAuth } from '../context/AuthContext'
 import { useProfile } from '../hooks/useProfile'
 import { num, pln, pct } from '../lib/format'
+import { useMeta } from '../hooks/useMeta'
 
 export default function Home() {
+  useMeta(
+    'JakieSzanse – kierunki studiów z danymi ELA i kalkulatorem maturalnym',
+    'Wybierz kierunek studiów: zarobki i zatrudnienie absolwentów, ukończenie studiów, uczelnie i kalkulator maturalny.',
+  )
   const { user } = useAuth()
   const { data: overview } = useQuery({ queryKey: ['statistics-overview'], queryFn: statisticsApi.getOverview })
   const { data: topSalary } = useQuery({
