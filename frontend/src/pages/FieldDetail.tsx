@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft, Sparkles } from 'lucide-react'
 import { useFieldOfStudy, useFieldTrends } from '../hooks/useFieldsOfStudy'
 import { PageLoader, ErrorMessage } from '../components/ui/LoadingSpinner'
-import { Delta, PageHeader, Section, StatCard } from '../components/ui/Card'
+import { DataSource, Delta, PageHeader, Section, StatCard } from '../components/ui/Card'
 import { LevelBadge, Badge } from '../components/ui/Badge'
 import { SaveButton } from '../components/ui/Actions'
 import { ProgramTable } from '../components/program/ProgramTable'
@@ -154,6 +154,7 @@ function AfterStudies({ years }: { years: FieldTrendYear[] }) {
           </div>
         )}
       </div>
+      <DataSource years={years.map((y) => y.year)} />
     </section>
   )
 }

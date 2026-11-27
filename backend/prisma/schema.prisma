@@ -34,6 +34,10 @@ model University {
   savedByUsers  SavedUniversity[]
   studentOrgs   StudentOrganization[]
   programs      UniversityProgram[]
+
+  @@index([voivodeship])
+  @@index([city])
+  @@index([isActive])
 }
 
 model FieldOfStudy {
@@ -49,6 +53,9 @@ model FieldOfStudy {
   updatedAt    DateTime            @updatedAt
   savedByUsers SavedField[]
   programs     UniversityProgram[]
+
+  @@index([level])
+  @@index([name])
 }
 
 model UniversityProgram {
@@ -77,6 +84,8 @@ model UniversityProgram {
   @@unique([elaId, mode])
   @@index([universityId])
   @@index([fieldId])
+  @@index([mode])
+  @@index([isActive])
 }
 
 model ProgramYearlyStats {
@@ -97,6 +106,7 @@ model ProgramYearlyStats {
 
   @@unique([programId, year])
   @@index([programId])
+  @@index([year])
 }
 
 model EmploymentStats {
@@ -130,6 +140,7 @@ model EmploymentStats {
 
   @@unique([programId, year])
   @@index([programId])
+  @@index([year])
 }
 
 model MaturaStats {

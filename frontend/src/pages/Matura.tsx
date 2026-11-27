@@ -7,7 +7,7 @@ import { usersApi } from '../api/users'
 import { MaturaDistributionChart } from '../components/charts/MaturaChart'
 import { MultiTrendChart } from '../components/charts/TrendChart'
 import { ChanceBadge, SampleBadge } from '../components/ui/Badge'
-import { PageHeader, Section, StatCard } from '../components/ui/Card'
+import { DataSource, PageHeader, Section, StatCard } from '../components/ui/Card'
 import { Empty, ErrorMessage, PageLoader } from '../components/ui/LoadingSpinner'
 import { useAuth } from '../context/AuthContext'
 import { useProfile } from '../hooks/useProfile'
@@ -117,6 +117,7 @@ function Results() {
               </div>
               <p className="stat-label mb-2">Centyle: tyle procent punktów ma najwyżej dana część zdających</p>
               <MaturaDistributionChart stat={stat} />
+              <DataSource sample />
             </Section>
           ))}
         </div>
@@ -129,6 +130,7 @@ function Results() {
             series={series}
             format={(v) => `${num(v)}%`}
           />
+          <DataSource sample years={years} />
         </Section>
       )}
     </div>

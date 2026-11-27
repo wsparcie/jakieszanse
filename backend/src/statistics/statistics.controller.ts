@@ -14,6 +14,11 @@ export class StatisticsController {
     return this.statisticsService.getOverview()
   }
 
+  @Get('coverage')
+  getCoverage() {
+    return this.statisticsService.getCoverage()
+  }
+
   @Get('programs')
   getPrograms(@Query() query: QueryProgramsDto) {
     return this.statisticsService.getPrograms(query)
