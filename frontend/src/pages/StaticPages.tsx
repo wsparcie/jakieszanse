@@ -36,6 +36,12 @@ export function Methodology() {
           studenckie i wyniki matur są <strong>danymi przykładowymi</strong> — ELA ich nie publikuje. Oznaczamy je w
           interfejsie.
         </p>
+        <p>
+          Dane źródłowe ELA pobieramy z sekcji „Strefa eksperta” (ela.nauka.gov.pl), a rejestr uczelni z RAD-on
+          (radon.nauka.gov.pl). Obie instytucje publikują dane publiczne; przed dalszą redystrybucją sprawdzamy warunki
+          licencji u wydawcy (m.in. na dane.gov.pl). Podajemy źródło i rok danych przy każdym wykresie. Szczegóły i
+          linki zebraliśmy w pliku <code>docs/DATA_SOURCES.md</code> w repozytorium.
+        </p>
       </Section>
 
       <Section title="Wskaźnik ukończenia studiów (szansa na dyplom)">
