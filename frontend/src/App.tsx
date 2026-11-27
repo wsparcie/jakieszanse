@@ -15,6 +15,8 @@ import Advisor from './pages/Advisor'
 import SearchPage from './pages/Search'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import VerifyEmail from './pages/VerifyEmail'
+import ResetPassword from './pages/ResetPassword'
 import NotFound from './pages/NotFound'
 import { Methodology, Privacy, Terms, Disclaimer, Cookies } from './pages/StaticPages'
 
@@ -26,6 +28,8 @@ export default function App() {
           <Routes>
             <Route path="login" element={<Login />} />
             <Route path="rejestracja" element={<Register />} />
+            <Route path="verify-email" element={<VerifyEmail />} />
+            <Route path="reset-password" element={<ResetPassword />} />
             <Route path="/" element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="uczelnie" element={<Universities />} />
