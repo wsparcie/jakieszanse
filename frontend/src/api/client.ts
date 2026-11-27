@@ -17,10 +17,13 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    const url: string = error.config?.url ?? ''
+    const isAuthCall = url.startsWith('/auth/')
+    if (status === 401 && !isAuthCall) {
       localStorage.removeItem('access_token')
       localStorage.removeItem('user')
-      window.location.href = '/login'
+      if (window.location.pathname !== '/login') window.location.href = '/login'
     }
     return Promise.reject(error)
   },
