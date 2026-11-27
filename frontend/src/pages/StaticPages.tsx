@@ -38,9 +38,9 @@ export function Methodology() {
         </p>
         <p>
           Dane źródłowe ELA pobieramy z sekcji „Strefa eksperta” (ela.nauka.gov.pl), a rejestr uczelni z RAD-on
-          (radon.nauka.gov.pl). Obie instytucje publikują dane publiczne; przed dalszą redystrybucją sprawdzamy warunki
-          licencji u wydawcy (m.in. na dane.gov.pl). Podajemy źródło i rok danych przy każdym wykresie. Szczegóły i
-          linki zebraliśmy w pliku <code>docs/DATA_SOURCES.md</code> w repozytorium.
+          (radon.nauka.gov.pl). MNiSW publikuje te zbiory na dane.gov.pl na licencji <strong>CC0 1.0</strong> (domena
+          publiczna, bez wymogu atrybucji) — mimo to zawsze podajemy źródło i rok danych przy każdym wykresie.
+          Szczegóły i linki: <code>docs/DATA_SOURCES.md</code> w repozytorium.
         </p>
       </Section>
 
