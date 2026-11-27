@@ -424,7 +424,7 @@ export class ElaImporter {
 
 const DETAILS = ['unitName', 'profile', 'domain', 'semesters', 'specialization'] as const
 
-function remember(
+export function remember(
   programs: Map<string, ElaProgram>,
   latestYear: Map<string, number>,
   program: ElaProgram,
@@ -443,7 +443,7 @@ function remember(
   return key
 }
 
-function addYear<T extends { year: number }>(
+export function addYear<T extends { year: number }>(
   target: Map<string, T[]>,
   key: string,
   stats: T,
