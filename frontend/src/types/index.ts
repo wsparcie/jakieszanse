@@ -169,6 +169,7 @@ export interface ProgramRow {
   cohortYear: number | null
   completionRate: number | null
   dropoutRate: number | null
+  pointThreshold: number | null
 }
 
 export interface UniversityRow {

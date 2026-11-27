@@ -8,7 +8,7 @@ import { CompareToggle } from '../components/ui/Actions'
 import { UniTypeBadge } from '../components/ui/Badge'
 import { Empty, LoadingSpinner, PageLoader } from '../components/ui/LoadingSpinner'
 import { Pager } from '../components/ui/Pager'
-import { useVoivodeships } from '../hooks/useUniversities'
+import { useCities, useVoivodeships } from '../hooks/useUniversities'
 import type { ProgramRow } from '../types'
 import { LEVEL_LABELS, MODE_LABELS, months, num, pct, pln } from '../lib/format'
 import { useMeta } from '../hooks/useMeta'
@@ -93,10 +93,24 @@ const COLUMNS: { key: string; label: string; render: (r: ProgramRow) => React.Re
   { key: 'dropoutRate', label: 'Rezygnacje', render: (r) => pct(r.dropoutRate, 0), sortable: true },
 ]
 
+// Common matura subjects used in programme requirements (sample data). Matched loosely.
+const MATURA_SUBJECTS = [
+  'matematyka',
+  'fizyka',
+  'informatyka',
+  'biologia',
+  'chemia',
+  'język polski',
+  'język angielski',
+  'historia',
+  'wiedza o społeczeństwie',
+]
+
 function ProgramsTable() {
   const [query, setQuery] = useState<ProgramQuery>({ sort: 'medianSalary', order: 'desc', minGraduates: 10, page: 1, limit: 25 })
   const [search, setSearch] = useState('')
   const { data: voivodeships } = useVoivodeships()
+  const { data: cities } = useCities()
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ['programs-table', query],
     queryFn: () => statisticsApi.getPrograms(query),
@@ -152,6 +166,43 @@ function ProgramsTable() {
             </option>
           ))}
         </select>
+        <select
+          aria-label="Miasto"
+          value={query.city ?? ''}
+          onChange={(e) => set({ city: e.target.value || undefined })}
+          className="select w-auto"
+        >
+          <option value="">Każde miasto</option>
+          {cities?.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Przedmiot maturalny"
+          value={query.subject ?? ''}
+          onChange={(e) => set({ subject: e.target.value || undefined })}
+          className="select w-auto"
+        >
+          <option value="">Każdy przedmiot</option>
+          {MATURA_SUBJECTS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <input
+          type="number"
+          aria-label="Próg punktowy (maks.)"
+          title="Próg punktowy to dane przykładowe — ELA go nie publikuje"
+          placeholder="Próg ≤ pkt"
+          min={0}
+          max={100}
+          value={query.maxThreshold ?? ''}
+          onChange={(e) => set({ maxThreshold: e.target.value === '' ? undefined : Number(e.target.value) })}
+          className="input w-32"
+        />
         <select
           aria-label="Najmniej absolwentów"
           value={query.minGraduates ?? 0}
