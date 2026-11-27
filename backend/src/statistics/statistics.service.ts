@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import { PrismaService } from '../prisma/prisma.service'
 import { ProgramSort, QueryProgramsDto } from './dto/query-programs.dto'
+import { TtlCache } from '../common/ttl-cache'
 
 /** One programme with its latest graduate outcomes and its latest cohort with a completion rate. */
 export interface ProgramRow {
@@ -46,84 +47,132 @@ const RANKING_MIN_GRADUATES = 30
 
 @Injectable()
 export class StatisticsService {
+  // ELA publishes about once a year, so aggregates are safe to cache for a few minutes.
+  private readonly cache = new TtlCache(10 * 60 * 1000)
+
   constructor(private prisma: PrismaService) {}
 
   async getOverview() {
-    const [universities, fieldsOfStudy, programs, latest] = await Promise.all([
-      this.prisma.university.count({
-        where: { isActive: true, programs: { some: { isActive: true } } },
-      }),
-      this.prisma.fieldOfStudy.count({
-        where: { isActive: true, programs: { some: { isActive: true } } },
-      }),
-      this.prisma.universityProgram.count({ where: { isActive: true } }),
-      this.prisma.employmentStats.aggregate({ _max: { year: true } }),
-    ])
-    const year = latest._max.year
-    const lastYear = year
-      ? await this.prisma.employmentStats.aggregate({
-          where: { year },
-          _sum: { graduatesCount: true },
-          _avg: { medianSalary: true },
-        })
-      : null
+    return this.cache.wrap('overview', async () => {
+      const [universities, fieldsOfStudy, programs, latest] = await Promise.all([
+        this.prisma.university.count({
+          where: { isActive: true, programs: { some: { isActive: true } } },
+        }),
+        this.prisma.fieldOfStudy.count({
+          where: { isActive: true, programs: { some: { isActive: true } } },
+        }),
+        this.prisma.universityProgram.count({ where: { isActive: true } }),
+        this.prisma.employmentStats.aggregate({ _max: { year: true } }),
+      ])
+      const year = latest._max.year
+      const lastYear = year
+        ? await this.prisma.employmentStats.aggregate({
+            where: { year },
+            _sum: { graduatesCount: true },
+            _avg: { medianSalary: true },
+          })
+        : null
 
-    return {
-      universities,
-      fieldsOfStudy,
-      programs,
-      latestGraduationYear: year,
-      graduatesInLatestYear: lastYear?._sum.graduatesCount ?? null,
-      avgMedianSalary: lastYear?._avg.medianSalary ?? null,
-    }
+      return {
+        universities,
+        fieldsOfStudy,
+        programs,
+        latestGraduationYear: year,
+        graduatesInLatestYear: lastYear?._sum.graduatesCount ?? null,
+        avgMedianSalary: lastYear?._avg.medianSalary ?? null,
+      }
+    })
+  }
+
+  /**
+   * Honest coverage: which graduation and admission years have data, and how much of the
+   * catalogue actually has outcomes. Students should see where the gaps are.
+   */
+  async getCoverage() {
+    return this.cache.wrap('coverage', async () => {
+      const [graduation, admissions, activePrograms, withOutcomes, universities, universitiesWithOutcomes] =
+        await Promise.all([
+          this.prisma.$queryRaw<{ year: number; programs: number; graduates: number }[]>`
+            SELECT year, count(DISTINCT "programId")::int AS programs, sum("graduatesCount")::int AS graduates
+            FROM "EmploymentStats" GROUP BY year ORDER BY year DESC`,
+          this.prisma.$queryRaw<{ year: number; programs: number; students: number }[]>`
+            SELECT year, count(DISTINCT "programId")::int AS programs, sum("enrolledCount")::int AS students
+            FROM "ProgramYearlyStats" GROUP BY year ORDER BY year DESC`,
+          this.prisma.universityProgram.count({ where: { isActive: true } }),
+          this.prisma.$queryRaw<{ count: number }[]>`
+            SELECT count(DISTINCT p.id)::int AS count
+            FROM "UniversityProgram" p
+            JOIN "EmploymentStats" e ON e."programId" = p.id
+            WHERE p."isActive"`,
+          this.prisma.university.count({ where: { isActive: true, programs: { some: { isActive: true } } } }),
+          this.prisma.$queryRaw<{ count: number }[]>`
+            SELECT count(DISTINCT u.id)::int AS count
+            FROM "University" u
+            JOIN "UniversityProgram" p ON p."universityId" = u.id AND p."isActive"
+            JOIN "EmploymentStats" e ON e."programId" = p.id`,
+        ])
+
+      return {
+        source: 'ELA (Ekonomiczne Losy Absolwentów), MNiSW',
+        asOf: graduation[0]?.year ?? null,
+        graduationYears: graduation,
+        admissionYears: admissions,
+        programs: { active: activePrograms, withOutcomes: withOutcomes[0]?.count ?? 0 },
+        universities: { active: universities, withOutcomes: universitiesWithOutcomes[0]?.count ?? 0 },
+      }
+    })
   }
 
   async getTopUniversitiesByResearch(limit = 10) {
-    return this.prisma.university.findMany({
-      where: { isActive: true },
-      orderBy: { researchCount: 'desc' },
-      take: limit,
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        shortName: true,
-        city: true,
-        researchCount: true,
-        patentCount: true,
-      },
-    })
+    return this.cache.wrap(`research:${limit}`, () =>
+      this.prisma.university.findMany({
+        where: { isActive: true },
+        orderBy: { researchCount: 'desc' },
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          shortName: true,
+          city: true,
+          researchCount: true,
+          patentCount: true,
+        },
+      }),
+    )
   }
 
   async getTopUniversitiesByEmployment(limit = 10) {
-    const stats = await this.prisma.employmentStats.groupBy({
-      by: ['programId'],
-      _avg: { medianSalary: true, unemploymentRisk: true },
-      orderBy: { _avg: { medianSalary: 'desc' } },
-      take: limit * 3,
-    })
+    return this.cache.wrap(`employment-top:${limit}`, async () => {
+      const stats = await this.prisma.employmentStats.groupBy({
+        by: ['programId'],
+        _avg: { medianSalary: true, unemploymentRisk: true },
+        orderBy: { _avg: { medianSalary: 'desc' } },
+        take: limit * 3,
+      })
 
-    const programIds = stats.map((s) => s.programId)
-    const programs = await this.prisma.universityProgram.findMany({
-      where: { id: { in: programIds } },
-      include: {
-        university: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-            shortName: true,
-            city: true,
+      const programIds = stats.map((s) => s.programId)
+      const programs = await this.prisma.universityProgram.findMany({
+        where: { id: { in: programIds } },
+        include: {
+          university: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              shortName: true,
+              city: true,
+            },
           },
+          fieldOfStudy: { select: { name: true, slug: true, level: true } },
         },
-        fieldOfStudy: { select: { name: true, slug: true, level: true } },
-      },
-    })
+      })
 
-    return programs.slice(0, limit).map((p) => ({
-      ...p,
-      avgStats: stats.find((s) => s.programId === p.id)?._avg,
-    }))
+      return programs.slice(0, limit).map((p) => ({
+        ...p,
+        avgStats: stats.find((s) => s.programId === p.id)?._avg,
+      }))
+    })
   }
 
   /**
@@ -195,54 +244,60 @@ export class StatisticsService {
 
   /** Graduates of the latest graduation year, best paid first. */
   async getSalaryRanking(limit = 20) {
-    return this.ranking('medianSalary', 'desc', limit)
+    return this.cache.wrap(`ranking:salary:${limit}`, () => this.ranking('medianSalary', 'desc', limit))
   }
 
   /** Graduates of the latest graduation year, lowest unemployment risk first. */
   async getEmploymentRanking(limit = 20) {
-    return this.ranking('unemploymentRisk', 'asc', limit)
+    return this.cache.wrap(`ranking:employment:${limit}`, () =>
+      this.ranking('unemploymentRisk', 'asc', limit),
+    )
   }
 
   /** Highest share of students finishing (within two years after the regular end). */
   async getCompletionRanking(limit = 20) {
-    const result = await this.getPrograms({
-      sort: 'completionRate',
-      order: 'desc',
-      limit,
-      minGraduates: RANKING_MIN_GRADUATES,
+    return this.cache.wrap(`ranking:completion:${limit}`, async () => {
+      const result = await this.getPrograms({
+        sort: 'completionRate',
+        order: 'desc',
+        limit,
+        minGraduates: RANKING_MIN_GRADUATES,
+      })
+      return result.data
     })
-    return result.data
   }
 
   /** Universities: running programmes, graduates and pay of the latest graduation year. */
   async getUniversityTable(limit = 50) {
-    const latest = await this.prisma.employmentStats.aggregate({ _max: { year: true } })
-    const year = latest._max.year ?? 0
-    return this.prisma.$queryRaw<
-      {
-        id: number
-        name: string
-        slug: string
-        city: string
-        type: string
-        programs: number
-        graduates: number | null
-        medianSalary: number | null
-        unemploymentRisk: number | null
-      }[]
-    >`
-      SELECT u.id, u.name, u.slug, u.city, u.type::text AS type,
-        count(DISTINCT p.id)::int AS programs,
-        sum(e."graduatesCount")::int AS graduates,
-        round((sum(e."medianSalary" * e."graduatesCount") / nullif(sum(e."graduatesCount") FILTER (WHERE e."medianSalary" IS NOT NULL), 0))::numeric, 0)::float AS "medianSalary",
-        (sum(e."unemploymentRisk" * e."graduatesCount") / nullif(sum(e."graduatesCount") FILTER (WHERE e."unemploymentRisk" IS NOT NULL), 0))::float AS "unemploymentRisk"
-      FROM "University" u
-      JOIN "UniversityProgram" p ON p."universityId" = u.id AND p."isActive"
-      LEFT JOIN "EmploymentStats" e ON e."programId" = p.id AND e.year = ${year}
-      GROUP BY u.id
-      HAVING sum(e."graduatesCount") >= ${RANKING_MIN_GRADUATES * 10}
-      ORDER BY graduates DESC NULLS LAST
-      LIMIT ${limit}`
+    return this.cache.wrap(`university-table:${limit}`, async () => {
+      const latest = await this.prisma.employmentStats.aggregate({ _max: { year: true } })
+      const year = latest._max.year ?? 0
+      return this.prisma.$queryRaw<
+        {
+          id: number
+          name: string
+          slug: string
+          city: string
+          type: string
+          programs: number
+          graduates: number | null
+          medianSalary: number | null
+          unemploymentRisk: number | null
+        }[]
+      >`
+        SELECT u.id, u.name, u.slug, u.city, u.type::text AS type,
+          count(DISTINCT p.id)::int AS programs,
+          sum(e."graduatesCount")::int AS graduates,
+          round((sum(e."medianSalary" * e."graduatesCount") / nullif(sum(e."graduatesCount") FILTER (WHERE e."medianSalary" IS NOT NULL), 0))::numeric, 0)::float AS "medianSalary",
+          (sum(e."unemploymentRisk" * e."graduatesCount") / nullif(sum(e."graduatesCount") FILTER (WHERE e."unemploymentRisk" IS NOT NULL), 0))::float AS "unemploymentRisk"
+        FROM "University" u
+        JOIN "UniversityProgram" p ON p."universityId" = u.id AND p."isActive"
+        LEFT JOIN "EmploymentStats" e ON e."programId" = p.id AND e.year = ${year}
+        GROUP BY u.id
+        HAVING sum(e."graduatesCount") >= ${RANKING_MIN_GRADUATES * 10}
+        ORDER BY graduates DESC NULLS LAST
+        LIMIT ${limit}`
+    })
   }
 
   async comparePrograms(programIds: number[]) {
