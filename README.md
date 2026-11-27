@@ -173,7 +173,9 @@ Migrations: `pnpm prisma:migrate:deploy`, dane demo: `pnpm prisma:seed`, import 
 - **Wdrożenie i ekspozycja**: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — trasa tunelu, reguły firewalla,
   CORS/Access, backup, smoke test i pentest.
 - **Monitoring**: [`monitoring/prometheus`](monitoring/prometheus) — metryki HTTP, AI i świeżości importu
-  ELA oraz alerty (5xx, błędy AI, przestarzały import, zewnętrzna sonda).
+  ELA oraz alerty (5xx, błędy AI, przestarzały import, zewnętrzna sonda). `docker compose up` uruchamia też
+  Alertmanager (`:9093`), blackbox-exporter (`:9115`) i Mailpit (`:8025`, podgląd maili) — Alertmanager wysyła
+  alerty na Mailpit w środowisku lokalnym.
 - **SEO**: dynamiczny `/sitemap.xml` (kierunki i uczelnie), `robots.txt`, tytuły i opisy stron.
 - **Mobile/PWA**: strona ma manifest (instalacja jako aplikacja webowa); osobna aplikacja mobilna jest
   w planach.
