@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom'
 import { ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { useUniversity } from '../hooks/useUniversities'
+import { useMeta } from '../hooks/useMeta'
 import { PageLoader, ErrorMessage, Empty } from '../components/ui/LoadingSpinner'
 import { PageHeader, Section, StatCard } from '../components/ui/Card'
 import { SampleBadge, UniTypeBadge } from '../components/ui/Badge'
@@ -13,6 +14,13 @@ import { date, num, plural, pln } from '../lib/format'
 export default function UniversityDetail() {
   const { slug } = useParams<{ slug: string }>()
   const { data: uni, isLoading, error } = useUniversity(slug!)
+
+  useMeta(
+    uni ? `${uni.name} – kierunki i statystyki absolwentów | JakieSzanse` : 'JakieSzanse – przewodnik po studiach',
+    uni
+      ? `${uni.name} (${uni.city}): kierunki studiów, zarobki i zatrudnienie absolwentów według ELA, terminy rekrutacji.`
+      : undefined,
+  )
 
   if (isLoading) return <PageLoader />
   if (error || !uni) return <ErrorMessage message="Nie znaleziono uczelni." />

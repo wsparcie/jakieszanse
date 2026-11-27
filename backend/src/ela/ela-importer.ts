@@ -37,6 +37,11 @@ export interface ElaImportSummary {
   employmentRows: number
   cohortRows: number
   mergedSamplePrograms: number
+  quality: {
+    malformedRows: number
+    duplicateRows: number
+    unmatchedPrograms: number
+  }
 }
 
 const SAMPLE_COLUMNS = ['pointThreshold', 'acceptanceLimit', 'applicantsCount', 'acceptanceRate'] as const
@@ -56,13 +61,18 @@ export class ElaImporter {
     const cohorts = new Map<string, ElaCohort[]>()
 
     let rows = 0
+    let malformed = 0
+    let duplicates = 0
     for await (const row of readCsv(await open(options.graduates ?? GRADUATES_CSV))) {
       rows++
       const program = programFromRow(row)
       const stats = employmentFromRow(row)
-      if (!program || !stats) continue
+      if (!program || !stats) {
+        malformed++
+        continue
+      }
       const key = remember(programs, latestYear, program, stats.year)
-      addYear(employment, key, stats, (s) => s.graduatesCount ?? 0)
+      duplicates += addYear(employment, key, stats, (s) => s.graduatesCount ?? 0)
     }
     this.log(`ELA graduates: ${rows} rows, ${programs.size} programmes`)
 
@@ -71,9 +81,12 @@ export class ElaImporter {
       rows++
       const program = programFromRow(row)
       const stats = cohortFromRow(row)
-      if (!program || !stats) continue
+      if (!program || !stats) {
+        malformed++
+        continue
+      }
       const key = remember(programs, latestYear, program, stats.year)
-      addYear(cohorts, key, stats, (s) => s.enrolledCount ?? 0)
+      duplicates += addYear(cohorts, key, stats, (s) => s.enrolledCount ?? 0)
     }
     this.log(`ELA students: ${rows} rows, ${programs.size} programmes in total`)
     if (programs.size === 0) throw new Error('No ELA programmes read; is the file format unchanged?')
@@ -92,7 +105,7 @@ export class ElaImporter {
 
     const newest = Math.max(...latestYear.values())
     const isActive = (key: string) => (latestYear.get(key) ?? 0) >= newest - 2
-    const programIds = await this.importPrograms(programs, universityIds, fieldIds, isActive)
+    const { ids: programIds, unmatched } = await this.importPrograms(programs, universityIds, fieldIds, isActive)
 
     const employmentRows = await this.importEmployment(employment, programIds)
     const cohortRows = await this.importCohorts(cohorts, programIds)
@@ -106,8 +119,15 @@ export class ElaImporter {
       employmentRows,
       cohortRows,
       mergedSamplePrograms: merged,
+      quality: { malformedRows: malformed, duplicateRows: duplicates, unmatchedPrograms: unmatched },
     }
     this.log(`ELA import done: ${JSON.stringify(summary)}`)
+    if (malformed || duplicates || unmatched) {
+      this.log(
+        `Data quality: ${malformed} malformed rows skipped, ${duplicates} duplicate rows collapsed, ` +
+          `${unmatched} programmes with no matching university or field`,
+      )
+    }
     return summary
   }
 
@@ -212,20 +232,30 @@ export class ElaImporter {
     fieldIds: Map<string, number>,
     isActive: (key: string) => boolean,
   ) {
-    const data = [...programs.entries()].map(([key, p]) => ({
-      key,
-      row: {
-        elaId: p.elaId,
-        mode: p.mode,
-        universityId: universityIds.get(p.universityElaId)!,
-        fieldId: fieldIds.get(fieldKey(p.name, p.level))!,
-        unitName: p.unitName,
-        profile: p.profile,
-        durationSemesters: p.semesters,
-        specializations: p.specialization ? [p.specialization] : [],
-        isActive: isActive(key),
-      },
-    }))
+    let unmatched = 0
+    const data = [...programs.entries()].map(([key, p]) => {
+      const universityId = universityIds.get(p.universityElaId)
+      const fieldId = fieldIds.get(fieldKey(p.name, p.level))
+      if (universityId === undefined || fieldId === undefined) {
+        unmatched++
+        this.log(`Unmatched programme ${key}: university=${p.universityElaId} field=${p.name}`)
+      }
+      return {
+        key,
+        row: {
+          elaId: p.elaId,
+          mode: p.mode,
+          universityId: universityId!,
+          fieldId: fieldId!,
+          unitName: p.unitName,
+          profile: p.profile,
+          durationSemesters: p.semesters,
+          specializations: p.specialization ? [p.specialization] : [],
+          isActive: isActive(key),
+        },
+      }
+    })
+    const valid = data.filter((p) => p.row.universityId !== undefined && p.row.fieldId !== undefined)
 
     const existing = new Set(
       (
@@ -235,11 +265,11 @@ export class ElaImporter {
         })
       ).map((p) => programKey({ elaId: p.elaId!, mode: p.mode })),
     )
-    const fresh = data.filter((p) => !existing.has(p.key))
+    const fresh = valid.filter((p) => !existing.has(p.key))
     for (let i = 0; i < fresh.length; i += BATCH) {
       await this.prisma.universityProgram.createMany({ data: fresh.slice(i, i + BATCH).map((p) => p.row) })
     }
-    const known = data.filter((p) => existing.has(p.key))
+    const known = valid.filter((p) => existing.has(p.key))
     for (let i = 0; i < known.length; i += 200) {
       await this.prisma.$transaction(
         known.slice(i, i + 200).map(({ row: { elaId, mode, ...rest } }) =>
@@ -255,8 +285,8 @@ export class ElaImporter {
     })) {
       ids.set(programKey({ elaId: p.elaId!, mode: p.mode }), p.id)
     }
-    this.log(`Programmes: ${fresh.length} new, ${known.length} updated`)
-    return ids
+    this.log(`Programmes: ${fresh.length} new, ${known.length} updated, ${unmatched} unmatched`)
+    return { ids, unmatched }
   }
 
   private async importEmployment(
@@ -394,7 +424,7 @@ export class ElaImporter {
 
 const DETAILS = ['unitName', 'profile', 'domain', 'semesters', 'specialization'] as const
 
-function remember(
+export function remember(
   programs: Map<string, ElaProgram>,
   latestYear: Map<string, number>,
   program: ElaProgram,
@@ -413,7 +443,7 @@ function remember(
   return key
 }
 
-function addYear<T extends { year: number }>(
+export function addYear<T extends { year: number }>(
   target: Map<string, T[]>,
   key: string,
   stats: T,
@@ -421,9 +451,14 @@ function addYear<T extends { year: number }>(
 ) {
   const years = target.get(key) ?? []
   const i = years.findIndex((y) => y.year === stats.year)
-  if (i < 0) years.push(stats)
-  else if (weight(stats) > weight(years[i])) years[i] = stats
+  if (i < 0) {
+    years.push(stats)
+    target.set(key, years)
+    return 0
+  }
+  if (weight(stats) > weight(years[i])) years[i] = stats
   target.set(key, years)
+  return 1
 }
 
 async function open(source: string): Promise<Readable> {

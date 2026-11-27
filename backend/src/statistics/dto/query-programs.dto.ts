@@ -1,4 +1,4 @@
-import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator'
+import { IsEnum, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator'
 import { Type } from 'class-transformer'
 import { StudyLevel, StudyMode } from '@prisma/client'
 
@@ -35,6 +35,23 @@ export class QueryProgramsDto {
   @IsString()
   @MaxLength(40)
   voivodeship?: string
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  city?: string
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  subject?: string
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  maxThreshold?: number
 
   @IsOptional()
   @Type(() => Number)

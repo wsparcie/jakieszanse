@@ -7,6 +7,7 @@ import { PageLoader, ErrorMessage, Empty } from '../components/ui/LoadingSpinner
 import { UniTypeBadge } from '../components/ui/Badge'
 import { Pager } from '../components/ui/Pager'
 import { num } from '../lib/format'
+import { useMeta } from '../hooks/useMeta'
 
 const TYPES = [
   { value: '', label: 'Wszystkie typy' },
@@ -17,6 +18,7 @@ const TYPES = [
 ]
 
 export default function Universities() {
+  useMeta('Uczelnie w Polsce – kierunki i statystyki | JakieSzanse', 'Lista uczelni z kierunkami, zarobkami i zatrudnieniem absolwentów według ELA.')
   const [params] = useSearchParams()
   const [search, setSearch] = useState(params.get('search') ?? '')
   const [voivodeship, setVoivodeship] = useState('')

@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Sparkles, X } from 'lucide-react'
 import { statisticsApi } from '../api/statistics'
 import client from '../api/client'
-import { PageHeader, Section } from '../components/ui/Card'
+import { DataSource, PageHeader, Section } from '../components/ui/Card'
 import { SampleBadge } from '../components/ui/Badge'
 import { Empty, PageLoader } from '../components/ui/LoadingSpinner'
 import { MultiTrendChart } from '../components/charts/TrendChart'
@@ -167,9 +167,11 @@ function Trends({ programs }: { programs: UniversityProgram[] }) {
       <Section title="Mediana w 1. roku po dyplomie">
         <MultiTrendChart years={years} series={series((e) => e.medianSalaryFirstYear)} format={pln}
                   axisFormat={plnShort} />
+        <DataSource years={years} />
       </Section>
       <Section title="Ryzyko bezrobocia">
         <MultiTrendChart years={years} series={series((e) => e.unemploymentRisk)} format={(v) => pct(v)} />
+        <DataSource years={years} />
       </Section>
     </div>
   )
@@ -180,7 +182,9 @@ function AiComparison({ programs }: { programs: UniversityProgram[] }) {
   const slugs = [...new Set(programs.map((p) => p.fieldOfStudy?.slug).filter(Boolean))] as string[]
   const compare = useMutation({
     mutationFn: () =>
-      client.post<{ text: string }>('/ai/compare', { fieldSlugs: slugs }, { timeout: 60_000 }).then((r) => r.data.text),
+      client
+        .post<{ text: string; disclaimer: string }>('/ai/compare', { fieldSlugs: slugs }, { timeout: 60_000 })
+        .then((r) => [r.data.text, r.data.disclaimer].filter(Boolean).join('\n\n')),
   })
   if (slugs.length < 2) return null
 

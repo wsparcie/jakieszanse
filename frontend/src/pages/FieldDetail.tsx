@@ -2,8 +2,9 @@ import { useParams, Link } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { ArrowLeft, Sparkles } from 'lucide-react'
 import { useFieldOfStudy, useFieldTrends } from '../hooks/useFieldsOfStudy'
+import { useMeta } from '../hooks/useMeta'
 import { PageLoader, ErrorMessage } from '../components/ui/LoadingSpinner'
-import { Delta, PageHeader, Section, StatCard } from '../components/ui/Card'
+import { DataSource, Delta, PageHeader, Section, StatCard } from '../components/ui/Card'
 import { LevelBadge, Badge } from '../components/ui/Badge'
 import { SaveButton } from '../components/ui/Actions'
 import { ProgramTable } from '../components/program/ProgramTable'
@@ -19,6 +20,13 @@ export default function FieldDetail() {
   const { slug } = useParams<{ slug: string }>()
   const { data: field, isLoading, error } = useFieldOfStudy(slug!)
   const { data: trends } = useFieldTrends(slug!)
+
+  useMeta(
+    field ? `${field.name} – zarobki i zatrudnienie absolwentów | JakieSzanse` : 'JakieSzanse – przewodnik po studiach',
+    field
+      ? `Kierunek ${field.name}: zarobki, ryzyko bezrobocia i ukończenie studiów według ELA, uczelnie, które go prowadzą.`
+      : undefined,
+  )
 
   if (isLoading) return <PageLoader />
   if (error || !field) return <ErrorMessage message="Nie znaleziono kierunku." />
@@ -154,6 +162,7 @@ function AfterStudies({ years }: { years: FieldTrendYear[] }) {
           </div>
         )}
       </div>
+      <DataSource years={years.map((y) => y.year)} />
     </section>
   )
 }

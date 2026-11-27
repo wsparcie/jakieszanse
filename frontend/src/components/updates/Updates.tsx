@@ -14,11 +14,16 @@ export function NewsList({ query, showUniversity = true }: { query?: UpdatesQuer
   if (isLoading) return <LoadingSpinner className="py-6" />
   if (!data?.length) return <Empty>Brak aktualności.</Empty>
   return (
-    <ul className="space-y-3">
-      {data.map((item) => (
-        <NewsItem key={item.id} item={item} showUniversity={showUniversity} />
-      ))}
-    </ul>
+    <div className="space-y-3">
+      <p className="text-xs text-steel-600">
+        Treści przykładowe — prawdziwy kanał aktualności nie jest jeszcze podłączony.
+      </p>
+      <ul className="space-y-3">
+        {data.map((item) => (
+          <NewsItem key={item.id} item={item} showUniversity={showUniversity} />
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -50,11 +55,16 @@ export function EventList({ query, showUniversity = true }: { query?: UpdatesQue
   if (isLoading) return <LoadingSpinner className="py-6" />
   if (!data?.length) return <Empty>Brak nadchodzących wydarzeń.</Empty>
   return (
-    <ul className="space-y-3">
-      {data.map((ev) => (
-        <EventItem key={ev.id} ev={ev} showUniversity={showUniversity} />
-      ))}
-    </ul>
+    <div className="space-y-3">
+      <p className="text-xs text-steel-600">
+        Wydarzenia przykładowe — prawdziwy kanał wydarzeń nie jest jeszcze podłączony.
+      </p>
+      <ul className="space-y-3">
+        {data.map((ev) => (
+          <EventItem key={ev.id} ev={ev} showUniversity={showUniversity} />
+        ))}
+      </ul>
+    </div>
   )
 }
 

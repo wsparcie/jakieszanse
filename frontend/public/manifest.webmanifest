@@ -1,0 +1,19 @@
+{
+  "name": "JakieSzanse – przewodnik po studiach",
+  "short_name": "JakieSzanse",
+  "lang": "pl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf6ec",
+  "theme_color": "#1e2d45",
+  "description": "Wybierz kierunek studiów z danymi ELA: zarobki i zatrudnienie absolwentów, ukończenie studiów.",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

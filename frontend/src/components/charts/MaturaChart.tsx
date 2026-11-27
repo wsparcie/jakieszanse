@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { MaturaStats } from '../../types'
-import { AXIS, GRID, SERIES, TooltipCard } from './theme'
+import { AXIS, ChartEmpty, GRID, SERIES, TooltipCard } from './theme'
 
 export function MaturaDistributionChart({ stat }: { stat: MaturaStats }) {
   const data = [
@@ -10,6 +10,8 @@ export function MaturaDistributionChart({ stat }: { stat: MaturaStats }) {
     { label: '75%', value: stat.p75Score },
     { label: '90%', value: stat.p90Score },
   ].filter((d) => d.value !== null && d.value !== undefined)
+
+  if (data.length === 0) return <ChartEmpty height={208} />
 
   return (
     <div className="h-52">

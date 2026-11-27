@@ -106,3 +106,26 @@ export function Delta({ value, good }: { value: string | null; good: boolean | n
     </span>
   )
 }
+
+export function DataSource({
+  years,
+  source = 'ELA (Ekonomiczne Losy Absolwentów), MNiSW',
+  sample = false,
+}: {
+  years?: Array<number | null | undefined>
+  source?: string
+  sample?: boolean
+}) {
+  const valid = (years ?? []).filter((y): y is number => typeof y === 'number')
+  const latest = valid.length ? Math.max(...valid) : null
+  return (
+    <p className="mt-3 text-xs text-steel-600">
+      Źródło: {source}.
+      {sample
+        ? ' Dane przykładowe — ELA nie publikuje tych wartości.'
+        : latest
+          ? ` Dane za ${latest} r.`
+          : ' Brak danych dla tego zestawienia.'}
+    </p>
+  )
+}

@@ -2,10 +2,12 @@ import { parseCsvLine, readCsv } from './csv'
 import {
   change,
   cohortFromRow,
+  count,
   employmentFromRow,
   fieldSlug,
   num,
   programFromRow,
+  salary,
   share,
   slugify,
   uniqueSlug,
@@ -126,5 +128,23 @@ describe('ELA mapping', () => {
     expect(change(5500, 5000, true)).toBe(0.1)
     expect(change(0.03, 0.05, false)).toBe(-0.02)
     expect(change(null, 5000, true)).toBeNull()
+  })
+
+  it('rejects impossible values instead of storing them', () => {
+    expect(share('150')).toBeNull() // 150 % is not a share
+    expect(share('-2')).toBeNull()
+    expect(count('-5')).toBeNull() // negative people
+    expect(salary('-100')).toBeNull()
+    expect(salary('999999999')).toBeNull()
+    expect(employmentFromRow({ P_ROKDYP: '2020', P_N: '-3', P_ME_ZAR: '-1', P_PROC_MIES_BEZR: '999' })).toMatchObject({
+      year: 2020,
+      graduatesCount: null,
+      medianSalary: null,
+      unemploymentRisk: null,
+    })
+    expect(cohortFromRow({ P_ROK_OD: '2019', P_N: '-2', P_PROC_DROPOUT: '120' })).toMatchObject({
+      enrolledCount: null,
+      dropoutRate: null,
+    })
   })
 })

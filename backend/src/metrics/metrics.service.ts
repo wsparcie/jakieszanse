@@ -8,6 +8,9 @@ export class MetricsService implements OnModuleInit {
   readonly httpRequestDuration: client.Histogram<string>
   readonly activeConnections: client.Gauge<string>
   readonly dbQueryDuration: client.Histogram<string>
+  readonly aiRequestsTotal: client.Counter<string>
+  readonly elaImportLastSuccess: client.Gauge<string>
+  readonly elaImportRows: client.Gauge<string>
 
   constructor() {
     this.registry = new client.Registry()
@@ -39,6 +42,26 @@ export class MetricsService implements OnModuleInit {
       help: 'Duration of database queries in seconds',
       labelNames: ['operation', 'model'],
       buckets: [0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1],
+      registers: [this.registry],
+    })
+
+    this.aiRequestsTotal = new client.Counter({
+      name: 'jakieszanse_ai_requests_total',
+      help: 'AI requests by endpoint and outcome',
+      labelNames: ['endpoint', 'outcome'],
+      registers: [this.registry],
+    })
+
+    this.elaImportLastSuccess = new client.Gauge({
+      name: 'jakieszanse_ela_import_last_success_timestamp_seconds',
+      help: 'Unix time of the last successful ELA import',
+      registers: [this.registry],
+    })
+
+    this.elaImportRows = new client.Gauge({
+      name: 'jakieszanse_ela_import_rows',
+      help: 'Rows written by the last ELA import, by kind',
+      labelNames: ['kind'],
       registers: [this.registry],
     })
   }

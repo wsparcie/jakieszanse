@@ -8,9 +8,10 @@ import { CompareToggle } from '../components/ui/Actions'
 import { UniTypeBadge } from '../components/ui/Badge'
 import { Empty, LoadingSpinner, PageLoader } from '../components/ui/LoadingSpinner'
 import { Pager } from '../components/ui/Pager'
-import { useVoivodeships } from '../hooks/useUniversities'
+import { useCities, useVoivodeships } from '../hooks/useUniversities'
 import type { ProgramRow } from '../types'
 import { LEVEL_LABELS, MODE_LABELS, months, num, pct, pln } from '../lib/format'
+import { useMeta } from '../hooks/useMeta'
 
 const TABS = [
   { key: 'table', label: 'Tabela statystyczna' },
@@ -21,6 +22,10 @@ const TABS = [
 type TabKey = (typeof TABS)[number]['key']
 
 export default function Statistics() {
+  useMeta(
+    'Statystyki kierunków i uczelni | JakieSzanse',
+    'Tabela i rankingi kierunków studiów: zarobki, bezrobocie, ukończenie studiów według ELA.',
+  )
   const [params, setParams] = useSearchParams()
   const tab = (TABS.find((t) => t.key === params.get('widok'))?.key ?? 'table') as TabKey
 
@@ -44,9 +49,34 @@ export default function Statistics() {
           </button>
         ))}
       </div>
+      <CoverageNote />
       {tab === 'table' && <ProgramsTable />}
       {tab === 'rankings' && <Rankings />}
       {tab === 'universities' && <UniversitiesTable />}
+    </div>
+  )
+}
+
+function CoverageNote() {
+  const { data } = useQuery({ queryKey: ['coverage'], queryFn: statisticsApi.getCoverage })
+  if (!data) return null
+  const pctPrograms = data.programs.active
+    ? Math.round((data.programs.withOutcomes / data.programs.active) * 100)
+    : null
+  const pctUnis = data.universities.active
+    ? Math.round((data.universities.withOutcomes / data.universities.active) * 100)
+    : null
+  const years = data.graduationYears.map((y) => y.year)
+  const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '—'
+  return (
+    <div className="card-soft text-sm text-navy-800">
+      <p>
+        <strong>Pokrycie danych:</strong> {data.source}, roczniki {range}
+        {data.asOf ? ` (najnowszy ${data.asOf})` : ''}. Wyniki absolwentów ma {data.programs.withOutcomes} z{' '}
+        {data.programs.active} aktywnych programów ({pctPrograms ?? '—'}%) oraz {data.universities.withOutcomes} z{' '}
+        {data.universities.active} uczelni ({pctUnis ?? '—'}%). Gdzie danych brakuje, pokazujemy „brak danych” — to nie
+        jest zero.
+      </p>
     </div>
   )
 }
@@ -62,10 +92,23 @@ const COLUMNS: { key: string; label: string; render: (r: ProgramRow) => React.Re
   { key: 'dropoutRate', label: 'Rezygnacje', render: (r) => pct(r.dropoutRate, 0), sortable: true },
 ]
 
+const MATURA_SUBJECTS = [
+  'matematyka',
+  'fizyka',
+  'informatyka',
+  'biologia',
+  'chemia',
+  'język polski',
+  'język angielski',
+  'historia',
+  'wiedza o społeczeństwie',
+]
+
 function ProgramsTable() {
   const [query, setQuery] = useState<ProgramQuery>({ sort: 'medianSalary', order: 'desc', minGraduates: 10, page: 1, limit: 25 })
   const [search, setSearch] = useState('')
   const { data: voivodeships } = useVoivodeships()
+  const { data: cities } = useCities()
   const { data, isLoading, isFetching } = useQuery({
     queryKey: ['programs-table', query],
     queryFn: () => statisticsApi.getPrograms(query),
@@ -121,6 +164,43 @@ function ProgramsTable() {
             </option>
           ))}
         </select>
+        <select
+          aria-label="Miasto"
+          value={query.city ?? ''}
+          onChange={(e) => set({ city: e.target.value || undefined })}
+          className="select w-auto"
+        >
+          <option value="">Każde miasto</option>
+          {cities?.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Przedmiot maturalny"
+          value={query.subject ?? ''}
+          onChange={(e) => set({ subject: e.target.value || undefined })}
+          className="select w-auto"
+        >
+          <option value="">Każdy przedmiot</option>
+          {MATURA_SUBJECTS.map((s) => (
+            <option key={s} value={s}>
+              {s}
+            </option>
+          ))}
+        </select>
+        <input
+          type="number"
+          aria-label="Próg punktowy (maks.)"
+          title="Próg punktowy to dane przykładowe — ELA go nie publikuje"
+          placeholder="Próg ≤ pkt"
+          min={0}
+          max={100}
+          value={query.maxThreshold ?? ''}
+          onChange={(e) => set({ maxThreshold: e.target.value === '' ? undefined : Number(e.target.value) })}
+          className="input w-32"
+        />
         <select
           aria-label="Najmniej absolwentów"
           value={query.minGraduates ?? 0}

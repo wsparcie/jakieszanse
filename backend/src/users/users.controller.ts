@@ -52,4 +52,14 @@ export class UsersController {
   deleteMaturaScore(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
     return this.usersService.deleteMaturaScore(req.user.userId, id)
   }
+
+  @Get('me/export')
+  exportData(@Request() req: any) {
+    return this.usersService.findById(req.user.userId)
+  }
+
+  @Delete('me')
+  deleteAccount(@Request() req: any) {
+    return this.usersService.deleteAccount(req.user.userId)
+  }
 }

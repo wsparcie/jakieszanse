@@ -12,6 +12,9 @@ export interface ProgramQuery {
   level?: string
   mode?: string
   voivodeship?: string
+  city?: string
+  subject?: string
+  maxThreshold?: number
   minGraduates?: number
   sort?: string
   order?: 'asc' | 'desc'
@@ -19,8 +22,19 @@ export interface ProgramQuery {
   limit?: number
 }
 
+export interface Coverage {
+  source: string
+  asOf: number | null
+  graduationYears: { year: number; programs: number; graduates: number }[]
+  admissionYears: { year: number; programs: number; students: number }[]
+  programs: { active: number; withOutcomes: number }
+  universities: { active: number; withOutcomes: number }
+}
+
 export const statisticsApi = {
   getOverview: () => client.get<StatisticsOverview>('/statistics/overview').then((r) => r.data),
+
+  getCoverage: () => client.get<Coverage>('/statistics/coverage').then((r) => r.data),
 
   getPrograms: (params: ProgramQuery) =>
     client.get<PaginatedResponse<ProgramRow>>('/statistics/programs', { params }).then((r) => r.data),

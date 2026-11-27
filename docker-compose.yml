@@ -1,5 +1,8 @@
 version: "3.8"
 
+# Local development stack (Docker + Prometheus/Grafana). Production does NOT use this file:
+# it runs on Coolify with docker-compose.coolify.yml. See k8s/README.md for the unused k8s set.
+
 services:
   postgres:
     image: postgres:16-alpine

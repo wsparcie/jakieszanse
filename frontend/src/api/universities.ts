@@ -18,4 +18,6 @@ export const universitiesApi = {
     client.get<UniversityDetail>(`/universities/${encodeURIComponent(slug)}`).then((r) => r.data),
 
   getVoivodeships: () => client.get<string[]>('/universities/voivodeships').then((r) => r.data),
+
+  getCities: () => client.get<string[]>('/universities/cities').then((r) => r.data),
 }

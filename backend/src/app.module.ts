@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { APP_GUARD } from '@nestjs/core'
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 import { ConfigModule } from '@nestjs/config'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { ScheduleModule } from '@nestjs/schedule'
@@ -15,6 +15,8 @@ import { ElaModule } from './ela/ela.module'
 import { NewsModule } from './news/news.module'
 import { AiModule } from './ai/ai.module'
 import { MetricsModule } from './metrics/metrics.module'
+import { MetricsInterceptor } from './metrics/metrics.interceptor'
+import { SeoModule } from './seo/seo.module'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 
@@ -35,8 +37,13 @@ import { AppService } from './app.service'
     NewsModule,
     AiModule,
     MetricsModule,
+    SeoModule,
   ],
   controllers: [AppController],
-  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [
+    AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_INTERCEPTOR, useClass: MetricsInterceptor },
+  ],
 })
 export class AppModule {}
