@@ -13,6 +13,7 @@ import Statistics from './pages/Statistics'
 import Compare from './pages/Compare'
 import Advisor from './pages/Advisor'
 import SearchPage from './pages/Search'
+import Account from './pages/Account'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import VerifyEmail from './pages/VerifyEmail'
@@ -42,6 +43,7 @@ export default function App() {
               <Route path="porownaj" element={<Compare />} />
               <Route path="doradca" element={<Advisor />} />
               <Route path="szukaj" element={<SearchPage />} />
+              <Route path="konto" element={<Account />} />
               <Route path="metodologia" element={<Methodology />} />
               <Route path="prywatnosc" element={<Privacy />} />
               <Route path="regulamin" element={<Terms />} />
