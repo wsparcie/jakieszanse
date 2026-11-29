@@ -6,7 +6,7 @@ interface AuthContextValue {
   user: User | null
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string, name?: string) => Promise<void>
+  register: (email: string, password: string) => Promise<void>
   verifyEmail: (token: string) => Promise<void>
   logout: () => void
 }
@@ -30,8 +30,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(data.user)
   }, [])
 
-  const register = useCallback(async (email: string, password: string, name?: string) => {
-    await authApi.register(email, password, name)
+  const register = useCallback(async (email: string, password: string) => {
+    await authApi.register(email, password)
   }, [])
 
   const verifyEmail = useCallback(async (token: string) => {

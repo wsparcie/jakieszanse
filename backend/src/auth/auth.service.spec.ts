@@ -28,7 +28,7 @@ describe('AuthService', () => {
 
   it('register gives the same answer for an existing address (no enumeration)', async () => {
     users.findByEmail.mockResolvedValue({ id: 1, emailVerifiedAt: new Date() })
-    const res = await service.register({ email: 'a@b.pl', password: 'secret123', name: 'A' } as any)
+    const res = await service.register({ email: 'a@b.pl', password: 'secret123' } as any)
     expect(users.create).not.toHaveBeenCalled()
     expect(res.message).toBe('if this address is new, a verification link was sent')
   })
@@ -40,7 +40,6 @@ describe('AuthService', () => {
     const res = await service.register({
       email: 'a@b.pl',
       password: 'secret123',
-      name: 'A',
     } as any)
     const created = users.create.mock.calls[0][0]
     expect(created.passwordHash).not.toBe('secret123')
@@ -151,7 +150,7 @@ describe('AuthService', () => {
     users.setVerificationToken.mockResolvedValue({})
     mail.send.mockRejectedValueOnce(new Error('relay unavailable'))
     await expect(
-      service.register({ email: 'A@B.pl', password: 'secret123', name: 'A' } as any),
+      service.register({ email: 'A@B.pl', password: 'secret123' } as any),
     ).resolves.toEqual({ message: 'if this address is new, a verification link was sent' })
     expect(users.deleteAccount).not.toHaveBeenCalled()
     expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ email: 'a@b.pl' }))
