@@ -1,5 +1,5 @@
 import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator'
-import { NormalizeEmail } from './email.transform'
+import { NormalizeEmail, StrictString } from './email.transform'
 
 export class LoginDto {
   @NormalizeEmail()
@@ -8,6 +8,7 @@ export class LoginDto {
   email: string
 
   // Same bounds as registration, so absurd values are rejected before bcrypt runs.
+  @StrictString()
   @IsString()
   @MinLength(8)
   @MaxLength(128)
