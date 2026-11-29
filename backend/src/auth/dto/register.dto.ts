@@ -1,7 +1,5 @@
-import { IsEmail, IsString, Matches, MinLength, MaxLength, IsOptional } from 'class-validator'
-import { NormalizeEmail, SanitizeText, StrictString } from './email.transform'
-
-const NAME_PATTERN = /^[\p{L}\p{M}\p{N} .'’-]+$/u
+import { IsEmail, IsString, Matches, MinLength, MaxLength } from 'class-validator'
+import { NormalizeEmail, StrictString } from './email.transform'
 
 export class RegisterDto {
   @NormalizeEmail()
@@ -17,11 +15,4 @@ export class RegisterDto {
     message: 'password must contain a letter and a digit or symbol',
   })
   password: string
-
-  @IsOptional()
-  @SanitizeText()
-  @IsString()
-  @MaxLength(100)
-  @Matches(NAME_PATTERN, { message: 'name contains invalid characters' })
-  name?: string
 }
