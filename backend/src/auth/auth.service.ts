@@ -2,7 +2,6 @@ import {
   Injectable,
   Logger,
   UnauthorizedException,
-  ServiceUnavailableException,
   BadRequestException,
 } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
@@ -20,6 +19,8 @@ const DUMMY_PASSWORD_HASH = '$2a$12$V3zwd3Uyu18tt8vHXhc/uurcLPAyFsDQteUDOFdG2n8/
 
 const REGISTER_RESPONSE = 'if this address is new, a verification link was sent'
 
+export const normalizeEmail = (email: string) => email.trim().toLowerCase()
+
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
 @Injectable()
@@ -34,40 +35,30 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.usersService.findByEmail(dto.email)
+    const email = normalizeEmail(dto.email)
+    const passwordHash = await bcrypt.hash(dto.password, 12)
+    const existing = await this.usersService.findByEmail(email)
     if (existing) {
       if (!existing.emailVerifiedAt) {
         const token = await this.issueVerificationToken(existing.id)
-        await this.sendVerificationMail(existing.email, token).catch((error) =>
-          this.logger.warn(`Could not resend verification to ${dto.email}: ${(error as Error).message}`),
-        )
+        this.dispatchVerificationMail(existing.email, token)
       }
       return { message: REGISTER_RESPONSE }
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 12)
-    let user: Awaited<ReturnType<UsersService['create']>> | undefined
     try {
-      user = await this.usersService.create({
-        email: dto.email,
-        passwordHash,
-        name: dto.name,
-      })
+      const user = await this.usersService.create({ email, passwordHash, name: dto.name })
       const token = await this.issueVerificationToken(user.id)
-      await this.sendVerificationMail(user.email, token)
+      this.dispatchVerificationMail(user.email, token)
     } catch (error) {
-      if (user) {
-        await this.usersService.deleteAccount(user.id).catch(() => undefined)
-      }
-      this.logger.error(`Registration failed for ${dto.email}: ${(error as Error).message}`)
-      throw new ServiceUnavailableException('Could not send the verification e-mail. Please try again.')
+      this.logger.error(`Registration failed for ${email}: ${(error as Error).message}`)
     }
 
     return { message: REGISTER_RESPONSE }
   }
 
   async login(dto: LoginDto) {
-    const user = await this.usersService.findByEmail(dto.email)
+    const user = await this.usersService.findByEmail(normalizeEmail(dto.email))
     const valid = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_PASSWORD_HASH)
 
     if (!user || !valid || !user.emailVerifiedAt) {
@@ -89,23 +80,21 @@ export class AuthService {
     return { access_token: token, user: this.sanitize(verified) }
   }
 
-  async resendVerification(email: string) {
-    const user = await this.usersService.findByEmail(email)
+  async resendVerification(rawEmail: string) {
+    const user = await this.usersService.findByEmail(normalizeEmail(rawEmail))
     if (user && !user.emailVerifiedAt) {
       const token = await this.issueVerificationToken(user.id)
-      await this.sendVerificationMail(user.email, token).catch((error) =>
-        this.logger.warn(`Could not resend verification to ${email}: ${(error as Error).message}`),
-      )
+      this.dispatchVerificationMail(user.email, token)
     }
     return { message: 'if the address is registered, a new link was sent' }
   }
 
-  async forgotPassword(email: string) {
-    const user = await this.usersService.findByEmail(email)
+  async forgotPassword(rawEmail: string) {
+    const user = await this.usersService.findByEmail(normalizeEmail(rawEmail))
     if (user) {
       const token = await this.issuePasswordResetToken(user.id)
       const link = `${this.frontendUrl}/reset-password?token=${token}`
-      await this.safeSend({
+      void this.safeSend({
         to: user.email,
         subject: 'Reset hasła — jakieszanse.pl',
         text: `Aby ustawić nowe hasło, otwórz ten link (ważny 1 godzinę): ${link}`,
@@ -154,6 +143,12 @@ export class AuthService {
       text: `Aby aktywować konto, otwórz ten link: ${link}`,
       html: `<p>Dziękujemy za rejestrację! Aby aktywować konto, otwórz ten link:</p><p><a href="${link}">${link}</a></p>`,
     })
+  }
+
+  private dispatchVerificationMail(email: string, token: string) {
+    this.sendVerificationMail(email, token).catch((error) =>
+      this.logger.error(`Could not send verification mail to ${email}: ${(error as Error).message}`),
+    )
   }
 
   private async safeSend(message: Parameters<MailService['send']>[0]) {
