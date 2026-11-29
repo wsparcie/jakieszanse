@@ -1,4 +1,4 @@
-import { UnauthorizedException, BadRequestException, ServiceUnavailableException } from '@nestjs/common'
+import { UnauthorizedException, BadRequestException } from '@nestjs/common'
 import * as bcrypt from 'bcryptjs'
 import { AuthService } from './auth.service'
 
@@ -147,16 +147,16 @@ describe('AuthService', () => {
     })
   })
 
-  it('register rolls back the account when the verification mail cannot be sent', async () => {
+  it('register keeps the account and answers normally when the mail relay is down', async () => {
     users.findByEmail.mockResolvedValue(null)
     users.create.mockImplementation(async (d) => ({ id: 8, role: 'USER', ...d }))
     users.setVerificationToken.mockResolvedValue({})
-    users.deleteAccount.mockResolvedValue({ deleted: true })
     mail.send.mockRejectedValueOnce(new Error('relay unavailable'))
     await expect(
-      service.register({ email: 'a@b.pl', password: 'secret123', name: 'A' } as any),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException)
-    expect(users.deleteAccount).toHaveBeenCalledWith(8)
+      service.register({ email: 'A@B.pl', password: 'secret123', name: 'A' } as any),
+    ).resolves.toEqual({ message: 'if this address is new, a verification link was sent' })
+    expect(users.deleteAccount).not.toHaveBeenCalled()
+    expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ email: 'a@b.pl' }))
   })
 
   it('resetPassword rejects an expired or unknown token', async () => {
