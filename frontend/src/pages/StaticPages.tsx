@@ -87,31 +87,31 @@ export function Privacy() {
       lead="Zbieramy minimum danych potrzebnych do działania serwisu. Nie sprzedajemy danych i nie pokazujemy reklam śledzących."
     >
       <Section title="Jakie dane zbieramy">
-        <p>Konto zakładasz tylko, jeśli chcesz zapisywać porównania i wyniki matury. Wtedy przechowujemy:</p>
+        <p>Konto jest dobrowolne. Zakładając je, podajesz tylko adres e-mail i hasło. Przechowujemy:</p>
         <ul>
-          <li>adres e-mail (do logowania, weryfikacji i odzyskiwania hasła),</li>
-          <li>imię (opcjonalnie),</li>
+          <li>adres e-mail (logowanie, weryfikacja, odzyskiwanie hasła),</li>
+          <li>skrót hasła (bcrypt) — samego hasła nie znamy,</li>
+          <li>wyniki matury, które sam wpiszesz (przedmiot, poziom, wynik, rok),</li>
           <li>zapisane przez Ciebie uczelnie i kierunki,</li>
-          <li>wprowadzone wyniki matury.</li>
+          <li>techniczne logi serwera, bez treści zapytań do doradcy AI i bez haseł.</li>
         </ul>
-        <p>
-          Hasła przechowujemy wyłącznie w postaci nieodwracalnego skrótu (bcrypt). Bez konta możesz przeglądać
-          uczelnie, kierunki i statystyki — nic wtedy o Tobie nie zapisujemy poza standardowymi logami technicznymi.
-        </p>
+        <p>Nie pytamy o imię, nazwisko, telefon ani adres. Bez konta nic o Tobie nie zapisujemy poza logami technicznymi.</p>
       </Section>
 
       <Section title="Do czego używamy danych">
         <ul>
-          <li>do logowania i utrzymania Twojego konta,</li>
-          <li>do wysyłania wiadomości transakcyjnych (weryfikacja, reset hasła),</li>
-          <li>do ochrony serwisu (np. limity zapytań na adres IP).</li>
+          <li>do logowania i utrzymania konta oraz wysyłania wiadomości transakcyjnych (weryfikacja, reset hasła),</li>
+          <li>do liczenia Twoich szans na podstawie wyników matury i do odpowiedzi doradcy AI,</li>
+          <li>do ochrony serwisu (limity zapytań, logi błędów).</li>
         </ul>
+        <p>Wyniki matury widzisz tylko Ty. Nie sprzedajemy danych. Gdy prosisz doradcę AI o poradnik, wysyłamy do dostawcy AI (Google Gemini) Twoje wyniki matury i treść pytania — bez e-maila i innych danych identyfikujących, a my tych treści nie zapisujemy. E-maile wysyła dostawca poczty.</p>
       </Section>
 
       <Section title="Twoje prawa">
         <p>
-          Możesz w każdej chwili usunąć konto (wraz z zapisanymi danymi) lub wyeksportować swoje dane — opcje te są
-          dostępne po zalogowaniu w sekcji konta. W sprawach dotyczących danych napisz na adres podany w regulaminie.
+          Po zalogowaniu w sekcji konta możesz pobrać wszystkie swoje dane (z wynikami matury) albo usunąć konto —
+          razem z nim kasujemy wyniki matury i zapisane pozycje. W sprawach dotyczących danych napisz na adres podany w
+          regulaminie.
         </p>
       </Section>
     </Article>

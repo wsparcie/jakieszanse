@@ -32,7 +32,7 @@ async function bootstrap() {
       transform: true,
       transformOptions: { enableImplicitConversion: true },
       exceptionFactory: (errors: ValidationError[]) => {
-        logger.warn(`Validation failed: ${JSON.stringify(errors)}`)
+        logger.warn(`Validation failed: ${JSON.stringify(errors.map((e) => ({ property: e.property, constraints: Object.keys(e.constraints ?? {}) })))}`)
         return new BadRequestException('Validation failed')
       },
     }),

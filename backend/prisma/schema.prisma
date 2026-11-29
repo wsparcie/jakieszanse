@@ -236,7 +236,6 @@ model User {
   id                       Int               @id @default(autoincrement())
   email                    String            @unique
   passwordHash             String
-  name                     String?
   role                     UserRole          @default(USER)
   emailVerifiedAt          DateTime?
   emailVerificationToken   String?           @unique
