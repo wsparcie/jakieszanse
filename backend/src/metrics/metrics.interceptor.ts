@@ -3,10 +3,6 @@ import { Observable } from 'rxjs'
 import { finalize } from 'rxjs/operators'
 import { MetricsService } from './metrics.service'
 
-/**
- * Records every HTTP request for the Prometheus counters. The route label uses the
- * Express route pattern (e.g. /api/v1/fields/:slug) to keep cardinality low.
- */
 @Injectable()
 export class MetricsInterceptor implements NestInterceptor {
   constructor(private readonly metrics: MetricsService) {}

@@ -186,7 +186,6 @@ export default function UniversityDetail() {
   )
 }
 
-/** Graduates and graduate-weighted median pay of the newest graduation year. */
 function latestTotals(programs: UniversityProgram[]) {
   const latest = programs.map((p) => p.employmentStats?.[0]).filter(Boolean)
   const year = Math.max(0, ...latest.map((e) => e!.year)) || null
@@ -199,7 +198,6 @@ function latestTotals(programs: UniversityProgram[]) {
   return { year, graduates: rows.length ? graduates : null, median }
 }
 
-/** The same round of recruitment usually covers many programmes: one line per round. */
 function groupDeadlines(programs: UniversityProgram[]) {
   const rounds = new Map<string, { key: string; year: number; phase: number; startDate?: string | null; endDate?: string | null; count: number }>()
   for (const p of programs) {

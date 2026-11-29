@@ -21,8 +21,6 @@ import ResetPassword from './pages/ResetPassword'
 import NotFound from './pages/NotFound'
 import { Methodology, Privacy, Terms, Disclaimer, Cookies } from './pages/StaticPages'
 
-// When the app is served under a base path (e.g. the Coder dashboard), the router must know
-// it, otherwise every route falls through to NotFound. BASE_URL is "/" for a normal deploy.
 const basename =
   import.meta.env.BASE_URL && import.meta.env.BASE_URL !== '/'
     ? import.meta.env.BASE_URL.replace(/\/+$/, '')

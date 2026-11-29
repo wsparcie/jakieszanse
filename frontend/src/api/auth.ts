@@ -5,7 +5,6 @@ export const authApi = {
   login: (email: string, password: string) =>
     client.post<AuthResponse>('/auth/login', { email, password }).then((r) => r.data),
 
-  // Registration does not return a session: the account is active after the e-mail is verified.
   register: (email: string, password: string, name?: string) =>
     client.post<RegisterResponse>('/auth/register', { email, password, name }).then((r) => r.data),
 

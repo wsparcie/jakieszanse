@@ -59,7 +59,6 @@ export default function Compare() {
     enabled: ids.length > 0,
   })
 
-  // Keep the user's order (and colours) rather than the API's
   const programs = ids.map((id) => data?.find((p) => p.id === id)).filter(Boolean) as UniversityProgram[]
 
   return (
@@ -159,7 +158,6 @@ function Trends({ programs }: { programs: UniversityProgram[] }) {
   const years = [...new Set(programs.flatMap((p) => p.employmentStats?.map((e) => e.year) ?? []))].sort()
   const series = (pick: (e: EmploymentStats) => number | null | undefined) =>
     programs.map((p) => ({
-      // Field, level, university and mode: two programmes of one university must not share a name
       name: `${p.fieldOfStudy?.name} (${LEVEL_LABELS[p.fieldOfStudy?.level ?? '']}), ${p.university?.shortName ?? p.university?.name}, ${MODE_LABELS[p.mode]?.toLowerCase()}`,
       values: new Map((p.employmentStats ?? []).map((e) => [e.year, pick(e) ?? null])),
     }))
@@ -179,7 +177,6 @@ function Trends({ programs }: { programs: UniversityProgram[] }) {
   )
 }
 
-/** The AI compares the fields behind the picked programmes (two or more different ones). */
 function AiComparison({ programs }: { programs: UniversityProgram[] }) {
   const { isAuthenticated } = useAuth()
   const slugs = [...new Set(programs.map((p) => p.fieldOfStudy?.slug).filter(Boolean))] as string[]

@@ -13,10 +13,8 @@ const STARTERS = [
   'Jak wybrać między studiami stacjonarnymi a niestacjonarnymi?',
 ]
 
-// The API accepts at most 20 messages; older ones drop off the front.
 const HISTORY = 20
 
-/** Doradca AI: a chat about choosing studies. */
 export default function Advisor() {
   const { isAuthenticated } = useAuth()
   const [messages, setMessages] = useState<ChatMessage[]>([])

@@ -1,11 +1,5 @@
 import { load } from 'cheerio'
 
-/*
- * Minimal RSS 2.0 / Atom reader for the news importer. It extracts the fields we store:
- * title, canonical link, a plain-text summary, the source host and the publication date.
- * Pure and dependency-light (cheerio, already used for HTML), so it is easy to unit test.
- */
-
 export interface ParsedNewsItem {
   title: string
   url: string
@@ -21,7 +15,6 @@ export function parseFeed(xml: string, feedUrl: string): ParsedNewsItem[] {
   const source = hostname(feedUrl)
   const items: ParsedNewsItem[] = []
 
-  // RSS 2.0: <rss><channel><item>…
   $('item').each((_, el) => {
     const node = $(el)
     const title = clean(node.find('title').first().text())
@@ -31,7 +24,6 @@ export function parseFeed(xml: string, feedUrl: string): ParsedNewsItem[] {
     pushItem(items, { title, url, summary, source, publishedAt })
   })
 
-  // Atom: <feed><entry><link href=…>
   $('entry').each((_, el) => {
     const node = $(el)
     const title = clean(node.find('title').first().text())
@@ -50,7 +42,6 @@ function pushItem(items: ParsedNewsItem[], item: ParsedNewsItem) {
   items.push(item)
 }
 
-/** "https://www.nauka.gov.pl/rss" -> "nauka.gov.pl" */
 export function hostname(feedUrl: string): string {
   try {
     return new URL(feedUrl).hostname.replace(/^www\./, '')
@@ -63,7 +54,6 @@ function clean(value: string): string {
   return (value ?? '').replace(/[\s\u00a0]+/g, ' ').trim()
 }
 
-/** Strip HTML from a description and trim it to something readable in a list. */
 function plainText(html: string): string {
   const text = clean(load(html ?? '')('body').text())
   return text.length > MAX_SUMMARY ? `${text.slice(0, MAX_SUMMARY - 1).trimEnd()}…` : text

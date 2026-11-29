@@ -23,8 +23,6 @@ export default function Login() {
       await login(email, password)
       navigate('/')
     } catch {
-      // The API gives the same answer for a wrong password and an unverified account,
-      // so offer the verification link without revealing which case applies.
       setError('Nieprawidłowy e-mail lub hasło. Jeśli konto nie jest jeszcze aktywne, potwierdź e-mail.')
       setShowResend(true)
     } finally {

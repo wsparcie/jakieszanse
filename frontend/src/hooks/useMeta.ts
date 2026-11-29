@@ -1,10 +1,5 @@
 import { useEffect } from 'react'
 
-/**
- * Sets the document title and meta description for a page. This is a client-side SPA, so the
- * tags are updated after render; crawlers that execute JavaScript pick them up. For maximum SEO
- * the pages would be pre-rendered — until then this keeps titles/descriptions meaningful.
- */
 export function useMeta(title: string, description?: string) {
   useEffect(() => {
     const previousTitle = document.title

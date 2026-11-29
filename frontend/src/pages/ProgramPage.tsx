@@ -8,7 +8,6 @@ import { ProgramDetail } from '../components/program/ProgramDetail'
 import { useMeta } from '../hooks/useMeta'
 import { MODE_LABELS } from '../lib/format'
 
-/** A shareable page for one programme, so a shortlist entry can be sent as a link. */
 export default function ProgramPage() {
   const { id } = useParams<{ id: string }>()
   const programId = Number(id)

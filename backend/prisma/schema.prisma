@@ -9,7 +9,6 @@ datasource db {
 
 model University {
   id            Int                   @id @default(autoincrement())
-  // Institution id shared by ELA (P_UCZELNIA) and RAD-on/POL-on; null for hand-made rows.
   elaId         Int?                  @unique
   name          String
   slug          String                @unique
@@ -47,7 +46,6 @@ model FieldOfStudy {
   slug         String              @unique
   level        StudyLevel
   isced        String?
-  // ELA "dziedzina", e.g. "Dziedzina nauk inżynieryjno-technicznych"
   domain       String?
   description  String?
   isActive     Boolean             @default(true)
@@ -62,14 +60,11 @@ model FieldOfStudy {
 
 model UniversityProgram {
   id                   Int                   @id @default(autoincrement())
-  // ELA programme id (P_KIERUNEK_ID); one id covers both modes. Null for hand-made rows.
   elaId                Int?
   universityId         Int
   fieldId              Int
   mode                 StudyMode             @default(STATIONARY)
-  // Faculty or other unit that runs the programme
   unitName             String?
-  // O: general academic, P: practical, N: unspecified
   profile              String?
   ects                 Int?
   durationSemesters    Int?
@@ -93,8 +88,6 @@ model UniversityProgram {
   @@index([isActive])
 }
 
-// Per year the students started (ELA "P_ROK_OD"). Thresholds, limits and applicants are not
-// published by ELA; those columns only hold sample data.
 model ProgramYearlyStats {
   id              Int               @id @default(autoincrement())
   programId       Int
@@ -106,9 +99,7 @@ model ProgramYearlyStats {
   graduatesCount  Int?
   dropoutsCount   Int?
   acceptanceRate  Float?
-  // Share with a diploma at most two years after the regular end (ELA P_TERMP2_DYP)
   completionRate  Float?
-  // Share with a diploma on time (ELA P_TERM_DYP)
   onTimeRate      Float?
   dropoutRate     Float?
   program         UniversityProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
@@ -118,7 +109,6 @@ model ProgramYearlyStats {
   @@index([year])
 }
 
-// Per graduation year (ELA "P_ROKDYP"). Shares are fractions (0.05 = 5 %), salaries PLN gross.
 model EmploymentStats {
   id                        Int               @id @default(autoincrement())
   programId                 Int
@@ -137,14 +127,11 @@ model EmploymentStats {
   p25Salary                 Float?
   p75Salary                 Float?
   p90Salary                 Float?
-  // Median in the first year after the diploma: comparable between graduation years
   medianSalaryFirstYear     Float?
-  // Quintile boundaries of graduates' average monthly pay (ELA P_ZAR_Q1..Q4)
   salaryQ1                  Float?
   salaryQ2                  Float?
   salaryQ3                  Float?
   salaryQ4                  Float?
-  // Median pay and unemployment risk in years 1..5 after the diploma
   medianSalaryByYear        Float[]           @default([])
   unemploymentRiskByYear    Float[]           @default([])
   hadWorkExperiencePct      Float?
@@ -195,7 +182,6 @@ model Dormitory {
   capacity            Int?
   website             String?
   description         String?
-  // Last day to apply for a place
   applicationDeadline DateTime?
   university          University @relation(fields: [universityId], references: [id], onDelete: Cascade)
 
@@ -220,7 +206,6 @@ model News {
   title        String
   content      String
   source       String?
-  // Canonical link of the original item; used to de-duplicate imported feeds.
   sourceUrl    String?     @unique
   imageUrl     String?
   publishedAt  DateTime    @default(now())
@@ -253,9 +238,7 @@ model User {
   passwordHash             String
   name                     String?
   role                     UserRole          @default(USER)
-  // Verified when the user clicks the link in the registration e-mail.
   emailVerifiedAt          DateTime?
-  // Hashes of the raw tokens sent by e-mail; the raw token is never stored.
   emailVerificationToken   String?           @unique
   passwordResetToken       String?           @unique
   passwordResetExpires     DateTime?
@@ -298,7 +281,6 @@ model UserMaturaScore {
   @@unique([userId, subject, level])
 }
 
-// Token usage of the AI endpoints, so the daily per-user and global budgets survive restarts.
 model AiUsage {
   id        Int      @id @default(autoincrement())
   userId    Int?

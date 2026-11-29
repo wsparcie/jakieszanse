@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-/** Programmes picked for the comparison table (tabela porównawcza), at most four. */
 export const COMPARE_LIMIT = 4
 const STORAGE_KEY = 'compare-programs'
 
@@ -30,7 +29,6 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(ids))
     } catch {
-      // Private mode or blocked storage: the selection just does not survive a reload.
     }
   }, [ids])
 

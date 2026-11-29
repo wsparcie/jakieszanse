@@ -17,7 +17,6 @@ function Article({ title, lead, children }: ArticleProps) {
   )
 }
 
-/** Methodologia — how the numbers are computed and what they do not mean. */
 export function Methodology() {
   return (
     <Article
@@ -81,7 +80,6 @@ export function Methodology() {
   )
 }
 
-/** Polityka prywatności (audience: mostly minors). */
 export function Privacy() {
   return (
     <Article
@@ -120,7 +118,6 @@ export function Privacy() {
   )
 }
 
-/** Regulamin. */
 export function Terms() {
   return (
     <Article
@@ -156,7 +153,6 @@ export function Terms() {
   )
 }
 
-/** Disclaimer: statistics and AI are informational, not admission advice. */
 export function Disclaimer() {
   return (
     <Article
@@ -182,7 +178,6 @@ export function Disclaimer() {
   )
 }
 
-/** Cookies and analytics. */
 export function Cookies() {
   return (
     <Article

@@ -32,7 +32,6 @@ export class UsersService {
       },
     })
     if (!user) throw new NotFoundException('User not found')
-    // Never expose the password hash or the (hashed) verification/reset tokens.
     const {
       passwordHash,
       emailVerificationToken,
@@ -123,12 +122,10 @@ export class UsersService {
     })
   }
 
-  /** Only the owner's own row: the id alone must not let anyone delete other users' scores. */
   async deleteMaturaScore(userId: number, id: number) {
     return this.prisma.userMaturaScore.deleteMany({ where: { id, userId } })
   }
 
-  /** Removes the account; saved items and matura scores cascade. */
   async deleteAccount(userId: number) {
     await this.prisma.user.delete({ where: { id: userId } })
     return { deleted: true }

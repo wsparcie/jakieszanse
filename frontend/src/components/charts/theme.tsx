@@ -1,11 +1,8 @@
-// Shared chart styling. Categorical order validated against the cream surface (#fff8ec):
-// lightness band, chroma, colour-blind separation and 3:1 contrast all pass.
 export const SERIES = ['#e4532f', '#2e8fcf', '#8a4fa3', '#a8800f'] as const
 
 export const AXIS = { fill: '#4f5670', fontSize: 12 }
 export const GRID = 'rgba(30, 45, 69, 0.12)'
 
-/** What a chart shows when there is nothing to plot: an explicit "no data", never a blank. */
 export function ChartEmpty({ height = 220, message = 'Brak danych' }: { height?: number; message?: string }) {
   return (
     <div
@@ -19,7 +16,6 @@ export function ChartEmpty({ height = 220, message = 'Brak danych' }: { height?:
   )
 }
 
-/** Tooltip box in the theme; rows are [label, value, colour?]. */
 export function TooltipCard({
   title,
   rows,
