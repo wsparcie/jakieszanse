@@ -1,6 +1,4 @@
 /** @type {import('tailwindcss').Config} */
-// Theme: the README's palette (black, tomato, steel, navy, mustard) with a 1970s print look
-// borrowed from the second style image: cream paper, rainbow stripes, a soft heavy serif.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
@@ -41,7 +39,6 @@ export default {
           600: '#4f5670',
         },
         ink: '#0a0a0a',
-        // The five bands of the stripe motif
         stripe: {
           green: '#5ea53f',
           orange: '#f2922c',

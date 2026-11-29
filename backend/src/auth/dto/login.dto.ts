@@ -7,7 +7,6 @@ export class LoginDto {
   @MaxLength(254)
   email: string
 
-  // Same bounds as registration, so absurd values are rejected before bcrypt runs.
   @StrictString()
   @IsString()
   @MinLength(8)

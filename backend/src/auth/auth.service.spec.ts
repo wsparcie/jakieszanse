@@ -47,7 +47,6 @@ describe('AuthService', () => {
     expect(await bcrypt.compare('secret123', created.passwordHash)).toBe(true)
     expect(users.setVerificationToken).toHaveBeenCalled()
     expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'a@b.pl' }))
-    // Registration must not hand out a usable session before the e-mail is verified.
     expect((res as any).access_token).toBeUndefined()
     expect(res.message).toBe('if this address is new, a verification link was sent')
   })
@@ -141,7 +140,6 @@ describe('AuthService', () => {
     users.findByEmail.mockResolvedValue({ id: 4, email: 'a@b.pl' })
     users.setPasswordResetToken.mockResolvedValue({})
     mail.send.mockRejectedValueOnce(new Error('relay unavailable'))
-    // A 500 only for registered addresses would reveal which accounts exist.
     await expect(service.forgotPassword('a@b.pl')).resolves.toEqual({
       message: 'if the address is registered, a reset link was sent',
     })

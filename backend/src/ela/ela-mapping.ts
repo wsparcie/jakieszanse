@@ -1,12 +1,5 @@
 import { StudyLevel, StudyMode, UniversityType } from '@prisma/client'
 
-/*
- * Pure mapping from ELA (Ekonomiczne Losy Absolwentów, https://ela.nauka.gov.pl) source-data
- * rows to this app's model. Column meanings come from the dictionaries published next to the
- * CSV files ("*-dictionary.xlsx"). ELA writes decimals with a comma and shares as 0..100;
- * the app stores shares as fractions (0.05 = 5 %).
- */
-
 export const ELA_DATA_URL = 'https://ela.nauka.gov.pl/sla-server/v6.0/dataExperts'
 export const GRADUATES_CSV = `${ELA_DATA_URL}/graduates/graduates-major-data.csv`
 export const STUDENTS_CSV = `${ELA_DATA_URL}/students/students-major-data.csv`
@@ -22,7 +15,6 @@ export const MODES: Record<string, StudyMode> = {
   N: StudyMode.EXTRAMURAL,
 }
 
-// TERYT voivodeship codes used by ELA's P_WOJ
 export const VOIVODESHIPS: Record<number, string> = {
   2: 'dolnośląskie',
   4: 'kujawsko-pomorskie',
@@ -42,7 +34,6 @@ export const VOIVODESHIPS: Record<number, string> = {
   32: 'zachodniopomorskie',
 }
 
-/** "5803,67" -> 5803.67, "" -> null */
 export function num(value: string | undefined): number | null {
   if (value === undefined) return null
   const text = value.trim().replace(/\s/g, '').replace(',', '.')
@@ -51,7 +42,6 @@ export function num(value: string | undefined): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-/** "12,5" (per cent) -> 0.125. Shares outside 0..100 % are impossible and become null. */
 export function share(value: string | undefined): number | null {
   const n = num(value)
   if (n === null || n < 0 || n > 100) return null
@@ -63,19 +53,16 @@ export function int(value: string | undefined): number | null {
   return n === null ? null : Math.round(n)
 }
 
-/** A count of people; negative values are impossible and become null. */
 export function count(value: string | undefined): number | null {
   const n = int(value)
   return n !== null && n < 0 ? null : n
 }
 
-/** A monthly salary in PLN; negative or absurd values are impossible and become null. */
 export function salary(value: string | undefined): number | null {
   const n = num(value)
   return n !== null && (n < 0 || n > 1_000_000) ? null : n
 }
 
-/** Collapses whitespace, including the non-breaking spaces ELA uses in unit names. */
 export function cleanText(value: string | undefined): string {
   return (value ?? '').replace(/[\s ]+/g, ' ').trim()
 }
@@ -111,7 +98,6 @@ const LEVEL_SLUG: Record<StudyLevel, string> = {
   POSTGRADUATE: 'podyplomowe',
 }
 
-/** A field of study is one name at one level: "Informatyka" first and second cycle differ. */
 export function fieldKey(name: string, level: StudyLevel): string {
   return `${cleanText(name).toLowerCase()}|${level}`
 }
@@ -120,7 +106,6 @@ export function fieldSlug(name: string, level: StudyLevel): string {
   return `${slugify(name)}-${LEVEL_SLUG[level]}`
 }
 
-/** Returns `base`, or `base-2`, `base-3`... when taken, and marks the result as taken. */
 export function uniqueSlug(base: string, taken: Set<string>): string {
   let slug = base || 'bez-nazwy'
   for (let i = 2; taken.has(slug); i++) slug = `${base}-${i}`
@@ -128,12 +113,10 @@ export function uniqueSlug(base: string, taken: Set<string>): string {
   return slug
 }
 
-/** ELA uses one programme id for both modes of study, so a programme is an id and a mode. */
 export function programKey(p: { elaId: number; mode: StudyMode }): string {
   return `${p.elaId}:${p.mode}`
 }
 
-/** "http://www.uj.edu.pl/" -> "uj.edu.pl", to recognise the same institution by its website. */
 export function websiteHost(url: string | null | undefined): string | null {
   if (!url) return null
   try {
@@ -159,7 +142,6 @@ export interface ElaProgram {
   voivodeshipCode: number | null
 }
 
-/** The programme a row describes; the two ELA files name a few columns differently. */
 export function programFromRow(row: Record<string, string>): ElaProgram | null {
   const elaId = int(row.P_KIERUNEK_ID)
   const universityElaId = int(row.P_UCZELNIA ?? row.P_UCZELNIA_ID)
@@ -206,7 +188,6 @@ export interface ElaEmployment {
   hadStudyExperiencePct: number | null
 }
 
-/** Graduates file row (one programme, one graduation year) -> EmploymentStats values. */
 export function employmentFromRow(row: Record<string, string>): ElaEmployment | null {
   const year = int(row.P_ROKDYP)
   if (!year) return null
@@ -225,7 +206,6 @@ export function employmentFromRow(row: Record<string, string>): ElaEmployment | 
     salaryQ2: salary(row.P_ZAR_Q2),
     salaryQ3: salary(row.P_ZAR_Q3),
     salaryQ4: salary(row.P_ZAR_Q4),
-    // Years after the diploma that ELA has observed so far; stops at the first gap.
     medianSalaryByYear: series(row, 'P_ME_ZAR_P', salary),
     unemploymentRiskByYear: series(row, 'P_PROC_MIES_BEZR_P', share),
     hadWorkExperiencePct: share(row.P_PROC_DOSW),
@@ -242,7 +222,6 @@ export interface ElaCohort {
   completionRate: number | null
 }
 
-/** Students file row (one programme, one starting year) -> ProgramYearlyStats values. */
 export function cohortFromRow(row: Record<string, string>): ElaCohort | null {
   const year = int(row.P_ROK_OD)
   if (!year) return null
@@ -270,7 +249,6 @@ function series(
   return values
 }
 
-/** RAD-on "iKindName" plus the supervising ministry -> UniversityType. */
 export function universityType(kind: string, supervisor: string): UniversityType {
   const k = kind.toLowerCase()
   const s = supervisor.toLowerCase()
@@ -282,7 +260,6 @@ export function universityType(kind: string, supervisor: string): UniversityType
   return UniversityType.PUBLIC
 }
 
-/** Year-on-year change of the latest value against the previous year's, or null. */
 export function change(current: number | null, previous: number | null, relative: boolean) {
   if (current === null || previous === null) return null
   if (!relative) return Math.round((current - previous) * 10000) / 10000

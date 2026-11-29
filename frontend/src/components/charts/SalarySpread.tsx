@@ -1,10 +1,6 @@
 import { pln } from '../../lib/format'
 import { ChartEmpty } from './theme'
 
-/**
- * Where graduates' pay falls: ELA publishes the quintile boundaries (20, 40, 60, 80 % of
- * graduates earn less than these) and the median. Drawn as one bar on a shared scale.
- */
 export function SalarySpread({
   q1,
   q2,

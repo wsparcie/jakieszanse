@@ -55,7 +55,6 @@ export default function Layout() {
   )
 }
 
-/** A floating shortcut to the comparison table while programmes are picked. */
 function CompareTray() {
   const { ids } = useCompare()
   const { pathname } = useLocation()

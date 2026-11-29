@@ -57,7 +57,6 @@ export default function Statistics() {
   )
 }
 
-/** Coverage honesty: how many years, programmes and universities actually have outcomes. */
 function CoverageNote() {
   const { data } = useQuery({ queryKey: ['coverage'], queryFn: statisticsApi.getCoverage })
   if (!data) return null
@@ -93,7 +92,6 @@ const COLUMNS: { key: string; label: string; render: (r: ProgramRow) => React.Re
   { key: 'dropoutRate', label: 'Rezygnacje', render: (r) => pct(r.dropoutRate, 0), sortable: true },
 ]
 
-// Common matura subjects used in programme requirements (sample data). Matched loosely.
 const MATURA_SUBJECTS = [
   'matematyka',
   'fizyka',

@@ -12,7 +12,6 @@ import {
 } from 'class-validator'
 import { Type } from 'class-transformer'
 
-// Every request costs model quota; these limits bound what one request can send.
 const SLUG = /^[a-z0-9-]{1,100}$/
 
 export class ChatMessageDto {
@@ -34,7 +33,6 @@ export class ChatDto {
   messages: ChatMessageDto[]
 }
 
-/** The server looks up the field, the programme and the user's matura scores itself. */
 export class GuideDto {
   @Matches(SLUG)
   fieldSlug: string

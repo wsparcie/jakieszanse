@@ -2,11 +2,6 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus, Logger } from '@nest
 import { Prisma } from '@prisma/client'
 import { Response } from 'express'
 
-/**
- * Turns Prisma engine errors (out-of-range integers, unknown invocation failures, etc.)
- * into a 400 instead of an unhandled 500. Validation elsewhere stops most of these from
- * reaching the engine; this is a safety net so a malformed value can never crash a request.
- */
 @Catch(Prisma.PrismaClientKnownRequestError, Prisma.PrismaClientUnknownRequestError)
 export class PrismaExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(PrismaExceptionFilter.name)

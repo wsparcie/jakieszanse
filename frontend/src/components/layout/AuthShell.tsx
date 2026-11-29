@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { Logo, StripeMark } from '../brand/Logo'
 import { StripeRule } from '../ui/Card'
 
-/** Frame of the login and registration pages. */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">

@@ -126,7 +126,6 @@ export default function Home() {
   )
 }
 
-/** A real screenshot of the field page, so visitors see the product before clicking around. */
 function Screenshot() {
   return (
     <Section
@@ -154,7 +153,6 @@ function Screenshot() {
   )
 }
 
-/** The core flow in three steps: results -> matches -> compare -> shortlist. */
 function HowItWorks() {
   const steps = [
     {
@@ -197,7 +195,6 @@ function HowItWorks() {
   )
 }
 
-/** A live example comparison from real ELA data, so the value is visible before signing up. */
 function ExampleComparison() {
   const { data } = useQuery({
     queryKey: ['example-comparison'],
@@ -249,7 +246,6 @@ function ExampleComparison() {
   )
 }
 
-/** "Mój kierunek" and "moja uczelnia": what the user follows. */
 function Mine() {
   const { isAuthenticated } = useAuth()
   const { data: profile } = useProfile()

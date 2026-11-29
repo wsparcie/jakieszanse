@@ -2,7 +2,6 @@ import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Toolt
 import type { MaturaStats } from '../../types'
 import { AXIS, ChartEmpty, GRID, SERIES, TooltipCard } from './theme'
 
-/** Percentiles of one exam: what share of takers scored at most this much. */
 export function MaturaDistributionChart({ stat }: { stat: MaturaStats }) {
   const data = [
     { label: '10%', value: stat.p10Score },

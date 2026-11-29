@@ -3,10 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { authApi } from '../api/auth'
 import { AuthShell, Field, FormError } from '../components/layout/AuthShell'
 
-/**
- * One page for both halves of password reset: without a token it asks for the e-mail
- * (and sends the link); with `?token=...` from the e-mail it sets a new password.
- */
 export default function ResetPassword() {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''

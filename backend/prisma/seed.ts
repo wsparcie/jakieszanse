@@ -12,8 +12,6 @@ const prisma = new PrismaClient()
 async function main() {
   console.log('🌱 Seeding database...')
 
-  // Admin user: only with SEED_ADMIN_PASSWORD (12+ characters). Created once; later runs
-  // never reset the password.
   const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? ''
   const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@jakieszanse.pl'
   if (adminPassword.length >= 12) {
@@ -38,14 +36,12 @@ async function main() {
     return
   }
 
-  // Demo data goes into an empty database only, so the container can run the seed on every start.
   if ((await prisma.university.count()) > 0) {
     console.log('Universities already present, skipping demo data')
     await seedSamples()
     return
   }
 
-  // Universities
   const universities = await Promise.all([
     prisma.university.upsert({
       where: { slug: 'uw' },
@@ -138,7 +134,6 @@ async function main() {
 
   console.log(`✅ Created ${universities.length} universities`)
 
-  // Fields of study
   const fields = await Promise.all([
     prisma.fieldOfStudy.upsert({
       where: { slug: 'informatyka-inzynierska' },
@@ -225,7 +220,6 @@ async function main() {
 
   console.log(`✅ Created ${fields.length} fields of study`)
 
-  // University programs
   const [uw, uj, pw, pwr, agh] = universities
   const [
     informatykaInz,
@@ -361,7 +355,6 @@ async function main() {
 
   console.log(`✅ Created ${programs.length} programs`)
 
-  // Yearly stats for IT at PW
   const pwItProgram = programs[0]
   await prisma.programYearlyStats.createMany({
     skipDuplicates: true,
@@ -405,7 +398,6 @@ async function main() {
     ],
   })
 
-  // Employment stats for IT at PW
   await prisma.employmentStats.createMany({
     skipDuplicates: true,
     data: [
@@ -440,7 +432,6 @@ async function main() {
     ],
   })
 
-  // Matura stats
   await prisma.maturaStats.createMany({
     skipDuplicates: true,
     data: [
@@ -543,7 +534,6 @@ async function main() {
         p90Score: 82.0,
         graduates: 52300,
       },
-      // 2022
       {
         year: 2022,
         subject: 'Matematyka',
@@ -566,7 +556,6 @@ async function main() {
         p90Score: 88.0,
         graduates: 15800,
       },
-      // 2021
       {
         year: 2021,
         subject: 'Matematyka',
@@ -581,7 +570,6 @@ async function main() {
     ],
   })
 
-  // Dormitories
   await prisma.dormitory.createMany({
     skipDuplicates: true,
     data: [
@@ -616,7 +604,6 @@ async function main() {
     ],
   })
 
-  // News
   await prisma.news.createMany({
     skipDuplicates: true,
     data: [
@@ -649,11 +636,6 @@ async function main() {
   console.log('✅ Seeding complete!')
 }
 
-/**
- * Sample content ELA does not publish: events, student organisations, recruitment and
- * dormitory deadlines, more news, recent matura results. Each part is added once (when its
- * table is empty or the row is missing), also to a database that already holds ELA data.
- */
 async function seedSamples() {
   const unis = await prisma.university.findMany({
     where: { slug: { in: ['uw', 'uj', 'pw', 'pwr', 'agh'] } },
@@ -725,7 +707,6 @@ async function seedSamples() {
     })
   }
 
-  // The next admission round of the programmes that have sample thresholds.
   if ((await prisma.recruitmentDeadline.count()) === 0) {
     const programs = await prisma.universityProgram.findMany({
       where: { maturaSubjects: { isEmpty: false } },
@@ -739,9 +720,7 @@ async function seedSamples() {
     })
   }
 
-  // Sample thresholds, limits and applicants of the last two rounds (ELA has none of these).
   const thresholds: Record<string, [number, number, number]> = {
-    // field: threshold (points %), places, applicants
     Informatyka: [76, 200, 1610],
     Prawo: [79, 420, 2950],
     Lekarski: [92, 300, 4100],
@@ -806,9 +785,7 @@ async function seedSamples() {
     })
   }
 
-  // Recent matura results; existing years stay as they are.
   const matura: [string, MaturaLevel, number, number, number, number, number, number, number][] = [
-    // subject, level, year, avg, p25, p50, p75, p90, takers
     ['Matematyka', MaturaLevel.BASIC, 2024, 60, 44, 62, 78, 90, 262000],
     ['Matematyka', MaturaLevel.BASIC, 2025, 67, 52, 70, 84, 94, 259000],
     ['Matematyka', MaturaLevel.EXTENDED, 2024, 39, 22, 36, 54, 72, 98000],

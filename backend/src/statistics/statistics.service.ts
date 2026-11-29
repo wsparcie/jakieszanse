@@ -4,7 +4,6 @@ import { PrismaService } from '../prisma/prisma.service'
 import { ProgramSort, QueryProgramsDto } from './dto/query-programs.dto'
 import { TtlCache } from '../common/ttl-cache'
 
-/** One programme with its latest graduate outcomes and its latest cohort with a completion rate. */
 export interface ProgramRow {
   programId: number
   fieldName: string
@@ -29,7 +28,6 @@ export interface ProgramRow {
   pointThreshold: number | null
 }
 
-// SQL for each sort key; only these strings ever reach ORDER BY.
 const SORT_SQL: Record<ProgramSort, string> = {
   medianSalary: 'e."medianSalary"',
   medianSalaryFirstYear: 'e."medianSalaryFirstYear"',
@@ -43,12 +41,10 @@ const SORT_SQL: Record<ProgramSort, string> = {
   universityName: 'u.name',
 }
 
-// Rankings ignore groups this small: one or two graduates swing a median.
 const RANKING_MIN_GRADUATES = 30
 
 @Injectable()
 export class StatisticsService {
-  // ELA publishes about once a year, so aggregates are safe to cache for a few minutes.
   private readonly cache = new TtlCache(10 * 60 * 1000)
 
   constructor(private prisma: PrismaService) {}
@@ -85,10 +81,6 @@ export class StatisticsService {
     })
   }
 
-  /**
-   * Honest coverage: which graduation and admission years have data, and how much of the
-   * catalogue actually has outcomes. Students should see where the gaps are.
-   */
   async getCoverage() {
     return this.cache.wrap('coverage', async () => {
       const [graduation, admissions, activePrograms, withOutcomes, universities, universitiesWithOutcomes] =
@@ -176,10 +168,6 @@ export class StatisticsService {
     })
   }
 
-  /**
-   * The statistics table: running programmes with their latest outcomes, filtered, sorted
-   * and paged in SQL (there are over ten thousand).
-   */
   async getPrograms(query: QueryProgramsDto & { year?: number }) {
     const {
       search,
@@ -217,7 +205,6 @@ export class StatisticsService {
     }
     if (minGraduates > 0) conditions.push(Prisma.sql`e."graduatesCount" >= ${minGraduates}`)
     if (year) conditions.push(Prisma.sql`e.year = ${year}`)
-    // Sorting by an outcome only makes sense among programmes that have it.
     if (!['fieldName', 'universityName'].includes(sort)) {
       conditions.push(Prisma.sql`${Prisma.raw(SORT_SQL[sort])} IS NOT NULL`)
     }
@@ -262,19 +249,16 @@ export class StatisticsService {
     return { data: rows, total, page, limit, totalPages: Math.ceil(total / limit) }
   }
 
-  /** Graduates of the latest graduation year, best paid first. */
   async getSalaryRanking(limit = 20) {
     return this.cache.wrap(`ranking:salary:${limit}`, () => this.ranking('medianSalary', 'desc', limit))
   }
 
-  /** Graduates of the latest graduation year, lowest unemployment risk first. */
   async getEmploymentRanking(limit = 20) {
     return this.cache.wrap(`ranking:employment:${limit}`, () =>
       this.ranking('unemploymentRisk', 'asc', limit),
     )
   }
 
-  /** Highest share of students finishing (within two years after the regular end). */
   async getCompletionRanking(limit = 20) {
     return this.cache.wrap(`ranking:completion:${limit}`, async () => {
       const result = await this.getPrograms({
@@ -287,7 +271,6 @@ export class StatisticsService {
     })
   }
 
-  /** Universities: running programmes, graduates and pay of the latest graduation year. */
   async getUniversityTable(limit = 50) {
     return this.cache.wrap(`university-table:${limit}`, async () => {
       const latest = await this.prisma.employmentStats.aggregate({ _max: { year: true } })

@@ -40,11 +40,9 @@ import { AppService } from './app.service'
     SeoModule,
   ],
   controllers: [AppController],
-  // ThrottlerModule alone limits nothing; the guard applies the limit to every route.
   providers: [
     AppService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
-    // Counts every request for the Prometheus 5xx / latency metrics.
     { provide: APP_INTERCEPTOR, useClass: MetricsInterceptor },
   ],
 })

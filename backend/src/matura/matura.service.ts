@@ -23,9 +23,7 @@ export interface ProgramMatch {
 
 export interface MaturaMatches {
   matches: ProgramMatch[]
-  /** Programmes with known matura requirements that could actually be scored. */
   considered: number
-  /** All active programmes; most have no published matura requirements, so they are skipped. */
   totalActive: number
 }
 
@@ -69,19 +67,12 @@ export class MaturaService {
     return result.map((r) => r.subject)
   }
 
-  /**
-   * Matura calculator: given user's matura scores, find programs they could qualify for
-   * and calculate their chances of admission.
-   */
   async calculateChances(scores: MaturaScore[]): Promise<MaturaMatches> {
-    // Build a score map for quick lookup: subject+level -> score
     const scoreMap = new Map<string, number>()
     for (const s of scores) {
       scoreMap.set(`${s.subject.toLowerCase()}:${s.level}`, s.score)
     }
 
-    // Only programmes whose required matura subjects are known can be scored. Most
-    // programmes have none, so we also report how many were considered out of all active ones.
     const [programs, totalActive] = await Promise.all([
       this.prisma.universityProgram.findMany({
         where: { isActive: true, maturaSubjects: { isEmpty: false } },
@@ -99,8 +90,6 @@ export class MaturaService {
     for (const program of programs) {
       const latestStats = program.yearlyStats[0]
 
-      // Calculate "recruitment points" from matura scores
-      // Polish system: usually best subject score * weight
       let calculatedPoints = 0
       for (const subject of program.maturaSubjects) {
         const extScore = scoreMap.get(`${subject.toLowerCase()}:EXTENDED`)
@@ -134,7 +123,6 @@ export class MaturaService {
       })
     }
 
-    // Sort: high chance first, then by university name
     const order = ['high', 'medium', 'low', 'very-low']
     results.sort(
       (a, b) =>

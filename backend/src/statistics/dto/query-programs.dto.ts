@@ -41,13 +41,11 @@ export class QueryProgramsDto {
   @MaxLength(80)
   city?: string
 
-  /** Only programmes whose recorded matura requirements include this subject. */
   @IsOptional()
   @IsString()
   @MaxLength(60)
   subject?: string
 
-  /** Only programmes whose latest recorded threshold is at most this many points (sample data). */
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
@@ -55,7 +53,6 @@ export class QueryProgramsDto {
   @Max(100)
   maxThreshold?: number
 
-  /** Hide programmes with fewer graduates in their latest year (small groups are noisy). */
   @IsOptional()
   @Type(() => Number)
   @IsInt()

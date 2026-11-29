@@ -24,11 +24,8 @@ import {
 import { RadonInstitution, fetchRadonInstitutions } from './radon'
 
 export interface ElaImportOptions {
-  /** URL or local path of graduates-major-data.csv */
   graduates?: string
-  /** URL or local path of students-major-data.csv */
   students?: string
-  /** Look up current names, cities, addresses and websites in RAD-on (default true). */
   radon?: boolean
 }
 
@@ -40,7 +37,6 @@ export interface ElaImportSummary {
   employmentRows: number
   cohortRows: number
   mergedSamplePrograms: number
-  // Data quality: rows and values that were dropped or collapsed rather than stored.
   quality: {
     malformedRows: number
     duplicateRows: number
@@ -48,17 +44,10 @@ export interface ElaImportSummary {
   }
 }
 
-// Columns ELA does not publish. Rows may hold sample values; an import keeps them.
 const SAMPLE_COLUMNS = ['pointThreshold', 'acceptanceLimit', 'applicantsCount', 'acceptanceRate'] as const
 
 const BATCH = 1000
 
-/**
- * Loads ELA's "source data" files into the database: universities, fields of study,
- * programmes, graduates' outcomes per graduation year and students' outcomes per starting
- * year. Programmes are matched by ELA id and mode, so a re-import updates in place.
- * Statistics of ELA programmes are replaced on every run.
- */
 export class ElaImporter {
   constructor(
     private readonly prisma: PrismaClient,
@@ -66,13 +55,11 @@ export class ElaImporter {
   ) {}
 
   async run(options: ElaImportOptions = {}): Promise<ElaImportSummary> {
-    // All maps are keyed by programKey(): ELA id plus mode.
     const programs = new Map<string, ElaProgram>()
     const latestYear = new Map<string, number>()
     const employment = new Map<string, ElaEmployment[]>()
     const cohorts = new Map<string, ElaCohort[]>()
 
-    // 1. Read both files. A programme's details come from its most recent row.
     let rows = 0
     let malformed = 0
     let duplicates = 0
@@ -113,16 +100,13 @@ export class ElaImporter {
       }
     }
 
-    // 2. Universities, fields, programmes.
     const universityIds = await this.importUniversities(programs, radon)
     const fieldIds = await this.importFields(programs)
 
-    // Active: graduates or new students in the last three years of data.
     const newest = Math.max(...latestYear.values())
     const isActive = (key: string) => (latestYear.get(key) ?? 0) >= newest - 2
     const { ids: programIds, unmatched } = await this.importPrograms(programs, universityIds, fieldIds, isActive)
 
-    // 3. Statistics.
     const employmentRows = await this.importEmployment(employment, programIds)
     const cohortRows = await this.importCohorts(cohorts, programIds)
     const merged = await this.mergeSamplePrograms(employment, programIds)
@@ -147,11 +131,6 @@ export class ElaImporter {
     return summary
   }
 
-  /**
-   * ELA university id -> University.id. Rows made by hand are adopted when the name, the
-   * short name or the website matches. RAD-on supplies the current name: ELA keeps the name
-   * from the time of graduation, e.g. "Państwowa Wyższa Szkoła Zawodowa" before a rename.
-   */
   private async importUniversities(
     programs: Map<string, ElaProgram>,
     radon: Map<number, RadonInstitution>,
@@ -211,7 +190,6 @@ export class ElaImporter {
     return ids
   }
 
-  /** fieldKey(name, level) -> FieldOfStudy.id */
   private async importFields(programs: Map<string, ElaProgram>) {
     const wanted = new Map<string, { name: string; level: StudyLevel; domain: string | null }>()
     for (const p of programs.values()) {
@@ -234,7 +212,6 @@ export class ElaImporter {
         })),
       })
     }
-    // Existing fields (hand-made ones included) get the ELA domain when they have none.
     for (const f of existing.filter((f) => !f.domain)) {
       const domain = wanted.get(fieldKey(f.name, f.level))?.domain
       if (domain) await this.prisma.fieldOfStudy.update({ where: { id: f.id }, data: { domain } })
@@ -249,7 +226,6 @@ export class ElaImporter {
     return ids
   }
 
-  /** programKey -> UniversityProgram.id, plus how many keys had no university or field. */
   private async importPrograms(
     programs: Map<string, ElaProgram>,
     universityIds: Map<number, number>,
@@ -327,7 +303,6 @@ export class ElaImporter {
         rows.push({
           programId,
           ...stats,
-          // First-year pay compares graduation years fairly: later years are observed less long.
           salaryDynamics: change(stats.medianSalaryFirstYear, previous?.medianSalaryFirstYear ?? null, true),
           unemploymentDynamics: change(stats.unemploymentRisk, previous?.unemploymentRisk ?? null, false),
           avgJobSearchTimeDynamics: change(
@@ -348,7 +323,6 @@ export class ElaImporter {
   }
 
   private async importCohorts(cohorts: Map<string, ElaCohort[]>, programIds: Map<string, number>) {
-    // Sample columns (thresholds and the like) survive the replacement of ELA's columns.
     const kept = new Map<string, Partial<Record<(typeof SAMPLE_COLUMNS)[number], number | null>>>()
     for (const row of await this.prisma.programYearlyStats.findMany({
       where: {
@@ -382,16 +356,10 @@ export class ElaImporter {
     return rows.length
   }
 
-  /**
-   * Hand-made (sample) programmes are folded into the matching ELA programme: same
-   * university, field and mode, the largest one when there are several. Their thresholds,
-   * limits, matura subjects and deadlines move over; their made-up outcomes are dropped.
-   */
   private async mergeSamplePrograms(
     employment: Map<string, ElaEmployment[]>,
     programIds: Map<string, number>,
   ) {
-    // Graduates in the programme's most recent year
     const size = new Map<number, number>()
     for (const [key, years] of employment) {
       const programId = programIds.get(key)
@@ -413,7 +381,6 @@ export class ElaImporter {
           mode: sample.mode,
         },
       })
-      // A running programme first, then the one with most recent graduates
       const target = candidates.sort(
         (a, b) => Number(b.isActive) - Number(a.isActive) || (size.get(b.id) ?? 0) - (size.get(a.id) ?? 0),
       )[0]
@@ -455,10 +422,8 @@ export class ElaImporter {
   }
 }
 
-// Details recent rows often leave empty: since 2020 ELA rarely names the faculty.
 const DETAILS = ['unitName', 'profile', 'domain', 'semesters', 'specialization'] as const
 
-/** Keeps the programme details from its most recent row, gaps filled from older rows. */
 export function remember(
   programs: Map<string, ElaProgram>,
   latestYear: Map<string, number>,
@@ -478,7 +443,6 @@ export function remember(
   return key
 }
 
-/** One row per programme and year; a duplicate keeps the larger group. Returns 1 for a duplicate. */
 export function addYear<T extends { year: number }>(
   target: Map<string, T[]>,
   key: string,

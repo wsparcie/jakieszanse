@@ -1,14 +1,8 @@
-// ─── Enums ────────────────────────────────────────────────────────────────────
-
 export type UniversityType = 'PUBLIC' | 'PRIVATE' | 'CHURCH' | 'MILITARY'
 export type StudyLevel = 'BACHELOR' | 'MASTER' | 'PHD' | 'UNIFIED' | 'POSTGRADUATE'
 export type StudyMode = 'STATIONARY' | 'ONLINE' | 'EVENING' | 'EXTRAMURAL'
 export type MaturaLevel = 'BASIC' | 'EXTENDED'
 export type ChanceLevel = 'high' | 'medium' | 'low' | 'very-low'
-
-// Shares are fractions (0.05 = 5 %), salaries are PLN gross per month.
-
-// ─── University ───────────────────────────────────────────────────────────────
 
 export interface University {
   id: number
@@ -38,8 +32,6 @@ export interface UniversityDetail extends University {
   studentOrgs: StudentOrganization[]
 }
 
-// ─── Field of Study ───────────────────────────────────────────────────────────
-
 export interface FieldOfStudy {
   id: number
   name: string
@@ -55,7 +47,6 @@ export interface FieldOfStudyDetail extends FieldOfStudy {
   programs: UniversityProgram[]
 }
 
-/** One graduation year of a field, all its programmes weighted by graduates. */
 export interface FieldTrendYear {
   year: number
   programs: number
@@ -75,8 +66,6 @@ export interface FieldTrends {
   field: { id: number; name: string }
   years: FieldTrendYear[]
 }
-
-// ─── Program ──────────────────────────────────────────────────────────────────
 
 export interface UniversityProgram {
   id: number
@@ -98,7 +87,6 @@ export interface UniversityProgram {
   recruitmentDeadlines?: RecruitmentDeadline[]
 }
 
-/** Per year the students started. Thresholds, limits and applicants are sample data. */
 export interface ProgramYearlyStats {
   year: number
   pointThreshold?: number | null
@@ -112,7 +100,6 @@ export interface ProgramYearlyStats {
   dropoutRate?: number | null
 }
 
-/** Per graduation year (ELA). */
 export interface EmploymentStats {
   year: number
   graduatesCount?: number | null
@@ -147,7 +134,6 @@ export interface RecruitmentDeadline {
   resultsDate?: string | null
 }
 
-/** A row of the statistics table and of the rankings. */
 export interface ProgramRow {
   programId: number
   fieldName: string
@@ -183,8 +169,6 @@ export interface UniversityRow {
   medianSalary: number | null
   unemploymentRisk: number | null
 }
-
-// ─── Supporting entities ─────────────────────────────────────────────────────
 
 type UniversityRef = Pick<University, 'id' | 'name' | 'shortName' | 'slug' | 'city'>
 
@@ -232,8 +216,6 @@ export interface Event {
   university?: UniversityRef | null
 }
 
-// ─── Matura ───────────────────────────────────────────────────────────────────
-
 export interface MaturaStats {
   id: number
   year: number
@@ -267,8 +249,6 @@ export interface ProgramMatch {
   chanceOfGettingIn: ChanceLevel
 }
 
-// ─── Auth & User ──────────────────────────────────────────────────────────────
-
 export interface User {
   id: number
   email: string
@@ -292,8 +272,6 @@ export interface Profile extends User {
   maturaScores: (MaturaScore & { id: number; year: number })[]
 }
 
-// ─── API pagination ───────────────────────────────────────────────────────────
-
 export interface PaginatedResponse<T> {
   data: T[]
   total: number
@@ -301,8 +279,6 @@ export interface PaginatedResponse<T> {
   limit: number
   totalPages: number
 }
-
-// ─── Statistics overview ──────────────────────────────────────────────────────
 
 export interface StatisticsOverview {
   universities: number
