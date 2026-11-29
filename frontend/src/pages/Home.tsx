@@ -31,7 +31,7 @@ export default function Home() {
         <div className="relative z-10 max-w-2xl">
           <p className="stat-label">Dane ELA o {num(overview?.programs)} programach studiów</p>
           <h1 className="mt-3 text-5xl font-black leading-[1.05] tracking-tight text-tomato-600 sm:text-6xl">
-            {user ? `Cześć, ${user.name ?? user.email.split('@')[0]}!` : 'Jakie masz szanse?'}
+            {user ? `Cześć, ${user.email.split('@')[0]}!` : 'Jakie masz szanse?'}
           </h1>
           <StripeRule className="mt-4 w-40" />
           <p className="mt-5 text-lg text-navy-800">

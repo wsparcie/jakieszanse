@@ -47,11 +47,11 @@ export class AuthService {
     }
 
     try {
-      const user = await this.usersService.create({ email, passwordHash, name: dto.name })
+      const user = await this.usersService.create({ email, passwordHash })
       const token = await this.issueVerificationToken(user.id)
       this.dispatchVerificationMail(user.email, token)
     } catch (error) {
-      this.logger.error(`Registration failed for ${email}: ${(error as Error).message}`)
+      this.logger.error(`Registration failed: ${(error as Error).message}`)
     }
 
     return { message: REGISTER_RESPONSE }
@@ -147,7 +147,7 @@ export class AuthService {
 
   private dispatchVerificationMail(email: string, token: string) {
     this.sendVerificationMail(email, token).catch((error) =>
-      this.logger.error(`Could not send verification mail to ${email}: ${(error as Error).message}`),
+      this.logger.error(`Could not send verification mail: ${(error as Error).message}`),
     )
   }
 
@@ -155,7 +155,7 @@ export class AuthService {
     try {
       await this.mailService.send(message)
     } catch (error) {
-      this.logger.error(`Could not send "${message.subject}" to ${message.to}: ${(error as Error).message}`)
+      this.logger.error(`Could not send "${message.subject}": ${(error as Error).message}`)
     }
   }
 

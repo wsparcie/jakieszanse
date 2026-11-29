@@ -42,7 +42,7 @@ export class UsersService {
     return rest
   }
 
-  async create(data: { email: string; passwordHash: string; name?: string }) {
+  async create(data: { email: string; passwordHash: string }) {
     return this.prisma.user.create({ data: { ...data, email: data.email.trim().toLowerCase() } })
   }
 
@@ -127,7 +127,10 @@ export class UsersService {
   }
 
   async deleteAccount(userId: number) {
-    await this.prisma.user.delete({ where: { id: userId } })
+    await this.prisma.$transaction([
+      this.prisma.aiUsage.deleteMany({ where: { userId } }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ])
     return { deleted: true }
   }
 }

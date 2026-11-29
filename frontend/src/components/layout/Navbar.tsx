@@ -40,7 +40,7 @@ export default function Navbar() {
               className="hidden text-sm font-semibold text-navy-800 hover:text-tomato-600 md:block"
               title="Moje konto"
             >
-              {user?.name ?? user?.email}
+              {user?.email}
             </Link>
             <button type="button" onClick={logout} className="btn-ghost px-3" title="Wyloguj się">
               <LogOut className="h-4 w-4" />
