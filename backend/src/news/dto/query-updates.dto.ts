@@ -1,5 +1,6 @@
 import { IsInt, IsOptional, IsString, Matches, Max, Min } from 'class-validator'
 import { Type } from 'class-transformer'
+import { MAX_INT32 } from '../../common/parse-int32.pipe'
 
 /** Filters shared by /news and /events. */
 export class QueryUpdatesDto {
@@ -7,6 +8,7 @@ export class QueryUpdatesDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(MAX_INT32)
   universityId?: number
 
   /** Entries of the universities that run this field of study */

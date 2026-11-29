@@ -7,11 +7,11 @@ import {
   Body,
   UseGuards,
   Request,
-  ParseIntPipe,
 } from '@nestjs/common'
 import { UsersService } from './users.service'
 import { JwtAuthGuard } from '../auth/jwt-auth.guard'
 import { SaveMaturaScoreDto } from '../matura/dto/matura-score.dto'
+import { ParseInt32Pipe } from '../common/parse-int32.pipe'
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -24,22 +24,22 @@ export class UsersController {
   }
 
   @Post('me/universities/:id')
-  saveUniversity(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+  saveUniversity(@Request() req: any, @Param('id', ParseInt32Pipe) id: number) {
     return this.usersService.saveUniversity(req.user.userId, id)
   }
 
   @Delete('me/universities/:id')
-  unsaveUniversity(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+  unsaveUniversity(@Request() req: any, @Param('id', ParseInt32Pipe) id: number) {
     return this.usersService.unsaveUniversity(req.user.userId, id)
   }
 
   @Post('me/fields/:id')
-  saveField(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+  saveField(@Request() req: any, @Param('id', ParseInt32Pipe) id: number) {
     return this.usersService.saveField(req.user.userId, id)
   }
 
   @Delete('me/fields/:id')
-  unsaveField(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+  unsaveField(@Request() req: any, @Param('id', ParseInt32Pipe) id: number) {
     return this.usersService.unsaveField(req.user.userId, id)
   }
 
@@ -49,7 +49,7 @@ export class UsersController {
   }
 
   @Delete('me/matura-scores/:id')
-  deleteMaturaScore(@Request() req: any, @Param('id', ParseIntPipe) id: number) {
+  deleteMaturaScore(@Request() req: any, @Param('id', ParseInt32Pipe) id: number) {
     return this.usersService.deleteMaturaScore(req.user.userId, id)
   }
 
