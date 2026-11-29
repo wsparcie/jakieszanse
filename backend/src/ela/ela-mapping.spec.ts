@@ -136,7 +136,6 @@ describe('ELA mapping', () => {
     expect(count('-5')).toBeNull() // negative people
     expect(salary('-100')).toBeNull()
     expect(salary('999999999')).toBeNull()
-    // Impossibly large shares or counts become "no data", the rest still parse.
     expect(employmentFromRow({ P_ROKDYP: '2020', P_N: '-3', P_ME_ZAR: '-1', P_PROC_MIES_BEZR: '999' })).toMatchObject({
       year: 2020,
       graduatesCount: null,

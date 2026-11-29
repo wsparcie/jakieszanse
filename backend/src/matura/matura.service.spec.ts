@@ -70,7 +70,6 @@ describe('MaturaService', () => {
         calculatedPoints: 80,
         acceptanceRate: 0.5,
       })
-      // Coverage is reported so the UI can say how much was skipped.
       expect(res.considered).toBe(4)
       expect(res.totalActive).toBe(100)
     })

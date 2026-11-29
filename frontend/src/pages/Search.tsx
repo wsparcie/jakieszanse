@@ -6,7 +6,6 @@ import { LevelBadge, UniTypeBadge } from '../components/ui/Badge'
 import { Empty, LoadingSpinner } from '../components/ui/LoadingSpinner'
 import { num } from '../lib/format'
 
-/** Results of the top bar search: universities and fields side by side. */
 export default function SearchPage() {
   const [params] = useSearchParams()
   const q = params.get('q') ?? ''

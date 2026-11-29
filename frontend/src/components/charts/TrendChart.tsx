@@ -16,7 +16,6 @@ interface Point {
   value: number | null
 }
 
-/** One measure over time (one series: the title names it, no legend). */
 export function TrendChart({
   data,
   format,
@@ -28,7 +27,6 @@ export function TrendChart({
 }: {
   data: Point[]
   format: (v: number) => string
-  /** Shorter labels for the axis ticks; defaults to `format` */
   axisFormat?: (v: number) => string
   color?: string
   valueLabel: string
@@ -91,7 +89,6 @@ export function TrendChart({
   )
 }
 
-/** Up to four programmes over the same years; legend plus colour dots in the tooltip. */
 export function MultiTrendChart({
   years,
   series,

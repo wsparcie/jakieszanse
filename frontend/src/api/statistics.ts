@@ -51,7 +51,6 @@ export const statisticsApi = {
   getCompletionRanking: (limit = 20) =>
     client.get<ProgramRow[]>('/statistics/rankings/completion', { params: { limit } }).then((r) => r.data),
 
-  /** Full history of up to four programmes. */
   comparePrograms: (programIds: number[]) =>
     client
       .get<UniversityProgram[]>('/statistics/compare', { params: { ids: programIds.join(',') } })

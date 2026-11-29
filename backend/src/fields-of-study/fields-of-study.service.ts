@@ -3,10 +3,8 @@ import { PrismaService } from '../prisma/prisma.service'
 import { COHORT_SUMMARY, EMPLOYMENT_SUMMARY } from '../prisma/summary-selects'
 import { QueryFieldDto } from './dto/query-field.dto'
 
-// Fields with no running programme (only historic ELA data) stay out of lists.
 const RUNNING = { programs: { some: { isActive: true } } }
 
-/** Averages weighted by the number of graduates, ignoring programmes without the value. */
 function weighted<T>(rows: T[], value: (r: T) => number | null | undefined, weight: (r: T) => number) {
   let sum = 0
   let total = 0
@@ -91,10 +89,6 @@ export class FieldsOfStudyService {
     return fields
   }
 
-  /**
-   * The field across all its programmes, per graduation year: graduates, and pay,
-   * unemployment and job search weighted by each programme's graduates.
-   */
   async getEmploymentTrends(slug: string) {
     const field = await this.prisma.fieldOfStudy.findUnique({
       where: { slug },
@@ -125,7 +119,6 @@ export class FieldsOfStudyService {
         workingInFirstYearPct: weighted(rows, (r) => r.workingInFirstYearPct, graduates),
         hadWorkExperiencePct: weighted(rows, (r) => r.hadWorkExperiencePct, graduates),
         hadStudyExperiencePct: weighted(rows, (r) => r.hadStudyExperiencePct, graduates),
-        // Pay in years 1..n after the diploma, as far as ELA has observed this year's graduates
         salaryByYear: Array.from({ length: longest }, (_, i) =>
           weighted(rows, (r) => r.medianSalaryByYear[i], graduates),
         ),

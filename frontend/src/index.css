@@ -20,7 +20,7 @@
   h2,
   h3 {
     @apply font-display text-navy-800;
-    /* Fraunces' soft axis gives the rounded, Cooper-like 70s letterforms. */
+
     font-variation-settings: 'SOFT' 100;
   }
 
@@ -46,7 +46,6 @@
     @apply btn bg-navy-800 text-cream-50 hover:bg-navy-700;
   }
 
-  /* White on tomato-600 keeps 4.5:1; the lighter tomato is only for shapes. */
   .btn-accent {
     @apply btn bg-tomato-600 text-white shadow-retro-sm hover:bg-tomato-700;
   }

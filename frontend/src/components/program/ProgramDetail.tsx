@@ -11,10 +11,6 @@ import { LoadingSpinner, Empty } from '../ui/LoadingSpinner'
 import { TrendChart } from '../charts/TrendChart'
 import { SalarySpread } from '../charts/SalarySpread'
 
-/**
- * Everything about one programme, README's "przed" (before: admission, cohorts) and "po"
- * (after: graduates on the labour market). Loads the full history on open.
- */
 export function ProgramDetail({ programId }: { programId: number }) {
   const { pathname } = useLocation()
   const { data, isLoading, error } = useQuery({
@@ -29,7 +25,6 @@ export function ProgramDetail({ programId }: { programId: number }) {
   const employment = [...(program.employmentStats ?? [])].sort((a, b) => a.year - b.year)
   const cohorts = [...(program.yearlyStats ?? [])].sort((a, b) => b.year - a.year)
   const latest = employment[employment.length - 1]
-  // The newest graduation year observed for at least three years after the diploma
   const path = [...employment].reverse().find((e) => (e.medianSalaryByYear?.length ?? 0) >= 3)
 
   return (
@@ -145,7 +140,6 @@ function Fact({ label, children, wide }: { label: string; children: React.ReactN
   )
 }
 
-/** "Po": the README's labour-market measures, with year-on-year changes. */
 export function Outcomes({ e }: { e: EmploymentStats }) {
   const rows: [string, React.ReactNode, React.ReactNode?][] = [
     ['Mediana wynagrodzeń', pln(e.medianSalary)],
@@ -191,7 +185,6 @@ export function Outcomes({ e }: { e: EmploymentStats }) {
   )
 }
 
-/** Thresholds, places and applicants: not in ELA, so sample data. */
 function Admission({ cohorts }: { cohorts: ProgramYearlyStats[] }) {
   const rows = cohorts.filter((c) => c.pointThreshold != null || c.acceptanceLimit != null)
   if (rows.length === 0) return null
@@ -262,7 +255,6 @@ export function Deadlines({ deadlines }: { deadlines: RecruitmentDeadline[] }) {
   )
 }
 
-/** ELA's students data: how many started, dropped out and finished. */
 function Cohorts({ cohorts }: { cohorts: ProgramYearlyStats[] }) {
   const rows = cohorts.filter((c) => c.enrolledCount != null)
   if (rows.length === 0) return null

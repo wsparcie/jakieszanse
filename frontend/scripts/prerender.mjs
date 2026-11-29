@@ -1,12 +1,3 @@
-// Post-build prerender for the static routes (landing, lists, legal pages).
-//
-// This is *head* prerendering: for each route we write dist/<route>/index.html with a real
-// <title>, <meta description>, canonical and Open Graph tags, while keeping the SPA entry so
-// the app still mounts normally. Crawlers without JS get correct metadata (and the sitemap
-// lists the URLs); the client still fills in the body and dynamic detail pages.
-//
-// It needs only Node — no headless browser and no backend at build time. nginx's
-// `try_files $uri $uri/ /index.html` serves these files for /route and /route/.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -78,7 +69,6 @@ const esc = (s) =>
 
 function withHead(route) {
   const url = `${base}/${route.path ? `${route.path}/` : ''}`
-  // Drop the template's existing title/description/og:title/og:description so we can set ours.
   let html = template
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, '')

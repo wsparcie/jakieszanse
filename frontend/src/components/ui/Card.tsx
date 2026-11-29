@@ -1,6 +1,5 @@
 import { clsx } from 'clsx'
 
-/** Five thin bands under a heading: the theme's 70s stripe motif. */
 export function StripeRule({ className }: { className?: string }) {
   return (
     <div className={clsx('flex h-2 w-28 overflow-hidden rounded-full', className)} aria-hidden="true">
@@ -65,7 +64,6 @@ interface StatCardProps {
   label: string
   value: React.ReactNode
   sub?: React.ReactNode
-  /** Coloured band on the left: which stripe this number belongs to */
   tone?: 'green' | 'orange' | 'red' | 'purple' | 'blue'
   className?: string
 }
@@ -95,7 +93,6 @@ export function StatCard({ label, value, sub, tone = 'red', className }: StatCar
   )
 }
 
-/** A change next to a number: green when it is good news, tomato when it is not. */
 export function Delta({ value, good }: { value: string | null; good: boolean | null }) {
   if (!value) return null
   return (
@@ -110,10 +107,6 @@ export function Delta({ value, good }: { value: string | null; good: boolean | n
   )
 }
 
-/**
- * The source and "as of" year under a chart, so a number is never shown without its origin.
- * Pass the years present in the data; the newest is shown as the as-of year.
- */
 export function DataSource({
   years,
   source = 'ELA (Ekonomiczne Losy Absolwentów), MNiSW',

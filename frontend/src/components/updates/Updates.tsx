@@ -6,7 +6,6 @@ import type { Event, News } from '../../types'
 import { date } from '../../lib/format'
 import { Empty, LoadingSpinner } from '../ui/LoadingSpinner'
 
-/** Aktualności: newest first. */
 export function NewsList({ query, showUniversity = true }: { query?: UpdatesQuery; showUniversity?: boolean }) {
   const { data, isLoading } = useQuery({
     queryKey: ['news', query],
@@ -65,7 +64,6 @@ export function NewsItem({ item, showUniversity = true }: { item: News; showUniv
   )
 }
 
-/** Wydarzenia: upcoming, soonest first, with a calendar tile. */
 export function EventList({ query, showUniversity = true }: { query?: UpdatesQuery; showUniversity?: boolean }) {
   const { data, isLoading } = useQuery({
     queryKey: ['events', query],

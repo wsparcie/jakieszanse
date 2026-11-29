@@ -3,13 +3,8 @@ import { ConfigService } from '@nestjs/config'
 import { PrismaService } from '../prisma/prisma.service'
 import { TtlCache } from '../common/ttl-cache'
 
-// Pages that always exist, in a stable order.
 const STATIC_PATHS = ['', 'kierunki', 'uczelnie', 'statystyki', 'matura', 'doradca', 'metodologia']
 
-/**
- * A sitemap for crawlers: static pages plus every field and university page. Dynamic content
- * comes from the database and is cached because it changes about once a year.
- */
 @Controller('sitemap.xml')
 export class SitemapController {
   private readonly cache = new TtlCache(10 * 60 * 1000)

@@ -1,7 +1,6 @@
 import { IsEmail, IsString, Matches, MinLength, MaxLength, IsOptional } from 'class-validator'
 import { NormalizeEmail, SanitizeText, StrictString } from './email.transform'
 
-// Letters (any script), combining marks, digits, spaces and . ' ’ -
 const NAME_PATTERN = /^[\p{L}\p{M}\p{N} .'’-]+$/u
 
 export class RegisterDto {

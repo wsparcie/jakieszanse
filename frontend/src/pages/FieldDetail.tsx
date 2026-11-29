@@ -75,7 +75,6 @@ export default function FieldDetail() {
   )
 }
 
-/** README "po": the field's graduates across all programmes, weighted by programme size. */
 function AfterStudies({ years }: { years: FieldTrendYear[] }) {
   const latest = years[years.length - 1]
   if (!latest) return null
@@ -168,7 +167,6 @@ function AfterStudies({ years }: { years: FieldTrendYear[] }) {
   )
 }
 
-/** README "inteligentny poradnik": the AI reads this field's ELA data and the user's matura. */
 function Guide({ slug }: { slug: string }) {
   const { isAuthenticated } = useAuth()
   const guide = useMutation({ mutationFn: () => aiApi.guide(slug) })

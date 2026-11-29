@@ -1,9 +1,3 @@
-/*
- * RAD-on (https://radon.nauka.gov.pl) publishes the POL-on register of institutions as open
- * data. Its institution "id" is the same number as ELA's P_UCZELNIA, so it fills in what
- * ELA's files lack: city, address, website and the kind of institution.
- */
-
 const RADON_URL = 'https://radon.nauka.gov.pl/opendata/polon/institutions'
 
 export interface RadonInstitution {
@@ -25,7 +19,6 @@ export async function fetchRadonInstitutions(
   const institutions = new Map<number, RadonInstitution>()
   let token: string | null = null
 
-  // Pages of 100; the response carries the token of the next page.
   for (let page = 0; page < 100; page++) {
     const url = new URL(RADON_URL)
     url.searchParams.set('resultNumbers', '100')

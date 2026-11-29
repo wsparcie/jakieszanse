@@ -8,8 +8,6 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto'
 import { ResetPasswordDto } from './dto/reset-password.dto'
 import { ResendVerificationDto } from './dto/resend-verification.dto'
 
-// Stricter than the global limit: slows down password guessing and mass sign-ups.
-// Routes that create accounts or send mail get an even lower budget than the rest.
 @Throttle({ default: { limit: 10, ttl: 60000 } })
 @Controller('auth')
 export class AuthController {

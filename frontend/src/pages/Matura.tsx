@@ -153,7 +153,6 @@ function Calculator() {
   ])
   const [prefilled, setPrefilled] = useState(false)
 
-  // Saved scores replace the example ones once, when the profile arrives.
   useEffect(() => {
     if (!prefilled && profile?.maturaScores.length) {
       setScores(profile.maturaScores.map(({ subject, level, score }) => ({ subject, level, score })))

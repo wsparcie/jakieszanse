@@ -11,7 +11,6 @@ export class UniversitiesService {
     const { search, city, voivodeship, type, page = 1, limit = 20 } = query
     const skip = (page - 1) * limit
 
-    // Institutions with only historic ELA data (closed or merged) stay out of the list.
     const where: any = { isActive: true, programs: { some: { isActive: true } } }
     if (search) {
       where.OR = [

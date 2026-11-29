@@ -4,7 +4,6 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard'
 import { AiService, AI_DISCLAIMER } from './ai.service'
 import { ChatDto, CompareDto, GuideDto } from './dto/ai.dto'
 
-// Every call costs Gemini quota: signed-in users only, and a low rate limit.
 @UseGuards(JwtAuthGuard)
 @Throttle({ default: { limit: 10, ttl: 60000 } })
 @Controller('ai')
