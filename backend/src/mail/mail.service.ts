@@ -54,7 +54,7 @@ export class MailService implements OnModuleInit {
   async send(message: MailMessage): Promise<void> {
     if (!this.transporter) {
       if (process.env.NODE_ENV === 'production') {
-        this.logger.warn(`[mail not sent] to=${message.to} subject=${message.subject}`)
+        this.logger.warn(`[mail not sent] subject=${message.subject}`)
       } else {
         this.logger.log(`[mail not sent] to=${message.to} subject=${message.subject}\n${message.text}`)
       }
@@ -64,7 +64,7 @@ export class MailService implements OnModuleInit {
     try {
       await this.transporter.sendMail({ from, ...message })
     } catch (error) {
-      this.logger.error(`Failed to send mail to ${message.to}: ${(error as Error).message}`)
+      this.logger.error(`Failed to send mail: ${(error as Error).message}`)
       throw error
     }
   }

@@ -6,7 +6,6 @@ import { AuthShell, Field, FormError } from '../components/layout/AuthShell'
 
 export default function Register() {
   const { register } = useAuth()
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [password2, setPassword2] = useState('')
@@ -28,7 +27,7 @@ export default function Register() {
     }
     setLoading(true)
     try {
-      await register(email, password, name)
+      await register(email, password)
       setSent(true)
     } catch (err: any) {
       setError(err?.response?.data?.message ?? 'Rejestracja nie powiodła się. Sprawdź dane i spróbuj ponownie.')
@@ -86,16 +85,6 @@ export default function Register() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && <FormError>{error}</FormError>}
         <Field
-          id="register-name"
-          label="Imię (opcjonalne)"
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Jan"
-          autoComplete="given-name"
-          maxLength={100}
-        />
-        <Field
           id="register-email"
           label="Adres e-mail"
           type="email"
@@ -129,7 +118,12 @@ export default function Register() {
           {loading ? 'Tworzę konto…' : 'Załóż konto'}
         </button>
         <p className="text-xs text-steel-600">
-          Po rejestracji wyślemy link aktywacyjny. Konto działa dopiero po potwierdzeniu e-maila.
+          Po rejestracji wyślemy link aktywacyjny. Konto działa dopiero po potwierdzeniu e-maila. Zbieramy tylko e-mail,
+          skrót hasła i wyniki matury, które sam wpiszesz — zobacz{' '}
+          <Link to="/prywatnosc" className="link">
+            politykę prywatności
+          </Link>
+          .
         </p>
       </form>
     </AuthShell>

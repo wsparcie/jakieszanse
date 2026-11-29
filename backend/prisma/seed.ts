@@ -22,7 +22,6 @@ async function main() {
       create: {
         email: adminEmail,
         passwordHash: adminHash,
-        name: 'Administrator',
         role: 'ADMIN',
         emailVerifiedAt: new Date(),
       },
