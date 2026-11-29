@@ -7,7 +7,6 @@ import { PageHeader, Section } from '../components/ui/Card'
 import { FormError } from '../components/layout/AuthShell'
 import { useMeta } from '../hooks/useMeta'
 
-/** Account settings: export or delete your own data. */
 export default function Account() {
   useMeta('Moje konto | JakieSzanse', 'Eksport i usunięcie konta w jakieszanse.pl.')
   const { user, isAuthenticated, logout } = useAuth()

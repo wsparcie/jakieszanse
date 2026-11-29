@@ -54,7 +54,6 @@ export function ChanceBadge({ chance }: { chance: string }) {
   return <Badge variant={variant}>{label}</Badge>
 }
 
-/** Marks numbers that are not from ELA (thresholds, limits, applicants, events...). */
 export function SampleBadge() {
   return (
     <Badge variant="steel" title="ELA nie publikuje tych danych; to przykładowe wartości">

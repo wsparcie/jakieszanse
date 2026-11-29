@@ -12,7 +12,6 @@ export const maturaApi = {
 
   getSubjects: () => client.get<string[]>('/matura/stats/subjects').then((r) => r.data),
 
-  /** One subject, both levels, every year. */
   getSubjectHistory: (subject: string) =>
     client.get<MaturaStats[]>('/matura/stats/subject', { params: { name: subject } }).then((r) => r.data),
 

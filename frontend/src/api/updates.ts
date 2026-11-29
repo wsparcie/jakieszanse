@@ -7,7 +7,6 @@ export interface UpdatesQuery {
   limit?: number
 }
 
-/** Aktualności and wydarzenia: everywhere, of one university, or of a field's universities. */
 export const updatesApi = {
   getNews: (params?: UpdatesQuery) => client.get<News[]>('/news', { params }).then((r) => r.data),
   getEvents: (params?: UpdatesQuery) => client.get<Event[]>('/events', { params }).then((r) => r.data),

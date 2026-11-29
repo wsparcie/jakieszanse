@@ -4,7 +4,6 @@ import { GoogleGenerativeAI, GenerativeModel } from '@google/generative-ai'
 import { PrismaService } from '../prisma/prisma.service'
 import { MetricsService } from '../metrics/metrics.service'
 
-// gemini-2.0-flash is gone from the API; override with GEMINI_MODEL when this one retires.
 const DEFAULT_MODEL = 'gemini-2.5-flash'
 
 const LEVELS: Record<string, string> = {
@@ -26,10 +25,8 @@ const USER_QUOTA = 'Wyczerpano Twój dzienny limit zapytań do doradcy AI. Spró
 const GLOBAL_QUOTA = 'Serwis osiągnął dzienny limit zapytań do doradcy AI. Spróbuj ponownie później.'
 const PROVIDER_QUOTA = 'Przepraszamy, limit dostawcy AI został wyczerpany. Spróbuj ponownie później.'
 
-/** Rough token estimate (4 chars per token) used only for budgeting, not for the provider. */
 export const estimateTokens = (text: string) => Math.ceil((text ?? '').length / 4)
 
-/** The system instruction keeps chat grounded and resists prompt injection. */
 export function chatSystemInstruction(): string {
   return [
     'Jesteś doradcą edukacyjnym dla polskich uczniów szkół średnich pomagającym w wyborze kierunku studiów.',
@@ -74,10 +71,6 @@ export class AiService {
     return parseInt(this.configService.get<string>('AI_DAILY_GLOBAL_BUDGET') ?? '1000000', 10)
   }
 
-  /**
-   * Returns a Polish message when the request must not be sent, or null when it may.
-   * Both a per-user and a global daily budget apply; usage is persisted so it survives restarts.
-   */
   private async budgetBlock(userId: number | null, inputText: string): Promise<string | null> {
     if (!this.enabled) return KILL_SWITCHED
     if (!this.model) return DISABLED
@@ -115,7 +108,6 @@ export class AiService {
     this.metrics?.aiRequestsTotal.inc({ endpoint, outcome })
   }
 
-  /** "Inteligentny poradnik": a guide to one field, from ELA data and the user's matura. */
   async getStudyGuide(params: { fieldSlug: string; universitySlug?: string; userId: number }): Promise<string> {
     const field = await this.prisma.fieldOfStudy.findUnique({ where: { slug: params.fieldSlug } })
     if (!field) throw new NotFoundException('Field not found')

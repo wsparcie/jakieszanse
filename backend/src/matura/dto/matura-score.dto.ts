@@ -24,7 +24,6 @@ export class CalculateDto {
   scores: MaturaScoreDto[]
 }
 
-/** A score saved in the user's profile. */
 export class SaveMaturaScoreDto extends MaturaScoreDto {
   @IsInt()
   @Min(2005)

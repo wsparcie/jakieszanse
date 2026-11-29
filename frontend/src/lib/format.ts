@@ -1,5 +1,3 @@
-// Polish number formats for the data shown everywhere. `null` and `undefined` become "—".
-
 const DASH = '—'
 
 const missing = (v: number | null | undefined): v is null | undefined =>
@@ -9,7 +7,6 @@ export function pln(v: number | null | undefined) {
   return missing(v) ? DASH : `${Math.round(v).toLocaleString('pl-PL')} zł`
 }
 
-/** Axis ticks: 12000 -> "12 tys.", 2850 -> "2,9 tys." */
 export function plnShort(v: number | null | undefined) {
   if (missing(v)) return DASH
   if (Math.abs(v) < 1000) return `${num(v)} zł`
@@ -22,7 +19,6 @@ export function num(v: number | null | undefined, digits = 0) {
     : v.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
-/** 0.053 -> "5,3%" */
 export function pct(v: number | null | undefined, digits = 1) {
   return missing(v) ? DASH : `${num(v * 100, digits)}%`
 }
@@ -31,13 +27,11 @@ export function months(v: number | null | undefined) {
   return missing(v) ? DASH : `${num(v, 1)} mies.`
 }
 
-/** A relative change: 0.052 -> "+5,2%" */
 export function change(v: number | null | undefined) {
   if (missing(v)) return null
   return `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v) * 100, 1)}%`
 }
 
-/** A change of a share, in percentage points: -0.003 -> "−0,3 pp" */
 export function pointsChange(v: number | null | undefined) {
   if (missing(v)) return null
   return `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v) * 100, 1)} pp`
@@ -75,7 +69,6 @@ export const PROFILE_LABELS: Record<string, string> = {
   P: 'Praktyczny',
 }
 
-/** Polish plural: plural(1, 'kierunek', 'kierunki', 'kierunków') -> "kierunek", 3 -> "kierunki", 5 -> "kierunków" */
 export function plural(n: number, one: string, few: string, many: string) {
   if (n === 1) return one
   const tens = n % 100

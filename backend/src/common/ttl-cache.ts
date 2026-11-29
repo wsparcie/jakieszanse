@@ -1,8 +1,3 @@
-/**
- * Small in-process TTL cache for expensive read-only endpoints whose data changes about
- * once a year (ELA releases). Deliberately dependency-free; it lives per process, so with
- * several replicas each keeps its own copy, which is fine for statistics.
- */
 export class TtlCache {
   private readonly entries = new Map<string, { value: unknown; expires: number }>()
 
@@ -23,7 +18,6 @@ export class TtlCache {
 
   set(key: string, value: unknown): void {
     if (this.entries.size >= this.maxEntries) {
-      // Drop the oldest insertion; the map preserves insertion order.
       const oldest = this.entries.keys().next().value
       if (oldest !== undefined) this.entries.delete(oldest)
     }

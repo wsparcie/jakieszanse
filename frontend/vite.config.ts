@@ -5,15 +5,11 @@ import path from 'path'
 
 const backend = 'http://localhost:3000'
 
-// Shared dev/preview proxy: the API and the sitemap live on the backend.
 const proxy: Record<string, any> = {
   '/api': { target: backend, changeOrigin: true },
   '/sitemap.xml': { target: backend, changeOrigin: true, rewrite: () => '/api/v1/sitemap.xml' },
 }
 
-// Under the Coder dashboard the API is served at $BACKEND_PUBLIC/api/v1 (a different path
-// prefix than the frontend). When that env var is present, proxy the exact path too, so the
-// same dev server works both locally and through the dashboard.
 const backendPublic = process.env.BACKEND_PUBLIC
 if (backendPublic && backendPublic !== '/') {
   proxy[`${backendPublic}api`] = {
@@ -26,8 +22,6 @@ if (backendPublic && backendPublic !== '/') {
 export default defineConfig({
   plugins: [
     react(),
-    // A proper PWA: precaches the app shell and registers a service worker. API calls stay
-    // network-only (no stale statistics). The manifest is the static public/manifest.webmanifest.
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -47,7 +41,6 @@ export default defineConfig({
     port: 5173,
     proxy,
   },
-  // `vite preview` serves the production build; proxy the API so it can be checked locally.
   preview: {
     port: 4173,
     proxy,

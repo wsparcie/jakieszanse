@@ -1,10 +1,5 @@
 import { Prisma } from '@prisma/client'
 
-/*
- * What lists of programmes (a university's, a field's) carry per programme: the latest
- * numbers only. A programme's full history comes from /statistics/compare?ids=...
- */
-
 export const EMPLOYMENT_SUMMARY = {
   select: {
     year: true,
@@ -31,6 +26,5 @@ export const COHORT_SUMMARY = {
     dropoutRate: true,
   },
   orderBy: { year: 'desc' },
-  // The newest cohorts are still studying; the latest completion rate is usually 4-6 years back.
   take: 8,
 } satisfies Prisma.UniversityProgram$yearlyStatsArgs

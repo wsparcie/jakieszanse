@@ -7,13 +7,11 @@ import { MAX_INT32 } from '../common/parse-int32.pipe'
 const limitOf = (value: string | undefined, fallback: number) =>
   Math.min(Math.max(parseInt(value ?? '') || fallback, 1), 100)
 
-/** Only positive 32-bit ids reach Prisma; anything else is ignored instead of causing a 500. */
 const idOf = (value: string) => {
   const id = Number(value)
   return Number.isInteger(id) && id >= 1 && id <= MAX_INT32 ? id : null
 }
 
-// ELA statistics change about once a year: let browsers/CDNs keep them for a few minutes.
 @UseInterceptors(StatisticsCacheInterceptor)
 @Controller('statistics')
 export class StatisticsController {
@@ -24,7 +22,6 @@ export class StatisticsController {
     return this.statisticsService.getOverview()
   }
 
-  /** Which years and how much of the catalogue have data — so gaps are explicit. */
   @Get('coverage')
   getCoverage() {
     return this.statisticsService.getCoverage()

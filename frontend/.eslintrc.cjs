@@ -1,4 +1,3 @@
-// Legacy ESLint config, matching the `eslint . --ext ts,tsx` script.
 module.exports = {
   root: true,
   parser: '@typescript-eslint/parser',
@@ -12,7 +11,6 @@ module.exports = {
   env: { browser: true, es2022: true },
   ignorePatterns: ['dist', 'node_modules', '*.config.js', '*.config.ts', 'vite.config.ts'],
   rules: {
-    // Types are checked by `tsc`; ESLint stays focused on real mistakes.
     'no-undef': 'off',
     '@typescript-eslint/no-explicit-any': 'off',
     '@typescript-eslint/no-unused-vars': [

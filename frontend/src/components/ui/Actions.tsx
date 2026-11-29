@@ -5,7 +5,6 @@ import { useAuth } from '../../context/AuthContext'
 import { useCompare } from '../../context/CompareContext'
 import { useSaved } from '../../hooks/useProfile'
 
-/** "Obserwuj": puts the university or field on the user's start page. */
 export function SaveButton({ kind, id }: { kind: 'university' | 'field'; id: number }) {
   const { isAuthenticated } = useAuth()
   const { saved, toggle } = useSaved(kind, id)
@@ -31,7 +30,6 @@ export function SaveButton({ kind, id }: { kind: 'university' | 'field'; id: num
   )
 }
 
-/** Adds a programme to the comparison table, up to four. */
 export function CompareToggle({ programId, small = false }: { programId: number; small?: boolean }) {
   const { has, toggle, full } = useCompare()
   const picked = has(programId)

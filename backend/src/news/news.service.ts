@@ -18,7 +18,6 @@ export class NewsService {
     })
   }
 
-  /** Upcoming events, the soonest first. */
   async findEvents({ universityId, fieldSlug, limit = 10 }: QueryUpdatesDto) {
     return this.prisma.event.findMany({
       where: {

@@ -1,11 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { NewsImportService } from './news-import.service'
 
-/*
- * One-off real-news import, e.g. inside the backend container:
- *   NEWS_FEEDS="https://...,https://..." node dist/news/import.cli.js
- * With NEWS_FEEDS unset it does nothing.
- */
 async function main() {
   const prisma = new PrismaClient()
   try {

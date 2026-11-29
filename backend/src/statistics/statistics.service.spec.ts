@@ -88,7 +88,6 @@ describe('StatisticsService', () => {
 
     await service.getOverview()
     await service.getOverview()
-    // The second call is served from the cache, so the database is touched only once.
     expect(prisma.university.count).toHaveBeenCalledTimes(1)
   })
 })

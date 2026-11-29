@@ -4,12 +4,6 @@ import { Cron } from '@nestjs/schedule'
 import { PrismaService } from '../prisma/prisma.service'
 import { parseFeed } from './rss'
 
-/**
- * Imports real news from RSS/Atom feeds configured in NEWS_FEEDS (comma-separated URLs).
- * Off by default: set NEWS_AUTO_IMPORT=true to run after start and daily. When at least one
- * real item is imported, the sample news (no sourceUrl) is retired so stale samples stop
- * showing. Manual run: `node dist/news/import.cli.js`.
- */
 @Injectable()
 export class NewsImportService implements OnApplicationBootstrap {
   private readonly logger = new Logger(NewsImportService.name)
@@ -33,7 +27,6 @@ export class NewsImportService implements OnApplicationBootstrap {
 
   async onApplicationBootstrap() {
     if (!this.enabled) return
-    // Background: startup should not wait on external feeds.
     void this.importNow()
   }
 
@@ -85,7 +78,6 @@ export class NewsImportService implements OnApplicationBootstrap {
         }
       }
 
-      // With real news present, hide the sample rows (they have no sourceUrl).
       const retiredSamples =
         created + updated > 0
           ? (

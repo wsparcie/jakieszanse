@@ -3,9 +3,7 @@ import { clsx } from 'clsx'
 
 const BANDS = ['#5ea53f', '#f2922c', '#e4532f', '#8a4fa3', '#2e8fcf']
 
-/** A disc cut into the five stripe bands: the app's mark (also the favicon). */
 export function StripeMark({ className }: { className?: string }) {
-  // Each mark needs its own clip id; several marks share a page (sidebar, spinner).
   const clip = `stripe-disc-${useId().replace(/:/g, '')}`
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
@@ -16,7 +14,6 @@ export function StripeMark({ className }: { className?: string }) {
       </defs>
       <g clipPath={`url(#${clip})`}>
         {BANDS.map((color, i) => (
-          // 8 units per band with a 1.4 unit gap: the gaps show the background through.
           <rect key={color} x="0" y={i * 8} width="40" height="6.6" fill={color} />
         ))}
       </g>

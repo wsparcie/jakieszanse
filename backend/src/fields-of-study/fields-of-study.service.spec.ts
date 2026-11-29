@@ -24,11 +24,9 @@ describe('FieldsOfStudyService', () => {
       programs: 2,
       graduates: 400,
       medianSalary: 6000,
-      // The programme without a value does not count towards the weight
       unemploymentRisk: 0.01,
       salaryByYear: [5000, 10000],
     })
-    // No graduates, nothing to weight by
     expect(years[1]).toMatchObject({ year: 2024, graduates: 0, medianSalary: null })
   })
 })

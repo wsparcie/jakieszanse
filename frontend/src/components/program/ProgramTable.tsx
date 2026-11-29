@@ -10,10 +10,6 @@ type SortKey = 'name' | 'graduates' | 'salary' | 'risk' | 'completion'
 
 const PAGE = 25
 
-/**
- * Programmes of a university (rows named by field) or of a field (rows named by university),
- * with the latest ELA numbers. A row opens the programme's full details underneath.
- */
 export function ProgramTable({ programs, by }: { programs: UniversityProgram[]; by: 'field' | 'university' }) {
   const [query, setQuery] = useState('')
   const [mode, setMode] = useState('')
