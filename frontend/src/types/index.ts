@@ -283,7 +283,6 @@ export interface AuthResponse {
 }
 
 export interface RegisterResponse {
-  user: User
   message: string
 }
 

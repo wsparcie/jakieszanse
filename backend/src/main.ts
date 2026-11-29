@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core'
-import { ValidationPipe } from '@nestjs/common'
+import { BadRequestException, Logger, ValidationError, ValidationPipe } from '@nestjs/common'
 import { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module'
+import { PrismaExceptionFilter } from './common/prisma-exception.filter'
 import helmet from 'helmet'
 import * as compression from 'compression'
+
+const logger = new Logger('Bootstrap')
 
 async function bootstrap() {
   // JwtModule has no fallback secret: refuse to start rather than fail at the first login.
@@ -34,8 +37,17 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       transform: true,
       transformOptions: { enableImplicitConversion: true },
+      // Keep the response generic: echoing class-validator's constraints would disclose the
+      // DTO schema and the accepted enum values.
+      exceptionFactory: (errors: ValidationError[]) => {
+        logger.warn(`Validation failed: ${JSON.stringify(errors)}`)
+        return new BadRequestException('Validation failed')
+      },
     }),
   )
+
+  // Prisma engine errors (e.g. an out-of-range integer) must not surface as a 500.
+  app.useGlobalFilters(new PrismaExceptionFilter())
 
   // Global prefix
   app.setGlobalPrefix('api/v1')
