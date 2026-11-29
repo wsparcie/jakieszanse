@@ -10,25 +10,21 @@ export default function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [unverified, setUnverified] = useState(false)
+  const [showResend, setShowResend] = useState(false)
   const [resent, setResent] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
-    setUnverified(false)
+    setShowResend(false)
     setLoading(true)
     try {
       await login(email, password)
       navigate('/')
-    } catch (err: any) {
-      if (String(err?.response?.data?.message ?? '').toLowerCase().includes('not verified')) {
-        setUnverified(true)
-        setError('Konto nie jest jeszcze aktywne. Potwierdź e-mail z linku aktywacyjnego.')
-      } else {
-        setError('Nieprawidłowy e-mail lub hasło')
-      }
+    } catch {
+      setError('Nieprawidłowy e-mail lub hasło. Jeśli konto nie jest jeszcze aktywne, potwierdź e-mail.')
+      setShowResend(true)
     } finally {
       setLoading(false)
     }
@@ -71,7 +67,7 @@ export default function Login() {
         <button type="submit" disabled={loading} className="btn-accent w-full">
           {loading ? 'Logowanie…' : 'Zaloguj się'}
         </button>
-        {unverified && (
+        {showResend && (
           <div className="space-y-2">
             {resent && <p className="text-sm text-[#3f7a29]">Wysłaliśmy nowy link aktywacyjny.</p>}
             <button

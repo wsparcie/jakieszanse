@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core'
-import { ValidationPipe } from '@nestjs/common'
+import { BadRequestException, Logger, ValidationError, ValidationPipe } from '@nestjs/common'
 import { NestExpressApplication } from '@nestjs/platform-express'
 import { AppModule } from './app.module'
+import { PrismaExceptionFilter } from './common/prisma-exception.filter'
 import helmet from 'helmet'
 import * as compression from 'compression'
+
+const logger = new Logger('Bootstrap')
 
 async function bootstrap() {
   if (process.env.NODE_ENV === 'production' && (process.env.JWT_SECRET ?? '').length < 32) {
@@ -28,8 +31,14 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       transform: true,
       transformOptions: { enableImplicitConversion: true },
+      exceptionFactory: (errors: ValidationError[]) => {
+        logger.warn(`Validation failed: ${JSON.stringify(errors)}`)
+        return new BadRequestException('Validation failed')
+      },
     }),
   )
+
+  app.useGlobalFilters(new PrismaExceptionFilter())
 
   app.setGlobalPrefix('api/v1')
 

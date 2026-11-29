@@ -156,6 +156,10 @@ Skopiuj `.env.example` → `.env`. Najważniejsze zmienne:
 - `FRONTEND_URL` — publiczny adres (CORS i linki w mailach weryfikacyjnych).
 - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` — **wymagane**, żeby działała
   weryfikacja e-mail i reset hasła. Konto jest aktywne dopiero po kliknięciu linku z maila.
+  W środowisku lokalnym (`docker compose up`) działa Mailpit: `SMTP_HOST=localhost`, `SMTP_PORT=1025`,
+  a wysłane wiadomości i linki weryfikacyjne są widoczne pod `http://localhost:8025`. Bez skonfigurowanego
+  SMTP w trybie deweloperskim treść maila (z linkiem) trafia do logu backendu, więc rejestrację,
+  weryfikację i `/users/me` można przetestować bez zewnętrznego dostawcy poczty.
 - `GEMINI_API_KEY` (+ `GEMINI_MODEL`); `AI_ENABLED=false` to wyłącznik AI; `AI_DAILY_USER_BUDGET`
   i `AI_DAILY_GLOBAL_BUDGET` to dzienne limity tokenów.
 - `METRICS_TOKEN` — w produkcji `/metrics` jest wyłączone bez tokena.
