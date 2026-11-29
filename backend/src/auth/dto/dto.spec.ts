@@ -22,3 +22,25 @@ describe('auth DTOs', () => {
     expect(check(LoginDto, { email: 'a@b.pl', password: 'x' }).errors.length).toBeGreaterThan(0)
   })
 })
+
+describe('auth DTOs with implicit conversion (as in the global pipe)', () => {
+  const run = (cls: any, body: object) => {
+    const o = plainToInstance(cls, body, { enableImplicitConversion: true })
+    return validateSync(o as object).length
+  }
+  const ok = { email: 'a@b.pl', password: 'secret123' }
+  it('rejects object, array and number names', () => {
+    expect(run(RegisterDto, { ...ok, name: { a: 1 } })).toBeGreaterThan(0)
+    expect(run(RegisterDto, { ...ok, name: ['x'] })).toBeGreaterThan(0)
+    expect(run(RegisterDto, { ...ok, name: 5 })).toBeGreaterThan(0)
+  })
+  it('rejects names outside the allowlist and accepts normal ones', () => {
+    expect(run(RegisterDto, { ...ok, name: 'a;drop table' })).toBeGreaterThan(0)
+    expect(run(RegisterDto, { ...ok, name: "Zażółć O'Neil-Smith Jr." })).toBe(0)
+  })
+  it('rejects non-string password and email', () => {
+    expect(run(RegisterDto, { ...ok, password: { a: 1 } })).toBeGreaterThan(0)
+    expect(run(LoginDto, { ...ok, password: ['secret123'] })).toBeGreaterThan(0)
+    expect(run(LoginDto, { email: { a: 1 }, password: 'secret123' })).toBeGreaterThan(0)
+  })
+})

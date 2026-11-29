@@ -1,5 +1,8 @@
 import { IsEmail, IsString, Matches, MinLength, MaxLength, IsOptional } from 'class-validator'
-import { NormalizeEmail, SanitizeText } from './email.transform'
+import { NormalizeEmail, SanitizeText, StrictString } from './email.transform'
+
+// Letters (any script), combining marks, digits, spaces and . ' ’ -
+const NAME_PATTERN = /^[\p{L}\p{M}\p{N} .'’-]+$/u
 
 export class RegisterDto {
   @NormalizeEmail()
@@ -7,6 +10,7 @@ export class RegisterDto {
   @MaxLength(254)
   email: string
 
+  @StrictString()
   @IsString()
   @MinLength(8)
   @MaxLength(128)
@@ -19,5 +23,6 @@ export class RegisterDto {
   @SanitizeText()
   @IsString()
   @MaxLength(100)
+  @Matches(NAME_PATTERN, { message: 'name contains invalid characters' })
   name?: string
 }
