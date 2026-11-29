@@ -2,7 +2,6 @@ import {
   Injectable,
   Logger,
   UnauthorizedException,
-  ServiceUnavailableException,
   BadRequestException,
 } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
@@ -25,6 +24,8 @@ const DUMMY_PASSWORD_HASH = '$2a$12$V3zwd3Uyu18tt8vHXhc/uurcLPAyFsDQteUDOFdG2n8/
 /** Identical success body whether or not the address was already registered. */
 const REGISTER_RESPONSE = 'if this address is new, a verification link was sent'
 
+export const normalizeEmail = (email: string) => email.trim().toLowerCase()
+
 /** Tokens are high-entropy random values; a fast hash is enough to store them irreversibly. */
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
@@ -40,37 +41,29 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
-    const existing = await this.usersService.findByEmail(dto.email)
+    const email = normalizeEmail(dto.email)
+    // Hash first on every path so new and already-registered addresses cost the same.
+    const passwordHash = await bcrypt.hash(dto.password, 12)
+    const existing = await this.usersService.findByEmail(email)
     if (existing) {
       // Never reveal that the address is taken. If it is still unverified, quietly
       // issue a fresh link so a legitimate re-registration can still get in.
       if (!existing.emailVerifiedAt) {
         const token = await this.issueVerificationToken(existing.id)
-        await this.sendVerificationMail(existing.email, token).catch((error) =>
-          this.logger.warn(`Could not resend verification to ${dto.email}: ${(error as Error).message}`),
-        )
+        this.dispatchVerificationMail(existing.email, token)
       }
       return { message: REGISTER_RESPONSE }
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 12)
-    let user: Awaited<ReturnType<UsersService['create']>> | undefined
     try {
-      user = await this.usersService.create({
-        email: dto.email,
-        passwordHash,
-        name: dto.name,
-      })
+      const user = await this.usersService.create({ email, passwordHash, name: dto.name })
       const token = await this.issueVerificationToken(user.id)
-      await this.sendVerificationMail(user.email, token)
+      // The account is kept even if the relay is down; the user can request a new link via
+      // resend-verification. Mail failures are logged only and never change the response.
+      this.dispatchVerificationMail(user.email, token)
     } catch (error) {
-      // Roll back the half-created account so a failed mail dispatch cannot squat the
-      // address or leave a user stuck without a way to verify.
-      if (user) {
-        await this.usersService.deleteAccount(user.id).catch(() => undefined)
-      }
-      this.logger.error(`Registration failed for ${dto.email}: ${(error as Error).message}`)
-      throw new ServiceUnavailableException('Could not send the verification e-mail. Please try again.')
+      // A concurrent registration of the same address (unique violation) gets the same answer.
+      this.logger.error(`Registration failed for ${email}: ${(error as Error).message}`)
     }
 
     // No access token yet: the account is unusable until the e-mail is verified.
@@ -78,7 +71,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.usersService.findByEmail(dto.email)
+    const user = await this.usersService.findByEmail(normalizeEmail(dto.email))
     // Always compare against a hash (a dummy one when the address is unknown) so an
     // attacker cannot tell existing accounts apart by response time.
     const valid = await bcrypt.compare(dto.password, user?.passwordHash ?? DUMMY_PASSWORD_HASH)
@@ -104,26 +97,24 @@ export class AuthService {
     return { access_token: token, user: this.sanitize(verified) }
   }
 
-  async resendVerification(email: string) {
-    const user = await this.usersService.findByEmail(email)
+  async resendVerification(rawEmail: string) {
+    const user = await this.usersService.findByEmail(normalizeEmail(rawEmail))
     // Same response either way: don't reveal which addresses are registered.
     if (user && !user.emailVerifiedAt) {
       const token = await this.issueVerificationToken(user.id)
-      await this.sendVerificationMail(user.email, token).catch((error) =>
-        this.logger.warn(`Could not resend verification to ${email}: ${(error as Error).message}`),
-      )
+      this.dispatchVerificationMail(user.email, token)
     }
     return { message: 'if the address is registered, a new link was sent' }
   }
 
-  async forgotPassword(email: string) {
-    const user = await this.usersService.findByEmail(email)
+  async forgotPassword(rawEmail: string) {
+    const user = await this.usersService.findByEmail(normalizeEmail(rawEmail))
     if (user) {
       const token = await this.issuePasswordResetToken(user.id)
       const link = `${this.frontendUrl}/reset-password?token=${token}`
-      // A broken mail relay must not turn this into a 500 for registered addresses only:
-      // that difference alone tells an attacker which addresses have accounts.
-      await this.safeSend({
+      // Sent in the background and failures only logged, so neither status nor timing
+      // depends on whether the address exists or the relay works.
+      void this.safeSend({
         to: user.email,
         subject: 'Reset hasła — jakieszanse.pl',
         text: `Aby ustawić nowe hasło, otwórz ten link (ważny 1 godzinę): ${link}`,
@@ -173,6 +164,12 @@ export class AuthService {
       text: `Aby aktywować konto, otwórz ten link: ${link}`,
       html: `<p>Dziękujemy za rejestrację! Aby aktywować konto, otwórz ten link:</p><p><a href="${link}">${link}</a></p>`,
     })
+  }
+
+  private dispatchVerificationMail(email: string, token: string) {
+    this.sendVerificationMail(email, token).catch((error) =>
+      this.logger.error(`Could not send verification mail to ${email}: ${(error as Error).message}`),
+    )
   }
 
   /** Mail failures are logged, never surfaced: the HTTP response must not depend on it. */
