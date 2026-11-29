@@ -1,4 +1,4 @@
-import { ConflictException, UnauthorizedException, BadRequestException } from '@nestjs/common'
+import { UnauthorizedException, BadRequestException, ServiceUnavailableException } from '@nestjs/common'
 import * as bcrypt from 'bcryptjs'
 import { AuthService } from './auth.service'
 
@@ -12,6 +12,7 @@ describe('AuthService', () => {
     findByResetToken: jest.fn(),
     setPasswordResetToken: jest.fn(),
     updatePassword: jest.fn(),
+    deleteAccount: jest.fn(),
   }
   const jwt: any = { sign: jest.fn().mockReturnValue('token') }
   const mail: any = { send: jest.fn().mockResolvedValue(undefined) }
@@ -21,14 +22,15 @@ describe('AuthService', () => {
   beforeEach(() => {
     Object.values(users).forEach((fn: any) => fn?.mockReset?.())
     jwt.sign.mockClear()
-    mail.send.mockClear()
+    mail.send.mockReset()
+    mail.send.mockResolvedValue(undefined)
   })
 
-  it('register rejects an existing email', async () => {
-    users.findByEmail.mockResolvedValue({ id: 1 })
-    await expect(
-      service.register({ email: 'a@b.pl', password: 'secret123', name: 'A' } as any),
-    ).rejects.toBeInstanceOf(ConflictException)
+  it('register gives the same answer for an existing address (no enumeration)', async () => {
+    users.findByEmail.mockResolvedValue({ id: 1, emailVerifiedAt: new Date() })
+    const res = await service.register({ email: 'a@b.pl', password: 'secret123', name: 'A' } as any)
+    expect(users.create).not.toHaveBeenCalled()
+    expect(res.message).toBe('if this address is new, a verification link was sent')
   })
 
   it('register hashes the password, sends a verification mail and returns no token', async () => {
@@ -46,7 +48,7 @@ describe('AuthService', () => {
     expect(users.setVerificationToken).toHaveBeenCalled()
     expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'a@b.pl' }))
     expect((res as any).access_token).toBeUndefined()
-    expect(res.user).not.toHaveProperty('passwordHash')
+    expect(res.message).toBe('if this address is new, a verification link was sent')
   })
 
   it('login fails for unknown user or wrong password', async () => {
@@ -67,7 +69,7 @@ describe('AuthService', () => {
     ).rejects.toBeInstanceOf(UnauthorizedException)
   })
 
-  it('login rejects an unverified account', async () => {
+  it('login gives the same answer for an unverified account and bad credentials', async () => {
     users.findByEmail.mockResolvedValue({
       id: 1,
       email: 'x@y.pl',
@@ -77,7 +79,22 @@ describe('AuthService', () => {
     })
     await expect(
       service.login({ email: 'x@y.pl', password: 'right' } as any),
+    ).rejects.toMatchObject({ message: 'Invalid credentials' })
+
+    users.findByEmail.mockResolvedValue(null)
+    await expect(
+      service.login({ email: 'nobody@y.pl', password: 'right' } as any),
+    ).rejects.toMatchObject({ message: 'Invalid credentials' })
+  })
+
+  it('login still compares a password hash for unknown addresses', async () => {
+    const compare = jest.spyOn(bcrypt, 'compare')
+    users.findByEmail.mockResolvedValue(null)
+    await expect(
+      service.login({ email: 'nobody@y.pl', password: 'right' } as any),
     ).rejects.toBeInstanceOf(UnauthorizedException)
+    expect(compare).toHaveBeenCalled()
+    compare.mockRestore()
   })
 
   it('login succeeds with correct password once verified', async () => {
@@ -117,6 +134,27 @@ describe('AuthService', () => {
     users.setPasswordResetToken.mockResolvedValue({})
     await service.forgotPassword('a@b.pl')
     expect(mail.send).toHaveBeenCalledWith(expect.objectContaining({ to: 'a@b.pl' }))
+  })
+
+  it('forgotPassword does not fail when the mail relay is down', async () => {
+    users.findByEmail.mockResolvedValue({ id: 4, email: 'a@b.pl' })
+    users.setPasswordResetToken.mockResolvedValue({})
+    mail.send.mockRejectedValueOnce(new Error('relay unavailable'))
+    await expect(service.forgotPassword('a@b.pl')).resolves.toEqual({
+      message: 'if the address is registered, a reset link was sent',
+    })
+  })
+
+  it('register rolls back the account when the verification mail cannot be sent', async () => {
+    users.findByEmail.mockResolvedValue(null)
+    users.create.mockImplementation(async (d) => ({ id: 8, role: 'USER', ...d }))
+    users.setVerificationToken.mockResolvedValue({})
+    users.deleteAccount.mockResolvedValue({ deleted: true })
+    mail.send.mockRejectedValueOnce(new Error('relay unavailable'))
+    await expect(
+      service.register({ email: 'a@b.pl', password: 'secret123', name: 'A' } as any),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException)
+    expect(users.deleteAccount).toHaveBeenCalledWith(8)
   })
 
   it('resetPassword rejects an expired or unknown token', async () => {

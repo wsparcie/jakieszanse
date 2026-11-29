@@ -2,9 +2,15 @@ import { Controller, Get, Query, UseInterceptors } from '@nestjs/common'
 import { StatisticsService } from './statistics.service'
 import { QueryProgramsDto } from './dto/query-programs.dto'
 import { StatisticsCacheInterceptor } from './statistics-cache.interceptor'
+import { MAX_INT32 } from '../common/parse-int32.pipe'
 
 const limitOf = (value: string | undefined, fallback: number) =>
   Math.min(Math.max(parseInt(value ?? '') || fallback, 1), 100)
+
+const idOf = (value: string) => {
+  const id = Number(value)
+  return Number.isInteger(id) && id >= 1 && id <= MAX_INT32 ? id : null
+}
 
 @UseInterceptors(StatisticsCacheInterceptor)
 @Controller('statistics')
@@ -61,8 +67,8 @@ export class StatisticsController {
     const programIds =
       ids
         ?.split(',')
-        .map((id) => parseInt(id.trim()))
-        .filter(Boolean)
+        .map((id) => idOf(id.trim()))
+        .filter((id): id is number => id !== null)
         .slice(0, 4) ?? []
     return this.statisticsService.comparePrograms(programIds)
   }
