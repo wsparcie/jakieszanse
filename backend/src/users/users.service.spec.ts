@@ -14,6 +14,8 @@ describe('UsersService authorization', () => {
     savedUniversity: { upsert: jest.fn(), deleteMany: jest.fn() },
     savedField: { upsert: jest.fn(), deleteMany: jest.fn() },
     userMaturaScore: { upsert: jest.fn(), deleteMany: jest.fn() },
+    aiUsage: { deleteMany: jest.fn() },
+    $transaction: jest.fn(),
   }
   const service = new UsersService(prisma)
 
@@ -160,8 +162,12 @@ describe('UsersService authorization', () => {
   })
 
   it('deletes an account only by its own id', async () => {
-    prisma.user.delete.mockResolvedValue({})
+    prisma.user.delete.mockReturnValue('user-delete')
+    prisma.aiUsage.deleteMany.mockReturnValue('usage-delete')
+    prisma.$transaction.mockResolvedValue([])
     await service.deleteAccount(7)
     expect(prisma.user.delete).toHaveBeenCalledWith({ where: { id: 7 } })
+    expect(prisma.aiUsage.deleteMany).toHaveBeenCalledWith({ where: { userId: 7 } })
+    expect(prisma.$transaction).toHaveBeenCalledWith(['usage-delete', 'user-delete'])
   })
 })

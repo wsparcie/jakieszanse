@@ -5,8 +5,8 @@ export const authApi = {
   login: (email: string, password: string) =>
     client.post<AuthResponse>('/auth/login', { email, password }).then((r) => r.data),
 
-  register: (email: string, password: string, name?: string) =>
-    client.post<RegisterResponse>('/auth/register', { email, password, name }).then((r) => r.data),
+  register: (email: string, password: string) =>
+    client.post<RegisterResponse>('/auth/register', { email, password }).then((r) => r.data),
 
   verifyEmail: (token: string) =>
     client.post<AuthResponse>('/auth/verify-email', { token }).then((r) => r.data),
