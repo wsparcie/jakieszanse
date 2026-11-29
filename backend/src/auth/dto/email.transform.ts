@@ -1,9 +1,18 @@
 import { Transform } from 'class-transformer'
 
+const raw = (obj: Record<string, unknown>, key: string, fallback: unknown) =>
+  obj && key in obj ? obj[key] : fallback
+
+export const StrictString = () => Transform(({ obj, key, value }) => raw(obj, key, value))
+
 export const NormalizeEmail = () =>
-  Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
+  Transform(({ obj, key, value }) => {
+    const v = raw(obj, key, value)
+    return typeof v === 'string' ? v.trim().toLowerCase() : v
+  })
 
 export const SanitizeText = () =>
-  Transform(({ value }) =>
-    typeof value === 'string' ? value.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim() : value,
-  )
+  Transform(({ obj, key, value }) => {
+    const v = raw(obj, key, value)
+    return typeof v === 'string' ? v.replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim() : v
+  })

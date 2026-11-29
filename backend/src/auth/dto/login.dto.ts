@@ -1,5 +1,5 @@
 import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator'
-import { NormalizeEmail } from './email.transform'
+import { NormalizeEmail, StrictString } from './email.transform'
 
 export class LoginDto {
   @NormalizeEmail()
@@ -7,6 +7,7 @@ export class LoginDto {
   @MaxLength(254)
   email: string
 
+  @StrictString()
   @IsString()
   @MinLength(8)
   @MaxLength(128)
