@@ -18,7 +18,7 @@ const TYPES = [
 ]
 
 export default function Universities() {
-  useMeta('Uczelnie w Polsce – kierunki i statystyki | JakieSzanse', 'Lista uczelni z kierunkami, zarobkami i zatrudnieniem absolwentów według ELA.')
+  useMeta('Uczelnie w Polsce, kierunki i statystyki | JakieSzanse', 'Lista uczelni z kierunkami, zarobkami i zatrudnieniem absolwentów według ELA.')
   const [params] = useSearchParams()
   const [search, setSearch] = useState(params.get('search') ?? '')
   const [voivodeship, setVoivodeship] = useState('')
@@ -113,7 +113,7 @@ export default function Universities() {
                 </h2>
                 <p className="mt-auto flex items-center gap-1 pt-3 text-sm text-steel-600">
                   <MapPin className="h-4 w-4" />
-                  {uni.city || '—'}
+                  {uni.city || '-'}
                   {uni.voivodeship && `, ${uni.voivodeship}`}
                 </p>
               </Link>

@@ -20,7 +20,7 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { label: 'Rocznik absolwentów', value: (_, e) => e?.year ?? '—' },
+  { label: 'Rocznik absolwentów', value: (_, e) => e?.year ?? '-' },
   { label: 'Absolwenci', value: (_, e) => num(e?.graduatesCount) },
   { label: 'Mediana wynagrodzeń', value: (_, e) => <strong>{pln(e?.medianSalary)}</strong> },
   { label: 'Mediana w 1. roku', value: (_, e) => pln(e?.medianSalaryFirstYear) },
@@ -32,13 +32,13 @@ const ROWS: Row[] = [
   { label: 'Pracowało przed dyplomem', value: (_, e) => pct(e?.hadWorkExperiencePct) },
   { label: 'Ukończenie (do 2 lat po terminie)', value: (_, __, c) => pct(c?.completionRate, 0) },
   { label: 'Rezygnacje', value: (_, __, c) => pct(c?.dropoutRate, 0) },
-  { label: 'Semestry', value: (p) => p.durationSemesters ?? '—' },
+  { label: 'Semestry', value: (p) => p.durationSemesters ?? '-' },
   {
     label: 'Próg punktowy',
     sample: true,
     value: (p) => {
       const y = p.yearlyStats?.find((s) => s.pointThreshold != null)
-      return y ? `${num(y.pointThreshold, 1)} (${y.year})` : '—'
+      return y ? `${num(y.pointThreshold, 1)} (${y.year})` : '-'
     },
   },
   {
@@ -46,7 +46,7 @@ const ROWS: Row[] = [
     sample: true,
     value: (p) => {
       const y = p.yearlyStats?.find((s) => s.applicantsCount && s.acceptanceLimit)
-      return y ? num(y.applicantsCount! / y.acceptanceLimit!, 1) : '—'
+      return y ? num(y.applicantsCount! / y.acceptanceLimit!, 1) : '-'
     },
   },
 ]

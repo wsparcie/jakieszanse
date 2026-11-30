@@ -67,14 +67,14 @@ function CoverageNote() {
     ? Math.round((data.universities.withOutcomes / data.universities.active) * 100)
     : null
   const years = data.graduationYears.map((y) => y.year)
-  const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : '—'
+  const range = years.length ? `${Math.min(...years)}-${Math.max(...years)}` : '-'
   return (
     <div className="card-soft text-sm text-navy-800">
       <p>
         <strong>Pokrycie danych:</strong> {data.source}, roczniki {range}
         {data.asOf ? ` (najnowszy ${data.asOf})` : ''}. Wyniki absolwentów ma {data.programs.withOutcomes} z{' '}
-        {data.programs.active} aktywnych programów ({pctPrograms ?? '—'}%) oraz {data.universities.withOutcomes} z{' '}
-        {data.universities.active} uczelni ({pctUnis ?? '—'}%). Gdzie danych brakuje, pokazujemy „brak danych” — to nie
+        {data.programs.active} aktywnych programów ({pctPrograms ?? '-'}%) oraz {data.universities.withOutcomes} z{' '}
+        {data.universities.active} uczelni ({pctUnis ?? '-'}%). Gdzie danych brakuje, pokazujemy „brak danych”, to nie
         jest zero.
       </p>
     </div>
@@ -193,7 +193,7 @@ function ProgramsTable() {
         <input
           type="number"
           aria-label="Próg punktowy (maks.)"
-          title="Próg punktowy to dane przykładowe — ELA go nie publikuje"
+          title="Próg punktowy to dane przykładowe, ELA go nie publikuje"
           placeholder="Próg ≤ pkt"
           min={0}
           max={100}
@@ -308,7 +308,7 @@ function Rankings() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-steel-600">
-        Rocznik absolwentów {year ?? '—'}, programy z co najmniej 30 absolwentami.
+        Rocznik absolwentów {year ?? '-'}, programy z co najmniej 30 absolwentami.
       </p>
       <div className="grid gap-6 xl:grid-cols-3">
         <RankingList title="Najwyższe zarobki" rows={salary.data} value={(r) => pln(r.medianSalary)} />

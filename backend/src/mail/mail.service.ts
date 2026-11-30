@@ -35,7 +35,7 @@ export class MailService implements OnModuleInit {
       })
     } else {
       this.transporter = null
-      this.logger.warn('SMTP_HOST not set — outgoing mail is disabled')
+      this.logger.warn('SMTP_HOST not set, outgoing mail is disabled')
     }
   }
 
@@ -46,7 +46,7 @@ export class MailService implements OnModuleInit {
       this.logger.log('SMTP relay is reachable')
     } catch (error) {
       this.logger.error(
-        `SMTP relay is not reachable — e-mail verification and password reset will fail: ${(error as Error).message}`,
+        `SMTP relay is not reachable, e-mail verification and password reset will fail: ${(error as Error).message}`,
       )
     }
   }

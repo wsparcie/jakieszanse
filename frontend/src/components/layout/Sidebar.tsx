@@ -18,7 +18,7 @@ export default function Sidebar() {
   const { ids } = useCompare()
   return (
     <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col bg-navy-800 text-cream-100 lg:w-64">
-      <Link to="/" className="flex h-20 items-center justify-center px-3 lg:justify-start lg:px-5" aria-label="JakieSzanse, strona główna">
+      <Link to="/" className="flex h-20 items-center justify-center px-3 lg:justify-start lg:px-5" aria-label="JakieSzanse: strona główna">
         <span className="lg:hidden">
           <Logo inverted compact />
         </span>

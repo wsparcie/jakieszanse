@@ -20,7 +20,7 @@ export default function ProgramPage() {
 
   useMeta(
     program
-      ? `${program.fieldOfStudy?.name} – ${program.university?.name} | JakieSzanse`
+      ? `${program.fieldOfStudy?.name}, ${program.university?.name} | JakieSzanse`
       : 'Program studiów | JakieSzanse',
     program
       ? `${program.fieldOfStudy?.name} na ${program.university?.name}: zarobki, zatrudnienie i ukończenie studiów według ELA.`
