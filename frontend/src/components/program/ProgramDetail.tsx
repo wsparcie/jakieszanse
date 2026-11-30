@@ -33,9 +33,9 @@ export function ProgramDetail({ programId }: { programId: number }) {
         <h3 className="text-xl font-bold">Przed studiami</h3>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
           <Fact label="Tryb">{MODE_LABELS[program.mode] ?? program.mode}</Fact>
-          <Fact label="Profil">{program.profile ? PROFILE_LABELS[program.profile] ?? program.profile : '—'}</Fact>
-          <Fact label="Semestry">{program.durationSemesters ?? '—'}</Fact>
-          <Fact label="ECTS">{program.ects ?? '—'}</Fact>
+          <Fact label="Profil">{program.profile ? PROFILE_LABELS[program.profile] ?? program.profile : '-'}</Fact>
+          <Fact label="Semestry">{program.durationSemesters ?? '-'}</Fact>
+          <Fact label="ECTS">{program.ects ?? '-'}</Fact>
           {program.unitName && <Fact label="Jednostka" wide>{program.unitName}</Fact>}
           {program.startDate && <Fact label="Data uruchomienia">{date(program.startDate)}</Fact>}
           {program.maturaSubjects.length > 0 && (
@@ -210,16 +210,16 @@ function Admission({ cohorts }: { cohorts: ProgramYearlyStats[] }) {
             {rows.map((c) => (
               <tr key={c.year}>
                 <td>{c.year}</td>
-                <td className="text-right">{c.pointThreshold != null ? `${num(c.pointThreshold, 1)} pkt` : '—'}</td>
+                <td className="text-right">{c.pointThreshold != null ? `${num(c.pointThreshold, 1)} pkt` : '-'}</td>
                 <td className="text-right">{num(c.acceptanceLimit)}</td>
                 <td className="text-right">{num(c.applicantsCount)}</td>
                 <td className="text-right">
-                  {c.applicantsCount && c.acceptanceLimit ? num(c.applicantsCount / c.acceptanceLimit, 1) : '—'}
+                  {c.applicantsCount && c.acceptanceLimit ? num(c.applicantsCount / c.acceptanceLimit, 1) : '-'}
                 </td>
                 <td className="text-right font-semibold">
                   {c.applicantsCount && c.acceptanceLimit
                     ? pct(Math.min(1, c.acceptanceLimit / c.applicantsCount), 0)
-                    : '—'}
+                    : '-'}
                 </td>
               </tr>
             ))}
@@ -245,7 +245,7 @@ export function Deadlines({ deadlines }: { deadlines: RecruitmentDeadline[] }) {
               {d.year}, tura {d.phase}
             </span>
             <span className="text-steel-600">
-              {date(d.startDate, { day: 'numeric', month: 'short' })} – {date(d.endDate, { day: 'numeric', month: 'short' })}
+              {date(d.startDate, { day: 'numeric', month: 'short' })} do {date(d.endDate, { day: 'numeric', month: 'short' })}
               {d.resultsDate && `, wyniki ${date(d.resultsDate, { day: 'numeric', month: 'short' })}`}
             </span>
           </li>

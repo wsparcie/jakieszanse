@@ -23,10 +23,10 @@ check() {
   local name="$1" url="$2" expected="$3" needle="${4:-}"
   local c; c="$(code "$url")"
   if [ "$c" != "$expected" ]; then
-    echo "FAIL $name: HTTP $c (expected $expected) — $url"; fail=1; return
+    echo "FAIL $name: HTTP $c (expected $expected), $url"; fail=1; return
   fi
   if [ -n "$needle" ] && ! body "$url" | grep -qF "$needle"; then
-    echo "FAIL $name: response missing '$needle' — $url"; fail=1; return
+    echo "FAIL $name: response missing '$needle', $url"; fail=1; return
   fi
   echo "ok   $name"
 }

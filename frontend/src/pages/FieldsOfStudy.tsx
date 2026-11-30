@@ -17,7 +17,7 @@ const LEVELS = [
 ]
 
 export default function FieldsOfStudy() {
-  useMeta('Kierunki studiów – zarobki i zatrudnienie | JakieSzanse', 'Kierunki studiów w Polsce z danymi ELA: zarobki, bezrobocie i ukończenie studiów.')
+  useMeta('Kierunki studiów, zarobki i zatrudnienie | JakieSzanse', 'Kierunki studiów w Polsce z danymi ELA: zarobki, bezrobocie i ukończenie studiów.')
   const [search, setSearch] = useState('')
   const [level, setLevel] = useState('')
   const [page, setPage] = useState(1)

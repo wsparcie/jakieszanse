@@ -119,7 +119,7 @@ export default function Register() {
         </button>
         <p className="text-xs text-steel-600">
           Po rejestracji wyślemy link aktywacyjny. Konto działa dopiero po potwierdzeniu e-maila. Zbieramy tylko e-mail,
-          skrót hasła i wyniki matury, które sam wpiszesz — zobacz{' '}
+          skrót hasła i wyniki matury, które sam wpiszesz, zobacz{' '}
           <Link to="/prywatnosc" className="link">
             politykę prywatności
           </Link>

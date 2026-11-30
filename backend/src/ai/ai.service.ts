@@ -19,7 +19,7 @@ export const AI_DISCLAIMER =
   'Informacje mają charakter poglądowy i nie stanowią porady rekrutacyjnej ani doradztwa zawodowego. ' +
   'Dane pochodzą z ELA (Ekonomiczne Losy Absolwentów) i mogą być niekompletne; progi i terminy sprawdzaj na stronach uczelni.'
 
-const DISABLED = 'Funkcja AI jest niedostępna — brakuje klucza API.'
+const DISABLED = 'Funkcja AI jest niedostępna, brakuje klucza API.'
 const KILL_SWITCHED = 'Funkcja AI jest tymczasowo wyłączona.'
 const USER_QUOTA = 'Wyczerpano Twój dzienny limit zapytań do doradcy AI. Spróbuj ponownie jutro.'
 const GLOBAL_QUOTA = 'Serwis osiągnął dzienny limit zapytań do doradcy AI. Spróbuj ponownie później.'
@@ -55,7 +55,7 @@ export class AiService {
         model: this.configService.get<string>('GEMINI_MODEL') || DEFAULT_MODEL,
       })
     } else {
-      this.logger.warn('GEMINI_API_KEY not set — AI features disabled')
+      this.logger.warn('GEMINI_API_KEY not set, AI features disabled')
     }
   }
 
