@@ -86,34 +86,75 @@ export function Privacy() {
       title="Polityka prywatności"
       lead="Zbieramy minimum danych potrzebnych do działania serwisu. Nie sprzedajemy danych i nie pokazujemy reklam śledzących."
     >
-      <Section title="Jakie dane zbieramy">
+      <Section title="Kto odpowiada za dane">
+        <p>
+          Administratorem danych jest operator serwisu. Kontakt w sprawach prywatności: <a href="mailto:privacy@ksztabert.eu" className="link">privacy@ksztabert.eu</a>.
+        </p>
+      </Section>
+
+      <Section title="Jakie dane zbieramy i po co">
         <p>Konto jest dobrowolne. Zakładając je, podajesz tylko adres e-mail i hasło. Przechowujemy:</p>
         <ul>
           <li>adres e-mail (logowanie, weryfikacja, odzyskiwanie hasła),</li>
-          <li>skrót hasła (bcrypt) — samego hasła nie znamy,</li>
+          <li>skrót hasła (bcrypt), samego hasła nie znamy,</li>
           <li>wyniki matury, które sam wpiszesz (przedmiot, poziom, wynik, rok),</li>
           <li>zapisane przez Ciebie uczelnie i kierunki,</li>
-          <li>techniczne logi serwera, bez treści zapytań do doradcy AI i bez haseł.</li>
+          <li>licznik użycia doradcy AI (punkt końcowy i liczba tokenów, bez treści zapytań).</li>
         </ul>
-        <p>Nie pytamy o imię, nazwisko, telefon ani adres. Bez konta nic o Tobie nie zapisujemy poza logami technicznymi.</p>
+        <p>
+          Dane służą do prowadzenia konta, liczenia Twoich szans na podstawie wyników matury, wysyłania wiadomości
+          transakcyjnych (weryfikacja, reset hasła) i ochrony serwisu. Nie pytamy o imię, nazwisko, telefon ani adres.
+        </p>
+        <p>
+          Gdy prosisz doradcę AI o poradnik, wysyłamy do Google Gemini Twoje wyniki matury i treść pytania, bez
+          adresu e-mail. Tych treści nie zapisujemy.
+        </p>
       </Section>
 
-      <Section title="Do czego używamy danych">
+      <Section title="Podstawa prawna">
         <ul>
-          <li>do logowania i utrzymania konta oraz wysyłania wiadomości transakcyjnych (weryfikacja, reset hasła),</li>
-          <li>do liczenia Twoich szans na podstawie wyników matury i do odpowiedzi doradcy AI,</li>
-          <li>do ochrony serwisu (limity zapytań, logi błędów).</li>
+          <li>art. 6 ust. 1 lit. b RODO: prowadzenie konta i świadczenie usługi,</li>
+          <li>art. 6 ust. 1 lit. f RODO: bezpieczeństwo serwisu i ochrona przed nadużyciami.</li>
         </ul>
-        <p>Wyniki matury widzisz tylko Ty. Nie sprzedajemy danych. Gdy prosisz doradcę AI o poradnik, wysyłamy do dostawcy AI (Google Gemini) Twoje wyniki matury i treść pytania — bez e-maila i innych danych identyfikujących, a my tych treści nie zapisujemy. E-maile wysyła dostawca poczty.</p>
+      </Section>
+
+      <Section title="Jak długo przechowujemy dane">
+        <ul>
+          <li>dane konta, wyniki matury i zapisane pozycje: do usunięcia konta,</li>
+          <li>logi sieciowe i bezpieczeństwa u Cloudflare: według ustawień tego dostawcy.</li>
+        </ul>
+      </Section>
+
+      <Section title="Odbiorcy danych">
+        <ul>
+          <li>Resend: dostarczanie wiadomości e-mail,</li>
+          <li>Cloudflare: obsługa sieci i zabezpieczeń oraz logi dostępu zawierające adresy IP,</li>
+          <li>Google Gemini: obsługa próśb do doradcy AI (wyniki matury i pytanie, bez e-maila).</li>
+        </ul>
+        <p>Nie sprzedajemy danych, nie używamy ich do reklam ani analityki.</p>
       </Section>
 
       <Section title="Twoje prawa">
         <p>
-          Po zalogowaniu w sekcji konta możesz pobrać wszystkie swoje dane (z wynikami matury) albo usunąć konto —
-          razem z nim kasujemy wyniki matury i zapisane pozycje. W sprawach dotyczących danych napisz na adres podany w
-          regulaminie.
+          Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, sprzeciwu oraz
+          przenoszenia. Po zalogowaniu w sekcji konta możesz pobrać wszystkie swoje dane (z wynikami matury) albo
+          usunąć konto, a razem z nim wyniki matury i zapisane pozycje. W pozostałych sprawach napisz na <a href="mailto:privacy@ksztabert.eu" className="link">privacy@ksztabert.eu</a>. Masz
+          też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa,{' '}
+          <a href="https://uodo.gov.pl" className="link">
+            uodo.gov.pl
+          </a>
+          ).
         </p>
       </Section>
+
+      <Section title="Cookies i pamięć przeglądarki">
+        <p>
+          Nie używamy analityki ani śledzących plików cookie. Po zalogowaniu zapisujemy w pamięci lokalnej przeglądarki
+          (localStorage) token sesji i podstawowe dane konta; są niezbędne do logowania i znikają po wylogowaniu.
+        </p>
+      </Section>
+
+      <p className="text-sm text-steel-600">Ostatnia aktualizacja: 29 listopada 2026</p>
     </Article>
   )
 }
