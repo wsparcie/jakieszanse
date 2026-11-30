@@ -38,7 +38,7 @@ interface ScoreEntry {
 
 export default function Matura() {
   useMeta(
-    'Matura – wyniki, centyle i kalkulator szans | JakieSzanse',
+    'Matura, wyniki, centyle i kalkulator szans | JakieSzanse',
     'Wyniki matur, centyle i kalkulator szans na dostanie się na studia.',
   )
   const [tab, setTab] = useState<'stats' | 'calculator'>('stats')
@@ -116,8 +116,8 @@ function Results() {
           {ofYear.map((stat: MaturaStats) => (
             <Section key={stat.level} title={stat.level === 'BASIC' ? 'Poziom podstawowy' : 'Poziom rozszerzony'}>
               <div className="mb-4 grid grid-cols-3 gap-3">
-                <StatCard label="Średnia" value={stat.avgScore != null ? `${num(stat.avgScore)}%` : '—'} tone="red" />
-                <StatCard label="Mediana" value={stat.p50Score != null ? `${num(stat.p50Score)}%` : '—'} tone="orange" />
+                <StatCard label="Średnia" value={stat.avgScore != null ? `${num(stat.avgScore)}%` : '-'} tone="red" />
+                <StatCard label="Mediana" value={stat.p50Score != null ? `${num(stat.p50Score)}%` : '-'} tone="orange" />
                 <StatCard label="Zdających" value={num(stat.graduates)} tone="blue" />
               </div>
               <p className="stat-label mb-2">Centyle: tyle procent punktów ma najwyżej dana część zdających</p>
@@ -261,7 +261,7 @@ function Matches({ result }: { result: MaturaMatches }) {
   return (
     <Section title="Twoje szanse" action={<SampleBadge />}>
       <p className="mb-3 text-sm text-steel-600">
-        Kalkulator ocenił <strong>{num(considered)}</strong> z {num(totalActive)} aktywnych programów — tylko dla
+        Kalkulator ocenił <strong>{num(considered)}</strong> z {num(totalActive)} aktywnych programów, tylko dla
         tylu znamy wymagane przedmioty maturalne. Pozostałe pomijamy, zamiast zgadywać.
       </p>
       {matches.length === 0 ? (
@@ -295,7 +295,7 @@ function Matches({ result }: { result: MaturaMatches }) {
                       {m.universityName}
                     </Link>
                   </td>
-                  <td className="text-right">{m.pointThreshold != null ? num(m.pointThreshold, 1) : '—'}</td>
+                  <td className="text-right">{m.pointThreshold != null ? num(m.pointThreshold, 1) : '-'}</td>
                   <td className="text-right font-semibold">{num(m.calculatedPoints, 1)}</td>
                   <td className="text-right">
                     <ChanceBadge chance={m.chanceOfGettingIn} />

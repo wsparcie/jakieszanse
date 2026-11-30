@@ -14,7 +14,7 @@ import { useMeta } from '../hooks/useMeta'
 
 export default function Home() {
   useMeta(
-    'JakieSzanse – kierunki studiów z danymi ELA i kalkulatorem maturalnym',
+    'JakieSzanse: kierunki studiów z danymi ELA i kalkulatorem maturalnym',
     'Wybierz kierunek studiów: zarobki i zatrudnienie absolwentów, ukończenie studiów, uczelnie i kalkulator maturalny.',
   )
   const { user } = useAuth()
@@ -146,7 +146,7 @@ function Screenshot() {
           className="w-full rounded-2xl border-2 border-navy-800/15 shadow-retro"
         />
         <figcaption className="mt-2 text-xs text-steel-600">
-          Kierunek Informatyka — mediana zarobków, ryzyko bezrobocia i wykresy (dane ELA).
+          Kierunek Informatyka, mediana zarobków, ryzyko bezrobocia i wykresy (dane ELA).
         </figcaption>
       </figure>
     </Section>
@@ -158,7 +158,7 @@ function HowItWorks() {
     {
       icon: Calculator,
       title: '1. Wpisz wyniki matury',
-      text: 'Podaj przedmioty i punkty — kalkulator policzy punkty rekrutacyjne.',
+      text: 'Podaj przedmioty i punkty, kalkulator policzy punkty rekrutacyjne.',
       to: '/matura',
       cta: 'Kalkulator maturalny',
     },

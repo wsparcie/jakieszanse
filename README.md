@@ -134,7 +134,7 @@ po:
 
 ## DANE I ŹRÓDŁA
 
-Dane o absolwentach i studentach pochodzą z **ELA — Ekonomiczne Losy Absolwentów** (MNiSW,
+Dane o absolwentach i studentach pochodzą z **ELA, Ekonomiczne Losy Absolwentów** (MNiSW,
 ela.nauka.gov.pl), a nazwy, miasta i strony uczelni z **RAD-on** (radon.nauka.gov.pl). Źródła,
 linki i status weryfikacji licencji: [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md).
 
@@ -143,7 +143,7 @@ Przy każdym wykresie podajemy źródło i rok danych, a na stronie statystyk po
 
 **„Szansa na ukończenie studiów”** to odsetek osób z danego rocznika, które uzyskały dyplom w ciągu
 dwóch lat po planowanym terminie (ELA `P_TERMP2_DYP`). To wartość historyczna, nie prognoza dla
-konkretnej osoby — pełne wyjaśnienie: strona `/metodologia`.
+konkretnej osoby, pełne wyjaśnienie: strona `/metodologia`.
 
 Progi punktowe, limity miejsc, liczba chętnych, terminy, akademiki, wydarzenia i wyniki matur to
 **dane przykładowe** (`SEED_DEMO_DATA`); ELA ich nie publikuje.
@@ -152,9 +152,9 @@ Progi punktowe, limity miejsc, liczba chętnych, terminy, akademiki, wydarzenia 
 
 Skopiuj `.env.example` → `.env`. Najważniejsze zmienne:
 
-- `DATABASE_URL`, `JWT_SECRET` (32+ znaków w produkcji).
-- `FRONTEND_URL` — publiczny adres (CORS i linki w mailach weryfikacyjnych).
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` — **wymagane**, żeby działała
+- `DATABASE_URL`: `JWT_SECRET` (32+ znaków w produkcji).
+- `FRONTEND_URL`: publiczny adres (CORS i linki w mailach weryfikacyjnych).
+- `SMTP_HOST`: `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, **wymagane**, żeby działała
   weryfikacja e-mail i reset hasła. Konto jest aktywne dopiero po kliknięciu linku z maila.
   W środowisku lokalnym (`docker compose up`) działa Mailpit: `SMTP_HOST=localhost`, `SMTP_PORT=1025`,
   a wysłane wiadomości i linki weryfikacyjne są widoczne pod `http://localhost:8025`. Bez skonfigurowanego
@@ -162,8 +162,8 @@ Skopiuj `.env.example` → `.env`. Najważniejsze zmienne:
   weryfikację i `/users/me` można przetestować bez zewnętrznego dostawcy poczty.
 - `GEMINI_API_KEY` (+ `GEMINI_MODEL`); `AI_ENABLED=false` to wyłącznik AI; `AI_DAILY_USER_BUDGET`
   i `AI_DAILY_GLOBAL_BUDGET` to dzienne limity tokenów.
-- `METRICS_TOKEN` — w produkcji `/metrics` jest wyłączone bez tokena.
-- `NEWS_FEEDS` — lista URL kanałów RSS/Atom (oddzielone przecinkami); po zaimportowaniu prawdziwych
+- `METRICS_TOKEN`: w produkcji `/metrics` jest wyłączone bez tokena.
+- `NEWS_FEEDS`: lista URL kanałów RSS/Atom (oddzielone przecinkami); po zaimportowaniu prawdziwych
   wiadomości przykładowe są ukrywane. `NEWS_AUTO_IMPORT=true` uruchamia import po starcie i codziennie
   (domyślnie wyłączone); ręcznie: `node dist/news/import.cli.js`.
 
@@ -172,22 +172,22 @@ Migrations: `pnpm prisma:migrate:deploy`, dane demo: `pnpm prisma:seed`, import 
 
 ## OPERACJE
 
-- **Backup**: [`scripts/backup.sh`](scripts/backup.sh) — `pg_dump` + gzip + retencja; odtwarzanie:
+- **Backup**: [`scripts/backup.sh`](scripts/backup.sh), `pg_dump` + gzip + retencja; odtwarzanie:
   [`scripts/restore.sh`](scripts/restore.sh). Uruchamiaj z crona lub zadania Coolify. Konta użytkowników
   i zapisane listy nie da się odtworzyć z ELA.
-- **Smoke test**: [`scripts/smoke.sh`](scripts/smoke.sh) — sprawdza health, statystyki, pokrycie, sitemap,
+- **Smoke test**: [`scripts/smoke.sh`](scripts/smoke.sh), sprawdza health, statystyki, pokrycie, sitemap,
   robots i stronę główną (opcjonalnie że `/metrics` nie jest publiczne).
-- **Wdrożenie i ekspozycja**: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — trasa tunelu, reguły firewalla,
+- **Wdrożenie i ekspozycja**: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), trasa tunelu, reguły firewalla,
   CORS/Access, backup, smoke test i pentest.
-- **Monitoring**: [`monitoring/prometheus`](monitoring/prometheus) — metryki HTTP, AI i świeżości importu
+- **Monitoring**: [`monitoring/prometheus`](monitoring/prometheus), metryki HTTP, AI i świeżości importu
   ELA oraz alerty (5xx, błędy AI, przestarzały import, zewnętrzna sonda). `docker compose up` uruchamia też
-  Alertmanager (`:9093`), blackbox-exporter (`:9115`) i Mailpit (`:8025`, podgląd maili) — Alertmanager wysyła
+  Alertmanager (`:9093`), blackbox-exporter (`:9115`) i Mailpit (`:8025`, podgląd maili), Alertmanager wysyła
   alerty na Mailpit w środowisku lokalnym.
 - **SEO**: dynamiczny `/sitemap.xml` (kierunki i uczelnie), `robots.txt`, tytuły i opisy stron.
   Statyczne strony (start, listy, matura, metodologia, regulamin…) są prerenderowane po buildzie
   (`frontend/scripts/prerender.mjs`) do osobnych plików HTML z własnym `<title>`, opisem i canonical,
   więc roboty widzą metadane bez uruchamiania JS. Strony szczegółów (kierunek/uczelnia/program) mają
-  metadane ustawiane po stronie klienta i są w sitemapie — pełne SSR treści to osobny krok.
+  metadane ustawiane po stronie klienta i są w sitemapie, pełne SSR treści to osobny krok.
 - **Mobile/PWA**: strona ma manifest (instalacja jako aplikacja webowa); osobna aplikacja mobilna jest
   w planach.
 - **Deployment**: produkcja działa na Coolify ([`docker-compose.coolify.yml`](docker-compose.coolify.yml)).

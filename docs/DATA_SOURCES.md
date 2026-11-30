@@ -1,9 +1,9 @@
 # Data sources and licences
 
 This file records where the app's data comes from and what we know about its terms.
-It is a checklist for a human to verify before any redistribution — it is not legal advice.
+It is a checklist for a human to verify before any redistribution, it is not legal advice.
 
-## ELA — Ekonomiczne Losy Absolwentów
+## ELA, Ekonomiczne Losy Absolwentów
 
 - Publisher: Ministerstwo Nauki i Szkolnictwa Wyższego (MNiSW).
 - Site: https://ela.nauka.gov.pl
@@ -21,7 +21,7 @@ It is a checklist for a human to verify before any redistribution — it is not 
 
 ## RAD-on / POL-on
 
-- Publisher: Ośrodek Przetwarzania Informacji – Państwowy Instytut Badawczy (OPI PIB).
+- Publisher: Ośrodek Przetwarzania Informacji, Państwowy Instytut Badawczy (OPI PIB).
 - Site: https://radon.nauka.gov.pl
 - Endpoint: https://radon.nauka.gov.pl/opendata/polon/institutions
 - What we use: current institution name, city, address, website, phone, e-mail, type.
