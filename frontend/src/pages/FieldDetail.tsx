@@ -22,7 +22,7 @@ export default function FieldDetail() {
   const { data: trends } = useFieldTrends(slug!)
 
   useMeta(
-    field ? `${field.name} – zarobki i zatrudnienie absolwentów | JakieSzanse` : 'JakieSzanse – przewodnik po studiach',
+    field ? `${field.name}, zarobki i zatrudnienie absolwentów | JakieSzanse` : 'JakieSzanse: przewodnik po studiach',
     field
       ? `Kierunek ${field.name}: zarobki, ryzyko bezrobocia i ukończenie studiów według ELA, uczelnie, które go prowadzą.`
       : undefined,
@@ -93,7 +93,7 @@ function AfterStudies({ years }: { years: FieldTrendYear[] }) {
         <h2 className="section-title">Po studiach</h2>
         <p className="mt-1 text-sm text-steel-600">
           {num(latest.graduates)} absolwentów z {latest.year} roku ({num(latest.programs)} programów), dane ELA. Zmiany
-          wobec rocznika {previous?.year ?? '—'}.
+          wobec rocznika {previous?.year ?? '-'}.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

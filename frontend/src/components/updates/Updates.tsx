@@ -18,7 +18,7 @@ export function NewsList({ query, showUniversity = true }: { query?: UpdatesQuer
     <div className="space-y-3">
       {hasSample && (
         <p className="text-xs text-steel-600">
-          Część treści jest przykładowa — prawdziwy kanał aktualności nie jest jeszcze podłączony.
+          Część treści jest przykładowa, prawdziwy kanał aktualności nie jest jeszcze podłączony.
         </p>
       )}
       <ul className="space-y-3">
@@ -74,7 +74,7 @@ export function EventList({ query, showUniversity = true }: { query?: UpdatesQue
   return (
     <div className="space-y-3">
       <p className="text-xs text-steel-600">
-        Wydarzenia przykładowe — prawdziwy kanał wydarzeń nie jest jeszcze podłączony.
+        Wydarzenia przykładowe, prawdziwy kanał wydarzeń nie jest jeszcze podłączony.
       </p>
       <ul className="space-y-3">
         {data.map((ev) => (

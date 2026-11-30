@@ -31,7 +31,7 @@ export default function VerifyEmail() {
       title={state === 'ok' ? 'Konto aktywowane' : 'Potwierdzenie e-maila'}
       subtitle={
         state === 'ok'
-          ? 'Możesz już korzystać z konta — jesteś zalogowany.'
+          ? 'Możesz już korzystać z konta, jesteś zalogowany.'
           : 'Sprawdzamy Twój link aktywacyjny.'
       }
     >

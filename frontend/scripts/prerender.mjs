@@ -8,18 +8,18 @@ const template = readFileSync(resolve(dist, 'index.html'), 'utf8')
 const routes = [
   {
     path: '',
-    title: 'JakieSzanse – kierunki studiów z danymi ELA i kalkulatorem maturalnym',
+    title: 'JakieSzanse: kierunki studiów z danymi ELA i kalkulatorem maturalnym',
     description:
       'Wybierz kierunek studiów: zarobki i zatrudnienie absolwentów, ukończenie studiów, uczelnie i kalkulator maturalny.',
   },
   {
     path: 'kierunki',
-    title: 'Kierunki studiów – zarobki i zatrudnienie | JakieSzanse',
+    title: 'Kierunki studiów, zarobki i zatrudnienie | JakieSzanse',
     description: 'Kierunki studiów w Polsce z danymi ELA: zarobki, bezrobocie i ukończenie studiów.',
   },
   {
     path: 'uczelnie',
-    title: 'Uczelnie w Polsce – kierunki i statystyki | JakieSzanse',
+    title: 'Uczelnie w Polsce, kierunki i statystyki | JakieSzanse',
     description: 'Lista uczelni z kierunkami, zarobkami i zatrudnieniem absolwentów według ELA.',
   },
   {
@@ -29,17 +29,17 @@ const routes = [
   },
   {
     path: 'matura',
-    title: 'Matura – wyniki, centyle i kalkulator szans | JakieSzanse',
+    title: 'Matura, wyniki, centyle i kalkulator szans | JakieSzanse',
     description: 'Wyniki matur, centyle i kalkulator szans na dostanie się na studia.',
   },
   {
     path: 'doradca',
-    title: 'Doradca AI – wybór kierunku | JakieSzanse',
+    title: 'Doradca AI, wybór kierunku | JakieSzanse',
     description: 'Zapytaj doradcę AI o kierunki, uczelnie i rekrutację. Odpowiedzi oparte na danych ELA.',
   },
   {
     path: 'metodologia',
-    title: 'Metodologia – skąd biorą się dane | JakieSzanse',
+    title: 'Metodologia, skąd biorą się dane | JakieSzanse',
     description: 'Jak liczymy zarobki, bezrobocie i szansę ukończenia studiów oraz czego te liczby nie oznaczają.',
   },
   {

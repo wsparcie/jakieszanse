@@ -26,19 +26,19 @@ export function Methodology() {
       <Section title="Źródła danych">
         <p>
           Wynagrodzenia, ryzyko bezrobocia, czas szukania pracy i wskaźniki ukończenia studiów pochodzą z systemu{' '}
-          <strong>ELA — Ekonomiczne Losy Absolwentów</strong> prowadzonego przez Ministerstwo Nauki i Szkolnictwa
+          <strong>ELA, Ekonomiczne Losy Absolwentów</strong> prowadzonego przez Ministerstwo Nauki i Szkolnictwa
           Wyższego (ela.nauka.gov.pl). ELA opiera się na danych ZUS i POL-on. Nazwy, miasta i strony uczelni pochodzą z{' '}
           <strong>RAD-on</strong> (radon.nauka.gov.pl).
         </p>
         <p>
           Progi punktowe, limity miejsc, liczba chętnych, terminy rekrutacji, akademiki, wydarzenia, organizacje
-          studenckie i wyniki matur są <strong>danymi przykładowymi</strong> — ELA ich nie publikuje. Oznaczamy je w
+          studenckie i wyniki matur są <strong>danymi przykładowymi</strong>, ELA ich nie publikuje. Oznaczamy je w
           interfejsie.
         </p>
         <p>
           Dane źródłowe ELA pobieramy z sekcji „Strefa eksperta” (ela.nauka.gov.pl), a rejestr uczelni z RAD-on
           (radon.nauka.gov.pl). MNiSW publikuje te zbiory na dane.gov.pl na licencji <strong>CC0 1.0</strong> (domena
-          publiczna, bez wymogu atrybucji) — mimo to zawsze podajemy źródło i rok danych przy każdym wykresie.
+          publiczna, bez wymogu atrybucji), mimo to zawsze podajemy źródło i rok danych przy każdym wykresie.
           Szczegóły i linki: <code>docs/DATA_SOURCES.md</code> w repozytorium.
         </p>
       </Section>
@@ -47,7 +47,7 @@ export function Methodology() {
         <p>
           ELA podaje odsetek osób, które uzyskały dyplom w ciągu dwóch lat po planowanym terminie zakończenia studiów
           (kolumna <em>P_TERMP2_DYP</em>). To właśnie ten odsetek pokazujemy jako „szansę na ukończenie”. Nie jest to
-          prognoza dla konkretnej osoby — to historyczna wartość dla danej grupy (rocznika), która już zaczęła studia.
+          prognoza dla konkretnej osoby, to historyczna wartość dla danej grupy (rocznika), która już zaczęła studia.
         </p>
         <p>
           <em>Rezygnacja (dropout)</em> to odsetek osób, które przerwały studia. Oba wskaźniki opisują rocznik, który
@@ -57,14 +57,14 @@ export function Methodology() {
 
       <Section title="Zarobki i bezrobocie">
         <p>
-          Mediana wynagrodzenia to wartość środkowa — połowa absolwentów zarabia mniej, połowa więcej. Podajemy ją w
+          Mediana wynagrodzenia to wartość środkowa, połowa absolwentów zarabia mniej, połowa więcej. Podajemy ją w
           złotych brutto. „Pierwszy rok po dyplomie” (mediana zarobków w pierwszym roku) pozwala porównywać roczniki,
           bo późniejsze roczniki są obserwowane krócej. Wskaźniki względne (np. względny wskaźnik zarobków) porównują
           absolwentów danego kierunku do średniej dla absolwentów w podobnym wieku i regionie.
         </p>
         <p>
-          Ryzyko bezrobocia to odsetek osób bez pracy. Małe grupy (kilka–kilkanaście osób) potrafią zniekształcić
-          medianę i odsetki — dlatego w rankingach pomijamy kierunki z mniej niż 30 absolwentami w danym roczniku.
+          Ryzyko bezrobocia to odsetek osób bez pracy. Małe grupy (kilka do kilkunastu osób) potrafią zniekształcić
+          medianę i odsetki, dlatego w rankingach pomijamy kierunki z mniej niż 30 absolwentami w danym roczniku.
         </p>
       </Section>
 
@@ -72,7 +72,7 @@ export function Methodology() {
         <ul>
           <li>Nie gwarantują, że dostaniesz się na studia albo je ukończysz.</li>
           <li>Nie uwzględniają Twoich predyspozycji, sytuacji życiowej ani zmian na rynku pracy w przyszłości.</li>
-          <li>Opisują przeszłość — rynek pracy i progi rekrutacyjne zmieniają się co roku.</li>
+          <li>Opisują przeszłość, rynek pracy i progi rekrutacyjne zmieniają się co roku.</li>
           <li>Tam, gdzie danych brakuje, pokazujemy „brak danych”, zamiast zgadywać.</li>
         </ul>
       </Section>
@@ -198,7 +198,7 @@ export function Disclaimer() {
   return (
     <Article
       title="Zastrzeżenia"
-      lead="Co serwis robi, a czego — mimo statystyk i doradcy AI — nie robi."
+      lead="Co serwis robi, a czego, mimo statystyk i doradcy AI, nie robi."
     >
       <Section title="Statystyki i prognozy">
         <p>
@@ -228,7 +228,7 @@ export function Cookies() {
       <Section title="Jakie cookies używamy">
         <ul>
           <li>
-            <strong>Niezbędne</strong> — do działania serwisu (np. utrzymanie sesji po zalogowaniu).
+            <strong>Niezbędne</strong>, do działania serwisu (np. utrzymanie sesji po zalogowaniu).
           </li>
         </ul>
         <p>Nie używamy reklamowych ani śledzących plików cookie.</p>

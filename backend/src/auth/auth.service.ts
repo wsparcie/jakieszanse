@@ -96,7 +96,7 @@ export class AuthService {
       const link = `${this.frontendUrl}/reset-password?token=${token}`
       void this.safeSend({
         to: user.email,
-        subject: 'Reset hasła — jakieszanse.pl',
+        subject: 'Reset hasła, jakieszanse.pl',
         text: `Aby ustawić nowe hasło, otwórz ten link (ważny 1 godzinę): ${link}`,
         html: `<p>Aby ustawić nowe hasło, otwórz ten link (ważny 1 godzinę):</p><p><a href="${link}">${link}</a></p>`,
       })
@@ -139,7 +139,7 @@ export class AuthService {
     const link = `${this.frontendUrl}/verify-email?token=${token}`
     await this.mailService.send({
       to: email,
-      subject: 'Potwierdź swój e-mail — jakieszanse.pl',
+      subject: 'Potwierdź swój e-mail, jakieszanse.pl',
       text: `Aby aktywować konto, otwórz ten link: ${link}`,
       html: `<p>Dziękujemy za rejestrację! Aby aktywować konto, otwórz ten link:</p><p><a href="${link}">${link}</a></p>`,
     })

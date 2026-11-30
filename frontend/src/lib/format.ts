@@ -1,4 +1,4 @@
-const DASH = '—'
+const DASH = '-'
 
 const missing = (v: number | null | undefined): v is null | undefined =>
   v === null || v === undefined || Number.isNaN(v)
