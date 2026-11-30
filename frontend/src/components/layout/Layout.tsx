@@ -30,6 +30,7 @@ export default function Layout() {
               Progi punktowe, limity miejsc, liczba chętnych, terminy, akademiki, wydarzenia i wyniki matur to dane
               przykładowe.
             </p>
+            <p>Wersja beta. Projekt studencki i hobbystyczny, bez gwarancji dostępności i ciągłości działania. Dane mogą zostać usunięte, a funkcje zmienione bez uprzedzenia.</p>
             <p className="flex flex-wrap gap-x-4 gap-y-1 pt-2">
               <Link to="/metodologia" className="link">
                 Metodologia
