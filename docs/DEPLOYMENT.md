@@ -2,8 +2,8 @@
 
 Production runs on **Coolify** with [`docker-compose.coolify.yml`](../docker-compose.coolify.yml).
 The frontend (nginx) publishes port **3010** and proxies `/api` to the backend over the stack
-network. This file lists the **exposure steps (29–31)** that an operator performs on the tunnel
-host, the firewall and Coolify — they cannot be done from the dev workspace.
+network. This file lists the **exposure steps (29-31)** that an operator performs on the tunnel
+host, the firewall and Coolify, they cannot be done from the dev workspace.
 
 > Assumption: the app is reachable over a Cloudflare Tunnel; the tunnel host can reach the
 > Coolify host at `10.0.20.21:3010`.
@@ -23,7 +23,7 @@ ingress:
 ## 2. Router / host firewall (`130.fw`)
 
 Allow the tunnel host to reach the Coolify host on 3010 **outbound** (and the matching inbound
-on the Coolify host). Example nftables/iptables rule — adapt to the existing `130.fw` style:
+on the Coolify host). Example nftables/iptables rule, adapt to the existing `130.fw` style:
 
 ```sh
 # on 130.fw: allow the tunnel host to reach 10.0.20.21:3010
@@ -53,8 +53,8 @@ ufw allow from <tunnel-host-ip> to any port 3010 proto tcp
 
 ## 5. Required production env (Coolify)
 
-`POSTGRES_PASSWORD`, `JWT_SECRET` (32+ chars), `PUBLIC_URL`, and — so verification and password
-reset work — `SMTP_HOST/PORT/USER/PASSWORD/FROM`. Optional: `GEMINI_API_KEY`, `GEMINI_MODEL`,
+`POSTGRES_PASSWORD`, `JWT_SECRET` (32+ chars), `PUBLIC_URL`, and, so verification and password
+reset work, `SMTP_HOST/PORT/USER/PASSWORD/FROM`. Optional: `GEMINI_API_KEY`, `GEMINI_MODEL`,
 `AI_ENABLED`, `AI_DAILY_USER_BUDGET`, `AI_DAILY_GLOBAL_BUDGET`, `METRICS_TOKEN`,
 `SEED_ADMIN_PASSWORD`/`SEED_ADMIN_EMAIL`, `SEED_DEMO_DATA`.
 
@@ -87,7 +87,7 @@ that `/metrics` is not public.
 
 1. Take a fresh backup (step 6) and restore it into a **disposable** database.
 2. Point a staging copy of the stack at that database.
-3. Run the pentest against staging only — never against production and never with real user
+3. Run the pentest against staging only, never against production and never with real user
    data. Focus: auth (verification/reset token handling), IDOR on `/users/me/*`, AI prompt
    injection and budget bypass, rate limiting behind the tunnel, and `/metrics`.
 4. Fix findings on a branch, re-run the smoke test and CI, then redeploy.

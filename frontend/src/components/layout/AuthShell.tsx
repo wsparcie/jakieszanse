@@ -7,7 +7,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
       <StripeMark className="pointer-events-none absolute -bottom-40 -left-40 h-[34rem] w-[34rem] text-cream-100 opacity-90" />
       <div className="relative w-full max-w-md">
-        <Link to="/" className="mb-8 flex justify-center" aria-label="JakieSzanse, strona główna">
+        <Link to="/" className="mb-8 flex justify-center" aria-label="JakieSzanse: strona główna">
           <Logo />
         </Link>
         <div className="card shadow-retro">

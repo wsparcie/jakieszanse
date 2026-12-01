@@ -122,7 +122,7 @@ export function DataSource({
     <p className="mt-3 text-xs text-steel-600">
       Źródło: {source}.
       {sample
-        ? ' Dane przykładowe — ELA nie publikuje tych wartości.'
+        ? ' Dane przykładowe, ELA nie publikuje tych wartości.'
         : latest
           ? ` Dane za ${latest} r.`
           : ' Brak danych dla tego zestawienia.'}

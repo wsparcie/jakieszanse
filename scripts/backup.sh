@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Scheduled PostgreSQL backup. Most app data (universities, programmes, ELA statistics)
-# can be re-imported, but user accounts and saved shortlists cannot — back those up.
+# can be re-imported, but user accounts and saved shortlists cannot, back those up.
 #
 # Usage:
 #   DATABASE_URL=postgres://... ./scripts/backup.sh

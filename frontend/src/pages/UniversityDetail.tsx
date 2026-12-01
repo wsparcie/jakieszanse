@@ -16,7 +16,7 @@ export default function UniversityDetail() {
   const { data: uni, isLoading, error } = useUniversity(slug!)
 
   useMeta(
-    uni ? `${uni.name} – kierunki i statystyki absolwentów | JakieSzanse` : 'JakieSzanse – przewodnik po studiach',
+    uni ? `${uni.name}, kierunki i statystyki absolwentów | JakieSzanse` : 'JakieSzanse: przewodnik po studiach',
     uni
       ? `${uni.name} (${uni.city}): kierunki studiów, zarobki i zatrudnienie absolwentów według ELA, terminy rekrutacji.`
       : undefined,
@@ -42,7 +42,7 @@ export default function UniversityDetail() {
           <span className="flex flex-wrap gap-x-5 gap-y-1">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-4 w-4" />
-              {[uni.address, uni.city, uni.voivodeship].filter(Boolean).join(', ') || '—'}
+              {[uni.address, uni.city, uni.voivodeship].filter(Boolean).join(', ') || '-'}
             </span>
             {uni.phone && (
               <span className="inline-flex items-center gap-1">
@@ -102,7 +102,7 @@ export default function UniversityDetail() {
                     {d.year}, tura {d.phase}
                   </p>
                   <p className="text-steel-600">
-                    {date(d.startDate, { day: 'numeric', month: 'long' })} –{' '}
+                    {date(d.startDate, { day: 'numeric', month: 'long' })} do{' '}
                     {date(d.endDate, { day: 'numeric', month: 'long' })} · {d.count} {plural(d.count, 'kierunek', 'kierunki', 'kierunków')}
                   </p>
                 </li>
