@@ -11,7 +11,9 @@
 #   PUBLIC_URL          e.g. https://jakieszanse.wsparcie.dev (CORS origin)
 #   SEED_ADMIN_PASSWORD optional, 12+ characters: creates the admin account once
 #   SEED_ADMIN_EMAIL    optional, default admin@jakieszanse.pl
-#   GEMINI_API_KEY      optional; without it the AI features are off
+#   AI_BASE_URL         optional; an OpenAI-compatible gateway (e.g. http://10.0.20.71:4000/v1),
+#                       used instead of Gemini when set. AI_API_KEY and AI_MODEL go with it.
+#   GEMINI_API_KEY      optional; used when AI_BASE_URL is not set, without either the AI is off
 #   GEMINI_MODEL        optional, default gemini-2.5-flash
 #   AI_ENABLED          optional, defaults to true; false turns every AI endpoint off
 #   AI_DAILY_USER_BUDGET / AI_DAILY_GLOBAL_BUDGET  optional token budgets
@@ -65,6 +67,9 @@ services:
       FRONTEND_URL: ${PUBLIC_URL:-}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       AI_ENABLED: ${AI_ENABLED:-true}
