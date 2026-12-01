@@ -118,14 +118,17 @@ export function DataSource({
 }) {
   const valid = (years ?? []).filter((y): y is number => typeof y === 'number')
   const latest = valid.length ? Math.max(...valid) : null
+  if (sample) {
+    return (
+      <p className="mt-3 text-xs text-steel-600">
+        Dane przykładowe: ELA nie publikuje tych wartości, więc nie pochodzą z żadnego źródła urzędowego.
+      </p>
+    )
+  }
   return (
     <p className="mt-3 text-xs text-steel-600">
       Źródło: {source}.
-      {sample
-        ? ' Dane przykładowe, ELA nie publikuje tych wartości.'
-        : latest
-          ? ` Dane za ${latest} r.`
-          : ' Brak danych dla tego zestawienia.'}
+      {latest ? ` Dane za ${latest} r.` : ' Brak danych dla tego zestawienia.'}
     </p>
   )
 }
