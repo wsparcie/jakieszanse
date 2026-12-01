@@ -1,4 +1,4 @@
-import { AiService, chatSystemInstruction, estimateTokens } from './ai.service'
+import { AiService, chatSystemInstruction, estimateTokens, stripMarkdown } from './ai.service'
 
 describe('AiService', () => {
   const prisma: any = {
@@ -106,6 +106,18 @@ describe('AiService', () => {
       const service = new AiService(configFor({ AI_ENABLED: 'true' }), prisma)
       const text = await service.chat([{ role: 'user', content: 'Cześć' }], 1)
       expect(text).toMatch(/brakuje klucza/i)
+    })
+  })
+
+  describe('stripMarkdown', () => {
+    it('removes bold, headings and bullet markers but keeps the words', () => {
+      const input = '**Co warto zrobić dalej:**\n\n## Plan\n* **Sprawdź** profile\n- Odwiedź __dni otwarte__ i `rekrutacja.gov.pl`'
+      expect(stripMarkdown(input)).toBe('Co warto zrobić dalej:\n\nPlan\n- Sprawdź profile\n- Odwiedź dni otwarte i rekrutacja.gov.pl')
+    })
+
+    it('leaves plain text and single asterisks in arithmetic alone', () => {
+      expect(stripMarkdown('Wynik 2 * 3 = 6.')).toBe('Wynik 2 * 3 = 6.')
+      expect(stripMarkdown('Zwykły tekst.')).toBe('Zwykły tekst.')
     })
   })
 })

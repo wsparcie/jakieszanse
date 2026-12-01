@@ -7,6 +7,7 @@ import { MetricsService } from '../metrics/metrics.service'
 const DEFAULT_MODEL = 'gemini-2.5-flash'
 const DEFAULT_GATEWAY_MODEL = 'free-auto'
 const GATEWAY_TIMEOUT_MS = 60_000
+const GATEWAY_MAX_TOKENS = 900
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string }
 type Gateway = { url: string; key: string; model: string }
@@ -29,6 +30,17 @@ const KILL_SWITCHED = 'Funkcja AI jest tymczasowo wyłączona.'
 const USER_QUOTA = 'Wyczerpano Twój dzienny limit zapytań do doradcy AI. Spróbuj ponownie jutro.'
 const GLOBAL_QUOTA = 'Serwis osiągnął dzienny limit zapytań do doradcy AI. Spróbuj ponownie później.'
 const PROVIDER_QUOTA = 'Przepraszamy, limit dostawcy AI został wyczerpany. Spróbuj ponownie później.'
+
+export function stripMarkdown(text: string): string {
+  return text
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
+    .replace(/(\*\*|__)(.+?)\1/gs, '$2')
+    .replace(/(?<![*\w])\*(?!\s)([^*\n]+?)\*(?![*\w])/g, '$1')
+    .replace(/^[ \t]*[*+][ \t]+/gm, '- ')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 
 export const estimateTokens = (text: string) => Math.ceil((text ?? '').length / 4)
 
@@ -77,8 +89,10 @@ export class AiService {
   }
 
   private async complete(messages: ChatMessage[], system?: string): Promise<string> {
-    if (this.gateway) return this.completeViaGateway(this.gateway, messages, system)
-    return this.completeViaGemini(messages, system)
+    const text = this.gateway
+      ? await this.completeViaGateway(this.gateway, messages, system)
+      : await this.completeViaGemini(messages, system)
+    return stripMarkdown(text)
   }
 
   private async completeViaGateway(gateway: Gateway, messages: ChatMessage[], system?: string): Promise<string> {
@@ -91,6 +105,7 @@ export class AiService {
       body: JSON.stringify({
         model: gateway.model,
         messages: system ? [{ role: 'system', content: system }, ...messages] : messages,
+        max_tokens: GATEWAY_MAX_TOKENS,
       }),
       signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
     })
