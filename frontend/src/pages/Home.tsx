@@ -154,6 +154,7 @@ function Screenshot() {
 }
 
 function HowItWorks() {
+  const { isAuthenticated } = useAuth()
   const steps = [
     {
       icon: Calculator,
@@ -173,8 +174,8 @@ function HowItWorks() {
       icon: Bookmark,
       title: '3. Zapisz listę',
       text: 'Dodaj kierunki i uczelnie do obserwowanych i wróć do nich później.',
-      to: '/rejestracja',
-      cta: 'Załóż konto',
+      to: isAuthenticated ? '/kierunki' : '/rejestracja',
+      cta: isAuthenticated ? 'Przeglądaj kierunki' : 'Załóż konto',
     },
   ]
   return (
