@@ -5,6 +5,11 @@ import { PrismaService } from '../prisma/prisma.service'
 import { MetricsService } from '../metrics/metrics.service'
 
 const DEFAULT_MODEL = 'gemini-2.5-flash'
+const DEFAULT_GATEWAY_MODEL = 'free-auto'
+const GATEWAY_TIMEOUT_MS = 60_000
+
+type ChatMessage = { role: 'user' | 'assistant'; content: string }
+type Gateway = { url: string; key: string; model: string }
 
 const LEVELS: Record<string, string> = {
   BACHELOR: 'studia I stopnia',
@@ -42,21 +47,77 @@ export function chatSystemInstruction(): string {
 export class AiService {
   private readonly logger = new Logger(AiService.name)
   private model: GenerativeModel | null = null
+  private gateway: Gateway | null = null
 
   constructor(
     private configService: ConfigService,
     private prisma: PrismaService,
     @Optional() private metrics?: MetricsService,
   ) {
+    const gatewayUrl = this.configService.get<string>('AI_BASE_URL')
     const apiKey = this.configService.get<string>('GEMINI_API_KEY')
-    if (apiKey) {
+    if (gatewayUrl) {
+      this.gateway = {
+        url: `${gatewayUrl.replace(/\/$/, '')}/chat/completions`,
+        key: this.configService.get<string>('AI_API_KEY') ?? '',
+        model: this.configService.get<string>('AI_MODEL') || DEFAULT_GATEWAY_MODEL,
+      }
+    } else if (apiKey) {
       const genAI = new GoogleGenerativeAI(apiKey)
       this.model = genAI.getGenerativeModel({
         model: this.configService.get<string>('GEMINI_MODEL') || DEFAULT_MODEL,
       })
     } else {
-      this.logger.warn('GEMINI_API_KEY not set, AI features disabled')
+      this.logger.warn('Neither AI_BASE_URL nor GEMINI_API_KEY is set, AI features disabled')
     }
+  }
+
+  private get ready() {
+    return this.gateway !== null || this.model !== null
+  }
+
+  private async complete(messages: ChatMessage[], system?: string): Promise<string> {
+    if (this.gateway) return this.completeViaGateway(this.gateway, messages, system)
+    return this.completeViaGemini(messages, system)
+  }
+
+  private async completeViaGateway(gateway: Gateway, messages: ChatMessage[], system?: string): Promise<string> {
+    const response = await fetch(gateway.url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(gateway.key && { Authorization: `Bearer ${gateway.key}` }),
+      },
+      body: JSON.stringify({
+        model: gateway.model,
+        messages: system ? [{ role: 'system', content: system }, ...messages] : messages,
+      }),
+      signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+    })
+    if (!response.ok) {
+      const detail = (await response.text().catch(() => '')).slice(0, 200)
+      throw new Error(`AI gateway responded with HTTP ${response.status}: ${detail}`)
+    }
+    const body = (await response.json()) as { choices?: { message?: { content?: string | null } }[] }
+    return body.choices?.[0]?.message?.content?.trim() ?? ''
+  }
+
+  private async completeViaGemini(messages: ChatMessage[], system?: string): Promise<string> {
+    const last = messages[messages.length - 1]
+    if (!system && messages.length === 1) {
+      const result = await this.model!.generateContent(last.content)
+      return result.response.text() ?? ''
+    }
+    const history = messages.slice(0, -1).map((m) => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }],
+    }))
+    const chatSession = this.model!.startChat({
+      ...(system && { systemInstruction: { role: 'system', parts: [{ text: system }] } }),
+      history,
+    })
+    const result = await chatSession.sendMessage(last.content)
+    return result.response.text() ?? ''
   }
 
   private get enabled() {
@@ -73,7 +134,7 @@ export class AiService {
 
   private async budgetBlock(userId: number | null, inputText: string): Promise<string | null> {
     if (!this.enabled) return KILL_SWITCHED
-    if (!this.model) return DISABLED
+    if (!this.ready) return DISABLED
 
     const est = estimateTokens(inputText)
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000)
@@ -151,8 +212,7 @@ Opieraj się wyłącznie na podanych danych ELA; gdy ich nie ma, napisz to wpros
     }
 
     try {
-      const result = await this.model!.generateContent(prompt)
-      const text = result.response.text() ?? 'Brak odpowiedzi od modelu AI.'
+      const text = (await this.complete([{ role: 'user', content: prompt }])) || 'Brak odpowiedzi od modelu AI.'
       await this.record(params.userId, 'guide', prompt, text)
       this.note('guide', 'success')
       return text
@@ -196,8 +256,7 @@ Opieraj się na podanych danych; jeśli jakichś brak, napisz to wprost. Odpowia
     }
 
     try {
-      const result = await this.model!.generateContent(prompt)
-      const text = result.response.text() ?? 'Brak odpowiedzi.'
+      const text = (await this.complete([{ role: 'user', content: prompt }])) || 'Brak odpowiedzi.'
       await this.record(userId, 'compare', prompt, text)
       this.note('compare', 'success')
       return text
@@ -209,7 +268,7 @@ Opieraj się na podanych danych; jeśli jakichś brak, napisz to wprost. Odpowia
   }
 
   async chat(
-    messages: Array<{ role: 'user' | 'assistant'; content: string }>,
+    messages: ChatMessage[],
     userId: number | null,
   ): Promise<string> {
     const joined = messages.map((m) => m.content).join('\n')
@@ -222,19 +281,7 @@ Opieraj się na podanych danych; jeśli jakichś brak, napisz to wprost. Odpowia
     const systemInstruction = chatSystemInstruction()
 
     try {
-      const history = messages.slice(0, -1).map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }],
-      }))
-
-      const lastMessage = messages[messages.length - 1]
-      const chatSession = this.model!.startChat({
-        systemInstruction: { role: 'system', parts: [{ text: systemInstruction }] },
-        history,
-      })
-
-      const result = await chatSession.sendMessage(lastMessage.content)
-      const text = result.response.text() ?? 'Brak odpowiedzi.'
+      const text = (await this.complete(messages, systemInstruction)) || 'Brak odpowiedzi.'
       await this.record(userId, 'chat', joined, text)
       this.note('chat', 'success')
       return text
