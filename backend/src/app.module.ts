@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core'
 import { ConfigModule } from '@nestjs/config'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { ScheduleModule } from '@nestjs/schedule'
@@ -16,6 +16,7 @@ import { NewsModule } from './news/news.module'
 import { AiModule } from './ai/ai.module'
 import { MetricsModule } from './metrics/metrics.module'
 import { MetricsInterceptor } from './metrics/metrics.interceptor'
+import { SecurityLogFilter } from './common/security-log.filter'
 import { SeoModule } from './seo/seo.module'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
@@ -43,7 +44,10 @@ import { AppService } from './app.service'
   providers: [
     AppService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // Counts every request for the Prometheus 5xx / latency metrics.
     { provide: APP_INTERCEPTOR, useClass: MetricsInterceptor },
+    // Audit trail for 401/403/429 (failed logins, authz failures, rate limits).
+    { provide: APP_FILTER, useClass: SecurityLogFilter },
   ],
 })
 export class AppModule {}

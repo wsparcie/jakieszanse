@@ -5,8 +5,13 @@ The frontend (nginx) publishes port **3010** and proxies `/api` to the backend o
 network. This file lists the **exposure steps (29-31)** that an operator performs on the tunnel
 host, the firewall and Coolify, they cannot be done from the dev workspace.
 
+> **Keep real internal identifiers out of this file.** This is a public repository, so
+> origin IPs, firewall hostnames and exact allow rules are written here as placeholders
+> (`<origin-host>`, `<fw-host>`, `<tunnel-host-ip>`). Put the concrete values in a private
+> runbook or the password manager, never in version control.
+
 > Assumption: the app is reachable over a Cloudflare Tunnel; the tunnel host can reach the
-> Coolify host at `10.0.20.21:3010`.
+> Coolify host at `<origin-host>:3010`.
 
 ## 1. Tunnel route
 
@@ -16,18 +21,18 @@ Add an ingress rule on the tunnel host so the public hostname reaches the fronte
 # cloudflared config (operator host)
 ingress:
   - hostname: jakieszanse.pl
-    service: http://10.0.20.21:3010
+    service: http://<origin-host>:3010
   - service: http_status:404
 ```
 
-## 2. Router / host firewall (`130.fw`)
+## 2. Router / host firewall (`<fw-host>`)
 
 Allow the tunnel host to reach the Coolify host on 3010 **outbound** (and the matching inbound
-on the Coolify host). Example nftables/iptables rule, adapt to the existing `130.fw` style:
+on the Coolify host). Example nftables/iptables rule, adapt to the existing `<fw-host>` style:
 
 ```sh
-# on 130.fw: allow the tunnel host to reach 10.0.20.21:3010
-nft add rule inet filter output ip daddr 10.0.20.21 tcp dport 3010 accept
+# on <fw-host>: allow the tunnel host to reach <origin-host>:3010
+nft add rule inet filter output ip daddr <origin-host> tcp dport 3010 accept
 ```
 
 ## 3. Coolify firewall script
