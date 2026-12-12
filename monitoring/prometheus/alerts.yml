@@ -49,3 +49,25 @@ groups:
         annotations:
           summary: 'Zewnętrzna sonda nie może otworzyć serwisu'
           description: 'Blackbox exporter nie dostaje odpowiedzi 2xx z publicznego adresu.'
+
+      # Security-event alerts. They reuse the jakieszanse_http_requests_total counter
+      # (labels: method, route, status) that MetricsInterceptor already records, so no
+      # extra instrumentation is needed. Without these a brute-force run or a client
+      # hammering the rate limiter was invisible on the dashboards.
+      - alert: AuthBruteForce
+        expr: increase(jakieszanse_http_requests_total{status="401",route=~".*auth/login.*"}[5m]) > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Wiele nieudanych logowań (401)'
+          description: 'Ponad 50 odpowiedzi 401 na /auth/login w 5 minut. Możliwy atak brute-force lub credential stuffing.'
+
+      - alert: RateLimitSpike
+        expr: increase(jakieszanse_http_requests_total{status="429"}[5m]) > 200
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Wiele odrzuceń przez rate limit (429)'
+          description: 'Ponad 200 odpowiedzi 429 w 5 minut. Możliwe nadużycie lub skanowanie.'
