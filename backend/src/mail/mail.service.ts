@@ -53,10 +53,14 @@ export class MailService implements OnModuleInit {
 
   async send(message: MailMessage): Promise<void> {
     if (!this.transporter) {
+      // Never log the message body: verification/reset mails contain single-use tokens,
+      // and a token in the logs is an account-takeover primitive. Log metadata only.
       if (process.env.NODE_ENV === 'production') {
         this.logger.warn(`[mail not sent] subject=${message.subject}`)
       } else {
-        this.logger.log(`[mail not sent] to=${message.to} subject=${message.subject}\n${message.text}`)
+        this.logger.log(
+          `[mail not sent] to=${message.to} subject=${message.subject} (body not logged; set SMTP_HOST to capture it in Mailpit)`,
+        )
       }
       return
     }
