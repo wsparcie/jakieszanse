@@ -6,28 +6,28 @@ network. This file lists the **exposure steps (29-31)** that an operator perform
 host, the firewall and Coolify, they cannot be done from the dev workspace.
 
 > Assumption: the app is reachable over a Cloudflare Tunnel; the tunnel host can reach the
-> Coolify host at `10.0.20.21:3010`.
+> Coolify host on port 3010. Store the actual host address in a private runbook or secret store.
 
 ## 1. Tunnel route
 
 Add an ingress rule on the tunnel host so the public hostname reaches the frontend:
 
 ```yaml
-# cloudflared config (operator host)
+# cloudflared config (operator host) — replace <coolify-host> with the actual address
 ingress:
   - hostname: jakieszanse.pl
-    service: http://10.0.20.21:3010
+    service: http://<coolify-host>:3010
   - service: http_status:404
 ```
 
-## 2. Router / host firewall (`130.fw`)
+## 2. Router / host firewall
 
 Allow the tunnel host to reach the Coolify host on 3010 **outbound** (and the matching inbound
-on the Coolify host). Example nftables/iptables rule, adapt to the existing `130.fw` style:
+on the Coolify host). Example nftables/iptables rule, adapt to the existing firewall style:
 
 ```sh
-# on 130.fw: allow the tunnel host to reach 10.0.20.21:3010
-nft add rule inet filter output ip daddr 10.0.20.21 tcp dport 3010 accept
+# allow the tunnel host to reach the Coolify host on port 3010
+nft add rule inet filter output ip daddr <coolify-host> tcp dport 3010 accept
 ```
 
 ## 3. Coolify firewall script
